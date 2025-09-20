@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class StartScreen extends StatefulWidget {
   const StartScreen({super.key});
@@ -69,7 +68,7 @@ class _StartScreenState extends State<StartScreen>
     const double spacing = 18;
 
      return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: Color.fromARGB(255, 146, 204, 220),
       body: SafeArea(
         child: Stack(
           children: [
@@ -91,9 +90,9 @@ class _StartScreenState extends State<StartScreen>
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'VT323', 
-                    fontSize: 64,
-                    color: Color(0xFF7CFC6B),
-                    letterSpacing: 1.5,
+                    fontSize: 80,
+                    color:  Colors.white, 
+                    shadows: [Shadow(offset: Offset(0,4), blurRadius: 10, color: Colors.black45)],
                   ),
                 ),
               ),
@@ -101,8 +100,6 @@ class _StartScreenState extends State<StartScreen>
 
             // 2) botões — alinhados abaixo do centro
             Align(
-              // ajuste este valor para mover os botões mais pra cima/baixo.
-              // y = 0.0 é centro, 1.0 é bottom. 0.35 fica abaixo do centro.
               alignment: const Alignment(0, 0.35),
               child: FadeTransition(
                 opacity: _buttonsOpacity,
@@ -115,14 +112,20 @@ class _StartScreenState extends State<StartScreen>
                       child: ElevatedButton(
                         onPressed: _onPlayPressed,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.green[700],
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          backgroundColor: Color.fromARGB(255, 129, 193, 97),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            side: const BorderSide(
+                              color: Color.fromARGB(255, 68,145,111),
+                              width: 3, 
+                            ),
+                          ),
                         ),
                         child: const Text(
                           'Jogar',
                           style: TextStyle(
                             fontFamily: 'VT323',
-                            fontSize: 20,
+                            fontSize: 30,
                             color: Colors.white,
                           ),
                         ),
@@ -132,18 +135,24 @@ class _StartScreenState extends State<StartScreen>
                     SizedBox(
                       width: buttonWidth,
                       height: buttonHeight,
-                      child: OutlinedButton(
+                      child: ElevatedButton(
                         onPressed: _onProfilePressed,
-                        style: OutlinedButton.styleFrom(
-                          side: BorderSide(color: Colors.green.shade300),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Color.fromARGB(255, 184, 129, 88),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            side: const BorderSide(
+                              color: Color.fromARGB(255, 137, 83, 41), 
+                              width: 3, 
+                            ),
+                          ),
                         ),
                         child: Text(
                           'Perfil',
                           style: TextStyle(
                             fontFamily: 'VT323',
-                            fontSize: 18,
-                            color: Colors.green.shade200,
+                            fontSize: 30,
+                            color: Colors.white
                           ),
                         ),
                       ),
