@@ -27,7 +27,7 @@ flutter:
 
   uses-material-design: true
 
-  assets:
+  #assets:
   # - assets/images/fases/
   # - assets/images/background/
   # - assets/images/sprites/
