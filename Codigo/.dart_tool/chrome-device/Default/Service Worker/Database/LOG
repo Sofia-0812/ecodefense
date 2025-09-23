@@ -1,2 +1,3 @@
-2025/09/19-15:35:40.666 8672 Creating DB /tmp/flutter_tools.XDZJZF/flutter_tools_chrome_device.FTHUWJ/Default/Service Worker/Database since it was missing.
-2025/09/19-15:35:40.677 8672 Reusing MANIFEST /tmp/flutter_tools.XDZJZF/flutter_tools_chrome_device.FTHUWJ/Default/Service Worker/Database/MANIFEST-000001
+2025/09/23-20:35:27.210 1445 Reusing MANIFEST /tmp/flutter_tools.HGCQFP/flutter_tools_chrome_device.ZGRTIL/Default/Service Worker/Database/MANIFEST-000001
+2025/09/23-20:35:27.212 1445 Recovering log #3
+2025/09/23-20:35:27.212 1445 Reusing old log /tmp/flutter_tools.HGCQFP/flutter_tools_chrome_device.ZGRTIL/Default/Service Worker/Database/000003.log 
