@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'cadastro_screen.dart';
 import 'login_screen.dart';
 
 class StartScreen extends StatefulWidget {
@@ -12,7 +13,7 @@ class _StartScreenState extends State<StartScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _scaleAnim;
-  late final Animation<double> _moveUpAnim; 
+  late final Animation<double> _moveUpAnim;
   late final Animation<double> _buttonsOpacity;
 
   @override
@@ -26,17 +27,26 @@ class _StartScreenState extends State<StartScreen>
 
     // Diminui o tamanho do título
     _scaleAnim = Tween<double>(begin: 1.5, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: const Interval(0.0, 0.5, curve: Curves.easeOutBack)),
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.5, curve: Curves.easeOutBack),
+      ),
     );
 
     // Move o título para cima
     _moveUpAnim = Tween<double>(begin: 0.0, end: -90.0).animate(
-      CurvedAnimation(parent: _controller, curve: const Interval(0.5, 0.85, curve: Curves.easeOut)),
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.5, 0.85, curve: Curves.easeOut),
+      ),
     );
 
     // Opacidade dos botões (aparecem depois do movimento)
     _buttonsOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: const Interval(0.75, 1.0, curve: Curves.easeIn)),
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.75, 1.0, curve: Curves.easeIn),
+      ),
     );
 
     // inicia a animação automaticamente
@@ -51,17 +61,42 @@ class _StartScreenState extends State<StartScreen>
 
   //Botão para verificar se o usuário tem login
   void _onPlayPressed() async {
-    // Abre o modal de login primeiro
-    final userData = await _showLoginModal();
-    
+    // Abre o modal de cadastro
+    final userData = await _showCadastroModal();
+
     if (userData != null) {
-      // Se o usuário preencheu os dados, continua para o jogo
-      debugPrint('Dados do usuário: $userData');
-      // TODO: navegar para o jogo
-      debugPrint('Navegando para o jogo...');
-    } else {
-      debugPrint('Login cancelado');
+      debugPrint('Usuário cadastrado: $userData');
+      // TODO: Salvar dados no Firebase
+      // Após cadastro bem-sucedido, pode fazer login automático ou mostrar mensagem
+      _showSuccessSnackBar('Cadastro realizado com sucesso!');
     }
+  }
+
+  Future<Map<String, String>?> _showCadastroModal() async {
+    return await showDialog<Map<String, String>>(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.transparent,
+      builder: (BuildContext context) {
+        return const CadastroModal();
+      },
+    );
+  }
+
+    void _showSuccessSnackBar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          style: const TextStyle(
+            fontFamily: 'VT323',
+            fontSize: 18,
+          ),
+        ),
+        backgroundColor: const Color.fromARGB(255, 129, 193, 97),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   void _onProfilePressed() {
@@ -110,10 +145,16 @@ class _StartScreenState extends State<StartScreen>
                   'EcoDefense',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontFamily: 'VT323', 
+                    fontFamily: 'VT323',
                     fontSize: 80,
-                    color: Colors.white, 
-                    shadows: [Shadow(offset: Offset(0,4), blurRadius: 10, color: Colors.black45)],
+                    color: Colors.white,
+                    shadows: [
+                      Shadow(
+                        offset: Offset(0, 4),
+                        blurRadius: 10,
+                        color: Colors.black45,
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -133,12 +174,17 @@ class _StartScreenState extends State<StartScreen>
                       child: ElevatedButton(
                         onPressed: _onPlayPressed,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color.fromARGB(255, 129, 193, 97),
+                          backgroundColor: const Color.fromARGB(
+                            255,
+                            129,
+                            193,
+                            97,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                             side: const BorderSide(
-                              color: Color.fromARGB(255, 68,145,111),
-                              width: 3, 
+                              color: Color.fromARGB(255, 68, 145, 111),
+                              width: 3,
                             ),
                           ),
                         ),
@@ -159,12 +205,17 @@ class _StartScreenState extends State<StartScreen>
                       child: ElevatedButton(
                         onPressed: _onProfilePressed,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color.fromARGB(255, 184, 129, 88),
+                          backgroundColor: const Color.fromARGB(
+                            255,
+                            184,
+                            129,
+                            88,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                             side: const BorderSide(
-                              color: Color.fromARGB(255, 137, 83, 41), 
-                              width: 3, 
+                              color: Color.fromARGB(255, 137, 83, 41),
+                              width: 3,
                             ),
                           ),
                         ),
@@ -173,7 +224,7 @@ class _StartScreenState extends State<StartScreen>
                           style: TextStyle(
                             fontFamily: 'VT323',
                             fontSize: 30,
-                            color: Colors.white
+                            color: Colors.white,
                           ),
                         ),
                       ),
