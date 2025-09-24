@@ -9,7 +9,9 @@ class GameScreen extends StatelessWidget{
   @override
   Widget build(BuildContext){
     return Scaffold(
-      body: GameWidget(game: MyGame()),
+      body: Container(
+        child: GameWidget(game: MyGame()),
+      ),
     );
   }
 

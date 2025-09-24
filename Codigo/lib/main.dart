@@ -1,12 +1,14 @@
-import 'package:flame/flame.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 //import 'game/managers/music_manager.dart';
 import 'routes/routes.dart';
 
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
-  Flame.device.fullScreen();
-  Flame.device.setLandscape(); // OBS: No chrome pelo menos ele ainda adapta para a vertical, temos que arrumar, tem que ficar só na horizontal
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.landscapeLeft,
+    DeviceOrientation.landscapeRight
+  ]);
   //await MusicManager().init();
   runApp(const Main());
 }

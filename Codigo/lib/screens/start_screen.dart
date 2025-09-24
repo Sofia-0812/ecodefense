@@ -1,4 +1,3 @@
-import 'package:ecodefense/routes/routes.dart';
 import 'package:flutter/material.dart';
 
 class StartScreen extends StatefulWidget {
@@ -52,7 +51,6 @@ class _StartScreenState extends State<StartScreen>
   void _onPlayPressed() {
     // TODO: navegar para o jogo
     debugPrint('Jogar pressed');
-    Navigator.of(context).pushNamed(Routes.jogo);
   }
 
   void _onProfilePressed() {
