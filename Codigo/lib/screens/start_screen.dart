@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../routes/routes.dart'; 
+
 
 class StartScreen extends StatefulWidget {
   const StartScreen({super.key});
@@ -49,7 +51,8 @@ class _StartScreenState extends State<StartScreen>
   }
 
   void _onPlayPressed() {
-    // TODO: navegar para o jogo
+    // Navega para a tela de fases
+    Navigator.of(context).pushNamed(Routes.fases);
     debugPrint('Jogar pressed');
   }
 
