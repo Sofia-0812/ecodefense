@@ -1,10 +1,9 @@
 import 'package:ecodefense/screens/history_screen.dart';
 import 'package:ecodefense/screens/level_screen.dart';
 import 'package:ecodefense/screens/quiz_screen.dart';
-import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:ecodefense/screens/start_screen.dart';
-import 'package:ecodefense/game/ecodefense.dart';
+import 'package:ecodefense/screens/game_screen.dart';
 
 class Routes {
   static const home = '/';
@@ -16,7 +15,7 @@ class Routes {
   static Map<String, WidgetBuilder> get routes {
     return {
       home: (context) => const StartScreen(),
-      jogo: (context) => GameWidget(game: MyGame()),
+      jogo: (context) => GameScreen(),
       fases: (context) => const LevelScreen(),
       historinha: (context) => const HistoryScreen(),
       quiz: (context) => const QuizScreen(),
