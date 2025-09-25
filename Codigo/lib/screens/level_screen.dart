@@ -9,7 +9,60 @@ class LevelScreen extends StatefulWidget {
 }
 
 class _LevelScreenState extends State<LevelScreen> {
-  final List<int> _levels = List.generate(10, (index) => index + 1);
+
+  // Simulação do JSON (por enquanto ainda usarei os placeholders para as imagens)
+  final List<Map<String, dynamic>> _levelsData = [
+    {
+      "id": 1,
+      "isUnlocked": true,
+      "image": "assets/images/level1.png", 
+    },
+    {
+      "id": 2,
+      "isUnlocked": true,
+      "image": "assets/images/level2.png", 
+    },
+    {
+      "id": 3,
+      "isUnlocked": false,
+      "image": "assets/images/level3.png", 
+    },
+    {
+      "id": 4,
+      "isUnlocked": false,
+      "image": "assets/images/level4.png", 
+    },
+    {
+      "id": 5,
+      "isUnlocked": false,
+      "image": "assets/images/level5.png", 
+    },
+    {
+      "id": 6,
+      "isUnlocked": false,
+      "image": "assets/images/level6.png", 
+    },
+    {
+      "id": 7,
+      "isUnlocked": false,
+      "image": "assets/images/level7.png", 
+    },
+    {
+      "id": 8,
+      "isUnlocked": false,
+      "image": "assets/images/level8.png", 
+    },
+    {
+      "id": 9,
+      "isUnlocked": false,
+      "image": "assets/images/level9.png", 
+    },
+    {
+      "id": 10,
+      "isUnlocked": false,
+      "image": "assets/images/level10.png", 
+    },
+  ];
 
   // ValueNotifier para atualizar apenas o que precisa (o botão)
   final ValueNotifier<int> _focusedIndex = ValueNotifier<int>(0);
@@ -21,9 +74,13 @@ class _LevelScreenState extends State<LevelScreen> {
   }
 
   Widget _buildItemList(BuildContext context, int index) {
+
+    final levelData = _levelsData[index];
+    final bool isUnlocked = levelData['isUnlocked'];
+
     return RepaintBoundary(
       child: SizedBox(
-        width: 150,
+        width: 180,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -52,7 +109,7 @@ class _LevelScreenState extends State<LevelScreen> {
                 children: [
                   const SizedBox(height: 3, width: 40),
                   Text(
-                    'Fase ${_levels[index]}',
+                    'Fase ${levelData['id']}',
                     style: const TextStyle(
                       fontFamily: 'VT323',
                       color: Colors.white,
@@ -76,21 +133,23 @@ class _LevelScreenState extends State<LevelScreen> {
                     width: 120,
                     height: 40,
                     child: ElevatedButton(
-                      onPressed: () =>
-                          debugPrint('Novos personagens Fase ${_levels[index]}'),
+                      onPressed: isUnlocked 
+                              ? () => debugPrint('Personagens Fase ${levelData['id']}')
+                              : null, // null desabilita o botão
                       style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            const Color.fromARGB(255, 75, 113, 57),
+                        backgroundColor: isUnlocked
+                              ? const Color.fromARGB(255, 75, 113, 57)
+                              : const Color.fromARGB(255, 146, 144, 144), // Cinza quando bloqueado
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const FittedBox(
+                      child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text('Personagens',
                             style: TextStyle(
                                 fontFamily: 'VT323',
-                                color: Colors.white,
+                                color: isUnlocked ? Colors.white : Colors.white54,
                                 fontSize: 15)),
                       ),
                     ),
@@ -100,7 +159,7 @@ class _LevelScreenState extends State<LevelScreen> {
               ),
             ),
 
-            // Botão jogar sobreposto na parte inferior do card
+            // Botão jogar (liberado) ou cadeado (bloqueado) sobreposto na parte inferior do card
             Positioned(
               bottom: -25, 
               child: ValueListenableBuilder<int>(
@@ -113,40 +172,58 @@ class _LevelScreenState extends State<LevelScreen> {
                     child: SizedBox(
                       height: 35,
                       width: 82,
-                      child: ElevatedButton(
-                        onPressed:
-                            isFocused ? () => debugPrint('Jogar Fase ${_levels[index]}') : null,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color.fromARGB(255, 129, 193, 97),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(5),
-                          ),
-                          // Sombra para destacar o botão sobreposto
-                          elevation: 4,
+                      child: isUnlocked 
+                              ? ElevatedButton( // Se a fase estiver desbloqueada é um botão verde para jogar
+                                  onPressed: () => debugPrint('Jogar Fase ${levelData['id']}'),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color.fromARGB(255, 129, 193, 97),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                    elevation: 4,
+                                  ),
+                                  child: const Text(
+                                    'Jogar',
+                                    style: TextStyle(
+                                      fontFamily: 'VT323',
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                )
+                              : Container( // Se a fase estiver bloqueada é um ícone de cadeado
+                                  decoration: BoxDecoration(
+                                    color: const Color.fromARGB(255, 201, 60, 60),
+                                    borderRadius: BorderRadius.circular(5),
+                                    boxShadow: const [
+                                      BoxShadow(
+                                        color: Colors.black26,
+                                        blurRadius: 4,
+                                        offset: Offset(2, 2),
+                                      )
+                                    ],
+                                  ),
+                                  child: const Center(
+                                    child: Icon(
+                                      Icons.lock,
+                                      color: Colors.white,
+                                      size: 20,
+                                    ),
+                                  ),
+                                ),
                         ),
-                        child: Text(
-                          'Jogar',
-                          style: const TextStyle(
-                            fontFamily: 'VT323',
-                            fontSize: 16,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
+            const SizedBox(height: 30), // Espaço extra para o botão sobreposto
           ],
         ),
-
-        const SizedBox(height: 20), // Espaço extra para o botão sobreposto
-      ],
       ),
-    )
-  );
-}
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -160,12 +237,12 @@ class _LevelScreenState extends State<LevelScreen> {
               Expanded(
                 child: ScrollSnapList(
                   itemBuilder: _buildItemList,
-                  itemSize: 150,
+                  itemSize: 180,
                   dynamicItemSize: true,
                   onItemFocus: (index) {
                     _focusedIndex.value = index;
                   },
-                  itemCount: _levels.length,
+                  itemCount: _levelsData.length,
                 ),
               ),
             ],
