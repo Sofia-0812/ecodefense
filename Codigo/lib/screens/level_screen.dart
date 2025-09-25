@@ -84,10 +84,6 @@ class _LevelScreenState extends State<LevelScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Stack(
-              alignment: Alignment.bottomCenter,
-              clipBehavior: Clip.none, // Permite que o botão saia dos limites do Stack
-              children: [
             // Card principal
             Container(
               decoration: BoxDecoration(
@@ -110,9 +106,9 @@ class _LevelScreenState extends State<LevelScreen> {
                   const SizedBox(height: 3, width: 40),
                   Text(
                     'Fase ${levelData['id']}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'VT323',
-                      color: Colors.white,
+                      color: isUnlocked ? Colors.white : Colors.white70,
                       fontSize: 26,
                     ),
                   ),
@@ -123,8 +119,8 @@ class _LevelScreenState extends State<LevelScreen> {
                       color: Colors.white24, 
                       borderRadius: BorderRadius.circular(12), 
                     ),
-                    child: const Icon(
-                      Icons.image,
+                    child: Icon(
+                      isUnlocked ? Icons.image : Icons.lock,
                       color: Colors.white,
                       size: 32,
                     ),
@@ -133,7 +129,7 @@ class _LevelScreenState extends State<LevelScreen> {
                     width: 120,
                     height: 40,
                     child: ElevatedButton(
-                      onPressed: isUnlocked 
+                      onPressed: isUnlocked
                               ? () => debugPrint('Personagens Fase ${levelData['id']}')
                               : null, // null desabilita o botão
                       style: ElevatedButton.styleFrom(
@@ -160,8 +156,8 @@ class _LevelScreenState extends State<LevelScreen> {
             ),
 
             // Botão jogar (liberado) ou cadeado (bloqueado) sobreposto na parte inferior do card
-            Positioned(
-              bottom: -25, 
+            Transform.translate(
+              offset: const Offset(0, -12), // Move o botão para cima, sobrepondos o card
               child: ValueListenableBuilder<int>(
                 valueListenable: _focusedIndex,
                 builder: (context, focusedIndex, child) {
@@ -174,7 +170,9 @@ class _LevelScreenState extends State<LevelScreen> {
                       width: 82,
                       child: isUnlocked 
                               ? ElevatedButton( // Se a fase estiver desbloqueada é um botão verde para jogar
-                                  onPressed: () => debugPrint('Jogar Fase ${levelData['id']}'),
+                                  onPressed: isFocused 
+                                  ? () => debugPrint('Jogar Fase ${levelData['id']}')
+                                  : null,
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: const Color.fromARGB(255, 129, 193, 97),
                                     shape: RoundedRectangleBorder(
@@ -216,9 +214,7 @@ class _LevelScreenState extends State<LevelScreen> {
                     },
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 30), // Espaço extra para o botão sobreposto
+            const SizedBox(height: 5), // Espaço extra para o botão sobreposto
           ],
         ),
       ),
