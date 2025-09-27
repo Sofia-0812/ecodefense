@@ -65,26 +65,34 @@ class _LoginScreenState extends State<LoginScreen>
     super.dispose();
   }
 
+  // Dentro da classe _LoginScreenState no arquivo login_screen.dart
+
   void _onLoginPressed() async {
     if (_formKey.currentState!.validate()) {
-      // TODO: Implementar autenticação no Firebase
+      // TODO: Implementar autenticação real no Firebase aqui.
       debugPrint('Email: ${_emailController.text}');
       debugPrint('Senha: ${_senhaController.text}');
 
-      // Simulação de login (remover quando implementar Firebase)
-      // Se o login for bem-sucedido, navega para StartScreen
-      // Navigator.of(context).pushReplacement(
-      //   MaterialPageRoute(builder: (context) => const StartScreen()),
-      // );
-      
-      debugPrint('Login realizado com sucesso! Navegando para StartScreen...');
+      // SIMULAÇÃO: Criamos um mapa com os dados do usuário logado.
+      // No app real, você buscaria o nome do usuário no banco de dados após o login.
+      final userData = {
+        'nome': 'Usuário Teste', // Nome de exemplo
+        'email': _emailController.text,
+        'senha': _senhaController.text,
+      };
+
+      debugPrint('Login realizado com sucesso!');
+
+      // ALTERAÇÃO IMPORTANTE: Agora, em vez de navegar, o modal se fecha
+      // e retorna os dados do usuário para a tela que o chamou (a StartScreen).
+      Navigator.of(context).pop(userData);
     }
   }
 
   void _onCadastroPressed() async {
     // Abre o modal de cadastro
     final userData = await _showCadastroModal();
-    
+
     if (userData != null) {
       debugPrint('Usuário cadastrado: $userData');
       // TODO: Salvar dados no Firebase
@@ -109,10 +117,7 @@ class _LoginScreenState extends State<LoginScreen>
       SnackBar(
         content: Text(
           message,
-          style: const TextStyle(
-            fontFamily: 'VT323',
-            fontSize: 18,
-          ),
+          style: const TextStyle(fontFamily: 'VT323', fontSize: 18),
         ),
         backgroundColor: const Color.fromARGB(255, 129, 193, 97),
         behavior: SnackBarBehavior.floating,
@@ -182,10 +187,7 @@ class _LoginScreenState extends State<LoginScreen>
           ),
           errorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(
-              color: Colors.red,
-              width: 2,
-            ),
+            borderSide: const BorderSide(color: Colors.red, width: 2),
           ),
         ),
       ),
@@ -202,7 +204,8 @@ class _LoginScreenState extends State<LoginScreen>
       body: SafeArea(
         child: SingleChildScrollView(
           child: SizedBox(
-            height: MediaQuery.of(context).size.height -
+            height:
+                MediaQuery.of(context).size.height -
                 MediaQuery.of(context).padding.top -
                 MediaQuery.of(context).padding.bottom,
             child: Stack(
@@ -297,8 +300,9 @@ class _LoginScreenState extends State<LoginScreen>
                                 if (value == null || value.isEmpty) {
                                   return 'Por favor, digite seu email';
                                 }
-                                if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
-                                    .hasMatch(value)) {
+                                if (!RegExp(
+                                  r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+                                ).hasMatch(value)) {
                                   return 'Por favor, digite um email válido';
                                 }
                                 return null;
@@ -332,7 +336,12 @@ class _LoginScreenState extends State<LoginScreen>
                               child: ElevatedButton(
                                 onPressed: _onLoginPressed,
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color.fromARGB(255, 129, 193, 97),
+                                  backgroundColor: const Color.fromARGB(
+                                    255,
+                                    129,
+                                    193,
+                                    97,
+                                  ),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     side: const BorderSide(
@@ -382,7 +391,12 @@ class _LoginScreenState extends State<LoginScreen>
                               child: ElevatedButton(
                                 onPressed: _onCadastroPressed,
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color.fromARGB(255, 184, 129, 88),
+                                  backgroundColor: const Color.fromARGB(
+                                    255,
+                                    184,
+                                    129,
+                                    88,
+                                  ),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     side: const BorderSide(

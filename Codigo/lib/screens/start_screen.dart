@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'cadastro_screen.dart';
+import 'cadastro_screen.dart'; // Mantemos para o LoginScreen usar
 import 'login_screen.dart';
-import '../routes/routes.dart'; 
-
+import 'perfil_screen.dart'; // Importamos a página de perfil
 
 class StartScreen extends StatefulWidget {
   const StartScreen({super.key});
@@ -13,45 +12,41 @@ class StartScreen extends StatefulWidget {
 
 class _StartScreenState extends State<StartScreen>
     with SingleTickerProviderStateMixin {
+  // --- ANIMAÇÕES (sem alterações) ---
   late final AnimationController _controller;
   late final Animation<double> _scaleAnim;
   late final Animation<double> _moveUpAnim;
   late final Animation<double> _buttonsOpacity;
 
+  // NOVO: Variável para armazenar os dados do usuário logado.
+  // Inicia como nulo, indicando que ninguém está logado.
+  Map<String, String>? _currentUser;
+
   @override
   void initState() {
     super.initState();
-
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 6000),
+      duration: const Duration(milliseconds: 2000),
     );
-
-    // Diminui o tamanho do título
     _scaleAnim = Tween<double>(begin: 1.5, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
         curve: const Interval(0.0, 0.5, curve: Curves.easeOutBack),
       ),
     );
-
-    // Move o título para cima
     _moveUpAnim = Tween<double>(begin: 0.0, end: -90.0).animate(
       CurvedAnimation(
         parent: _controller,
         curve: const Interval(0.5, 0.85, curve: Curves.easeOut),
       ),
     );
-
-    // Opacidade dos botões (aparecem depois do movimento)
     _buttonsOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
         curve: const Interval(0.75, 1.0, curve: Curves.easeIn),
       ),
     );
-
-    // inicia a animação automaticamente
     _controller.forward();
   }
 
@@ -61,39 +56,81 @@ class _StartScreenState extends State<StartScreen>
     super.dispose();
   }
 
-  //Botão para verificar se o usuário tem login
-  void _onPlayPressed() async {
-    // Abre o modal de cadastro
-    final userData = await _showCadastroModal();
+  // --- LÓGICA DE NAVEGAÇÃO ATUALIZADA ---
 
-    if (userData != null) {
-      debugPrint('Usuário cadastrado: $userData');
-      // TODO: Salvar dados no Firebase
-      // Após cadastro bem-sucedido, pode fazer login automático ou mostrar mensagem
-      _showSuccessSnackBar('Cadastro realizado com sucesso!');
-    }
-  }
-
-  Future<Map<String, String>?> _showCadastroModal() async {
-    return await showDialog<Map<String, String>>(
+  // Função central para lidar com a autenticação
+  Future<void> _handleAuthentication() async {
+    // Abre o modal de login e espera por um resultado.
+    final userData = await showDialog<Map<String, String>>(
       context: context,
       barrierDismissible: false,
       barrierColor: Colors.transparent,
-      builder: (BuildContext context) {
-        return const CadastroModal();
-      },
+      builder: (context) => const LoginScreen(),
+    );
+
+    // Se o modal retornou dados (login ou cadastro bem-sucedido)...
+    if (userData != null) {
+      // Usamos setState para atualizar o estado e guardar os dados do usuário.
+      setState(() {
+        _currentUser = userData;
+      });
+      _showSuccessSnackBar('Bem-vindo(a), ${_currentUser!['nome']}!');
+    }
+  }
+
+  void _onPlayPressed() async {
+    // Se não há usuário logado, inicia o fluxo de autenticação.
+    if (_currentUser == null) {
+      await _handleAuthentication();
+      // Se após a autenticação, o usuário foi definido, podemos continuar.
+      if (_currentUser != null) {
+        debugPrint('Usuário autenticado! Navegando para o jogo...');
+        // TODO: Navegar para a tela do jogo.
+      }
+    } else {
+      // Se já há um usuário logado, vai direto para o jogo.
+      debugPrint('Usuário já está logado! Navegando para o jogo...');
+      // TODO: Navegar para a tela do jogo.
+    }
+  }
+
+  void _onProfilePressed() async {
+    // Se não há usuário logado, inicia o fluxo de autenticação.
+    if (_currentUser == null) {
+      await _handleAuthentication();
+      // Se após a autenticação, o usuário foi definido, podemos abrir o perfil.
+      if (_currentUser != null) {
+        _navigateToProfile();
+      }
+    } else {
+      // Se já há um usuário logado, vai direto para o perfil.
+      _navigateToProfile();
+    }
+  }
+
+  // Função auxiliar para navegar para o perfil (evita repetição de código)
+  void _navigateToProfile() {
+    // Garante que _currentUser não é nulo antes de usar.
+    if (_currentUser == null) return;
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => PerfilUsuarioPage(
+          nome: _currentUser!['nome']!,
+          email: _currentUser!['email']!,
+          senha: _currentUser!['senha']!,
+        ),
+      ),
     );
   }
 
-    void _showSuccessSnackBar(String message) {
+  // Função para mostrar mensagens de sucesso
+  void _showSuccessSnackBar(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           message,
-          style: const TextStyle(
-            fontFamily: 'VT323',
-            fontSize: 18,
-          ),
+          style: const TextStyle(fontFamily: 'VT33', fontSize: 18),
         ),
         backgroundColor: const Color.fromARGB(255, 129, 193, 97),
         behavior: SnackBarBehavior.floating,
@@ -101,36 +138,17 @@ class _StartScreenState extends State<StartScreen>
     );
   }
 
-  void _onProfilePressed() {
-    // TODO: navegar para perfil
-    debugPrint('Perfil pressed');
-  }
-
-  Future<Map<String, String>?> _showLoginModal() async {
-    return await showDialog<Map<String, String>>(
-      context: context,
-      barrierDismissible: false, // Impede fechar clicando fora
-      barrierColor: Colors.transparent, // Remove o overlay padrão
-      builder: (BuildContext context) {
-        return const LoginScreen();
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    // largura fixa dos botões
     const double buttonWidth = 220;
     const double buttonHeight = 52;
-    // espaço entre título e botões
-    const double spacing = 18;
 
+    // O Widget build continua praticamente o mesmo, apenas os `onPressed` foram alterados.
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 146, 204, 220),
       body: SafeArea(
         child: Stack(
           children: [
-            // 1) título — colocado no Center puro para iniciar exatamente no meio da tela
             Center(
               child: AnimatedBuilder(
                 animation: _controller,
@@ -161,8 +179,6 @@ class _StartScreenState extends State<StartScreen>
                 ),
               ),
             ),
-
-            // 2) botões — alinhados abaixo do centro
             Align(
               alignment: const Alignment(0, 0.35),
               child: FadeTransition(
@@ -200,7 +216,7 @@ class _StartScreenState extends State<StartScreen>
                         ),
                       ),
                     ),
-                    SizedBox(height: spacing),
+                    const SizedBox(height: 18),
                     SizedBox(
                       width: buttonWidth,
                       height: buttonHeight,
