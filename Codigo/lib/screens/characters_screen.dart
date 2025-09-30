@@ -1,300 +1,600 @@
 import 'package:flutter/material.dart';
 
-class Personagem {
-  final String nome;
-  final String foto;
-  final String descricao;
-  final String ataque;
-  final String defesa;
+class CharactersScreen extends StatefulWidget {
+  const CharactersScreen({Key? key}) : super(key: key);
 
-  Personagem({
-    required this.nome,
-    required this.foto,
-    required this.descricao,
-    required this.ataque,
-    required this.defesa,
-  });
+  @override
+  _CharactersScreenState createState() => _CharactersScreenState();
 }
 
-class CharactersScreen extends StatelessWidget {
-    CharactersScreen({Key? key}) : super(key: key);
+class _CharactersScreenState extends State<CharactersScreen> {
+  PageController? _pageController;
+  int _currentPage = 0;
+  int? _selectedCharacterId;
+  bool _isInitialized = false;
 
-  // Lista de personagens por nível
-    final List<List<Personagem>> personagensPorNivel = [
-    [
-      Personagem(
-        nome: 'Personagem 1',
-        foto: '', // placeholder
-        descricao: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        ataque: 'Lorem ipsum',
-        defesa: 'Lorem ipsum',
-      ),
-      Personagem(
-        nome: 'Personagem 2',
-        foto: '',
-        descricao: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        ataque: 'Lorem ipsum',
-        defesa: 'Lorem ipsum',
-      ),
-      Personagem(
-        nome: 'Personagem 3',
-        foto: '',
-        descricao: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        ataque: 'Lorem ipsum',
-        defesa: 'Lorem ipsum',
-      ),
-      Personagem(
-        nome: 'Personagem 4',
-        foto: '',
-        descricao: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        ataque: 'Lorem ipsum',
-        defesa: 'Lorem ipsum',
-      ),
-    ],
-    [
-      Personagem(
-        nome: 'Personagem 5',
-        foto: '',
-        descricao: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        ataque: 'Lorem ipsum',
-        defesa: 'Lorem ipsum',
-      ),
-      Personagem(
-        nome: 'Personagem 6',
-        foto: '',
-        descricao: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        ataque: 'Lorem ipsum',
-        defesa: 'Lorem ipsum',
-      ),
-    ],
-    [
-      Personagem(
-        nome: 'Personagem 7',
-        foto: '',
-        descricao: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        ataque: 'Lorem ipsum',
-        defesa: 'Lorem ipsum',
-      ),
-      Personagem(
-        nome: 'Personagem 8',
-        foto: '',
-        descricao: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        ataque: 'Lorem ipsum',
-        defesa: 'Lorem ipsum',
-      ),
-    ],
+  // Simulação do JSON de personagens (cada personagem tem seu levelId)
+  final List<Map<String, dynamic>> _charactersData = [
+    {
+      "id": 1,
+      "nome": "Personagem 1",
+      "foto": "assets/images/char1.png",
+      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris. Esta é uma descrição longa para preencher mais espaço e garantir que o scroll funcione corretamente no novo design do card. O design rústico é um desafio, mas estamos conseguindo dar o visual de item de jogo retrô.",
+      "ataque": "Golpe Devastador",
+      "defesa": "Escudo de Ferro",
+      "levelId": 1
+    },
+    {
+      "id": 2,
+      "nome": "Personagem 2",
+      "foto": "assets/images/char2.png",
+      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+      "ataque": "Rajada de Fogo",
+      "defesa": "Barreira Mágica",
+      "levelId": 1
+    },
+    {
+      "id": 3,
+      "nome": "Personagem 3",
+      "foto": "assets/images/char3.png",
+      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+      "ataque": "Ataque Sombrio",
+      "defesa": "Reflexos Ágeis",
+      "levelId": 1
+    },
+    {
+      "id": 4,
+      "nome": "Personagem 4",
+      "foto": "assets/images/char4.png",
+      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+      "ataque": "Tornado Cortante",
+      "defesa": "Armadura de Vento",
+      "levelId": 1
+    },
+    {
+      "id": 5,
+      "nome": "Personagem 5",
+      "foto": "assets/images/char5.png",
+      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+      "ataque": "Chuva de Meteoros",
+      "defesa": "Campo de Força",
+      "levelId": 2
+    },
+    {
+      "id": 6,
+      "nome": "Personagem 6",
+      "foto": "assets/images/char6.png",
+      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+      "ataque": "Lâmina Congelante",
+      "defesa": "Muralha de Gelo",
+      "levelId": 2
+    },
+    {
+      "id": 7,
+      "nome": "Personagem 7",
+      "foto": "assets/images/char7.png",
+      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+      "ataque": "Punho Trovejante",
+      "defesa": "Pele de Diamante",
+      "levelId": 3
+    },
+    {
+      "id": 8,
+      "nome": "Personagem 8",
+      "foto": "assets/images/char8.png",
+      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+      "ataque": "Flecha Perfurante",
+      "defesa": "Capa da Invisibilidade",
+      "levelId": 3
+    },
+    {
+      "id": 9,
+      "nome": "Personagem 9",
+      "foto": "assets/images/char9.png",
+      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+      "ataque": "Raio Destruidor",
+      "defesa": "Armadura Celestial",
+      "levelId": 4
+    },
+    {
+      "id": 10,
+      "nome": "Personagem 10",
+      "foto": "assets/images/char10.png",
+      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+      "ataque": "Tempestade Sombria",
+      "defesa": "Escudo Etéreo",
+      "levelId": 5
+    }
   ];
 
-  Widget buildCharacterCard(BuildContext context, Personagem personagem, Color color) {
-    final double cardWidth = MediaQuery.of(context).size.width * 0.20;
+  // Função para filtrar personagens por levelId
+  List<Map<String, dynamic>> getCharactersByLevel(int levelId) {
+    return _charactersData.where((character) => character['levelId'] == levelId).toList();
+  }
+
+  // Lista dos levels disponíveis (baseada nos levelIds existentes)
+  List<int> get availableLevels {
+    return _charactersData
+        .map((character) => character['levelId'] as int)
+        .toSet()
+        .toList()
+        ..sort();
+  }
+
+  // Função para obter personagem por ID
+  Map<String, dynamic>? getCharacterById(int id) {
+    try {
+      return _charactersData.firstWhere((character) => character['id'] == id);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // A inicialização será feita no build quando tivermos acesso ao context
+  }
+
+  @override
+  void dispose() {
+    _pageController?.dispose();
+    super.dispose();
+  }
+
+  Widget buildCharacterListItem(Map<String, dynamic> character) {
+    bool isSelected = _selectedCharacterId == character['id'];
+    
     return GestureDetector(
       onTap: () {
-        // Ação ao clicar no card
+        setState(() {
+          _selectedCharacterId = character['id'];
+        });
       },
       child: Container(
-        width: cardWidth.clamp(90, 150),
-        margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+        margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: const Color.fromARGB(255, 137, 83, 41), width: 3),
+          color: const Color.fromARGB(255, 190, 135, 93),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? Colors.yellow : const Color.fromARGB(255, 137, 83, 41),
+            width: isSelected ? 3 : 2,
+          ),
+          boxShadow: const [
+            BoxShadow(
+                color: Colors.black26, blurRadius: 4, offset: Offset(2, 2))
+          ],
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: cardWidth * 0.6,
-                height: cardWidth * 0.6,
-                decoration: BoxDecoration(
-                  color: Colors.white24,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: const Icon(Icons.image, size: 32, color: Colors.white), // placeholder
+        child: Row(
+          children: [
+            // Imagem do personagem
+            Container(
+              width: 50,
+              height: 50,
+              decoration: BoxDecoration(
+                color: Colors.white24,
+                borderRadius: BorderRadius.circular(8),
               ),
-              const SizedBox(height: 8),
-              Text(
-                personagem.nome,
+              child: const Icon(
+                Icons.image,
+                color: Colors.white,
+                size: 24,
+              ),
+            ),
+            const SizedBox(width: 12),
+            // Nome do personagem
+            Expanded(
+              child: Text(
+                character['nome'],
                 style: const TextStyle(
                   fontFamily: 'VT323',
-                  fontSize: 20,
                   color: Colors.white,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
                 ),
-                textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 8),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green[700],
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                ),
-                onPressed: () {
-                  showDialog(
-                    context: context,
-                    builder: (_) => AlertDialog(
-                      title: Text(personagem.nome, 
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontFamily: 'VT323', fontSize: 30)),
-                      
-                      content: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            width: 80,
-                            height: 80,
-                            decoration: BoxDecoration(
-                              color: Colors.white24,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: const Icon(Icons.image, size: 40, color: Colors.white),
-                          ),
-                          const SizedBox(width: 16),
-                          Flexible(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text.rich(
-                                  TextSpan(
-                                    children: [
-                                      const TextSpan(
-                                        text: 'Descrição: ',
-                                        style: TextStyle(fontFamily: 'VT323', fontSize: 18, fontWeight: FontWeight.bold),
-                                      ),
-                                      TextSpan(
-                                        text: personagem.descricao,
-                                        style: const TextStyle(fontFamily: 'VT323', fontSize: 18),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text.rich(
-                                  TextSpan(
-                                    children: [
-                                      const TextSpan(
-                                        text: 'Ataque: ',
-                                        style: TextStyle(fontFamily: 'VT323', fontSize: 18, fontWeight: FontWeight.bold),
-                                      ),
-                                      TextSpan(
-                                        text: personagem.ataque,
-                                        style: const TextStyle(fontFamily: 'VT323', fontSize: 18),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text.rich(
-                                  TextSpan(
-                                    children: [
-                                      const TextSpan(
-                                        text: 'Defesa: ',
-                                        style: TextStyle(fontFamily: 'VT323', fontSize: 18, fontWeight: FontWeight.bold),
-                                      ),
-                                      TextSpan(
-                                        text: personagem.defesa,
-                                        style: const TextStyle(fontFamily: 'VT323', fontSize: 18),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget buildLevelPage(int levelId) {
+    List<Map<String, dynamic>> personagens = getCharactersByLevel(levelId);
+    
+    return Column(
+      children: [
+        // Cabeçalho com número da fase e setas
+        Padding(
+          padding: const EdgeInsets.only(top: 16.0, left: 16.0, right: 16.0, bottom: 8.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // Seta Esquerda - Apenas se não for a primeira fase
+              Opacity( 
+                opacity: _currentPage > 0 ? 1.0 : 0.0,
+                child: GestureDetector(
+                  onTap: () {
+                    if (_currentPage > 0) {
+                      _pageController?.previousPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                      );
+                    }
+                  },
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: const Color.fromARGB(255, 184, 129, 88),
+                      borderRadius: BorderRadius.circular(50), 
+                      border: Border.all(
+                        color: const Color.fromARGB(255, 137, 83, 41),
+                        width: 2,
                       ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          child: const Text('Fechar'),
-                        ),
-                      ],
                     ),
-                  );
-                },
-                child: const Text(
-                  'Saiba mais',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontFamily: 'VT323',
-                    fontSize: 16,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    child: const Icon(Icons.arrow_back_ios_new,
+                        color: Colors.white, size: 20),
+                  ),
+                ),
+              ),
+              
+              // Título centralizado (Número do Level)
+              Text(
+                'Level ${availableLevels[_currentPage]}', 
+                style: const TextStyle(
+                  fontFamily: 'VT323',
+                  fontSize: 28,
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              
+              // Seta Direita - Apenas se não for a última fase
+              Opacity(
+                opacity: _currentPage < availableLevels.length - 1 ? 1.0 : 0.0,
+                child: GestureDetector(
+                  onTap: () {
+                    if (_currentPage < availableLevels.length - 1) {
+                      _pageController?.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                      );
+                    }
+                  },
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: const Color.fromARGB(255, 184, 129, 88),
+                      borderRadius: BorderRadius.circular(50), 
+                      border: Border.all(
+                        color: const Color.fromARGB(255, 137, 83, 41),
+                        width: 2,
+                      ),
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    child: const Icon(Icons.arrow_forward_ios,
+                        color: Colors.white, size: 20),
                   ),
                 ),
               ),
             ],
           ),
         ),
-      ),
+        
+        // Lista de personagens
+        Expanded(
+          child: personagens.isEmpty
+              ? const Center(
+                  child: Text(
+                    'Nenhum personagem nesta fase',
+                    style: TextStyle(
+                      fontFamily: 'VT323',
+                      fontSize: 20,
+                      color: Colors.white,
+                    ),
+                  ),
+                )
+              : ListView.builder(
+                  itemCount: personagens.length,
+                  itemBuilder: (context, index) {
+                    return buildCharacterListItem(personagens[index]);
+                  },
+                ),
+        ),
+      ],
     );
   }
 
-  Widget buildLevelRow(BuildContext context, String level, List<Personagem> personagens) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          level,
-          style: const TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-            fontFamily: 'VT323',
-            color: Colors.white,
+  Widget buildCharacterDetailCard() {
+    const Color cardBgColor = Color.fromARGB(255, 137, 83, 41); // Marrom escuro para o topo/fundo principal
+    const Color cardBorderColor = Color.fromARGB(255, 70, 42, 21); // Borda bem escura
+    const Color descriptionBgColor = Color.fromARGB(255, 220, 200, 170); // Cor clara (Padrão/Pergaminho)
+    const Color descriptionTextColor = Color.fromARGB(255, 50, 30, 15); // Cor do texto escuro
+
+    if (_selectedCharacterId == null) {
+      return Container(
+        decoration: BoxDecoration(
+          color: cardBgColor,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: cardBorderColor,
+            width: 8,
           ),
         ),
-        const SizedBox(height: 8),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: personagens
-                .map((personagem) => buildCharacterCard(
-                      context,
-                      personagem,
-                      const Color.fromARGB(255, 184, 129, 88),
-                    ))
-                .toList(),
+        child: const Center(
+          child: Text(
+            'Selecione um personagem',
+            style: TextStyle(
+              fontFamily: 'VT323',
+              fontSize: 24,
+              color: Colors.white,
+            ),
           ),
         ),
-        const SizedBox(height: 24),
-      ],
+      );
+    }
+
+    final character = getCharacterById(_selectedCharacterId!);
+    if (character == null) {
+      return Container(
+        decoration: BoxDecoration(
+          color: cardBgColor,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: cardBorderColor,
+            width: 8,
+          ),
+        ),
+        child: const Center(
+          child: Text(
+            'Personagem não encontrado',
+            style: TextStyle(
+              fontFamily: 'VT323',
+              fontSize: 24,
+              color: Colors.white,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        color: cardBgColor, 
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: cardBorderColor,
+          width: 8, 
+        ),
+        boxShadow: const [
+          BoxShadow(
+              color: Colors.black45, blurRadius: 10, offset: Offset(5, 5))
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // TOPO: Imagem e Nome (Mantendo o Marrom Escuro)
+          Padding(
+            padding: const EdgeInsets.only(top: 16.0, bottom: 8.0, left: 16.0, right: 16.0),
+            child: Column(
+              children: [
+                // 1. Imagem do personagem
+                Container(
+                  width: 80, 
+                  height: 80, 
+                  decoration: BoxDecoration(
+                    color: descriptionBgColor,
+                    borderRadius: BorderRadius.circular(15),
+                    border: Border.all(color: cardBorderColor, width: 3), 
+                    boxShadow: const [
+                      BoxShadow(
+                          color: Colors.black45, blurRadius: 4, offset: Offset(2, 2))
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.image,
+                    color: Colors.white,
+                    size: 50,
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+                
+                // 2. Título (Nome do Personagem)
+                Text(
+                  character['nome'],
+                  style: const TextStyle(
+                    fontFamily: 'VT323',
+                    fontSize: 32,
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                
+                const Divider(height: 24, thickness: 2, color: Color.fromARGB(255, 220, 200, 170)),
+              ],
+            ),
+          ),
+
+          // CORPO: Detalhes e Scroll
+          Expanded(
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
+              decoration: BoxDecoration(
+                color: descriptionBgColor, // Fundo CLARO para o bloco de texto
+                borderRadius: BorderRadius.circular(10), 
+                border: Border.all(color: cardBorderColor, width: 2),
+              ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // 3. Descrição
+                    const Text(
+                      'Descrição:',
+                      style: TextStyle(
+                        fontFamily: 'VT323',
+                        fontSize: 24,
+                        color: descriptionTextColor,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      character['descricao'],
+                      style: const TextStyle(
+                        fontFamily: 'VT323',
+                        fontSize: 18,
+                        color: descriptionTextColor,
+                        height: 1.3,
+                      ),
+                    ),
+                    
+                    const SizedBox(height: 20),
+                    
+                    // 4. Ataque
+                    const Text(
+                      'Ataque:',
+                      style: TextStyle(
+                        fontFamily: 'VT323',
+                        fontSize: 24,
+                        color: descriptionTextColor,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      character['ataque'],
+                      style: const TextStyle(
+                        fontFamily: 'VT323',
+                        fontSize: 18,
+                        color: descriptionTextColor,
+                      ),
+                    ),
+                    
+                    const SizedBox(height: 16),
+                    
+                    // 5. Defesa
+                    const Text(
+                      'Defesa:',
+                      style: TextStyle(
+                        fontFamily: 'VT323',
+                        fontSize: 24,
+                        color: descriptionTextColor,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      character['defesa'],
+                      style: const TextStyle(
+                        fontFamily: 'VT323',
+                        fontSize: 18,
+                        color: descriptionTextColor,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    // Recupera o argumento passado na rota
+    final initialLevelIndex = ModalRoute.of(context)?.settings.arguments as int? ?? 0;
+    
+    // Inicializa apenas na primeira vez que o build é chamado
+    if (!_isInitialized) {
+      _currentPage = initialLevelIndex;
+      _pageController = PageController(initialPage: initialLevelIndex);
+      
+      // Seleciona automaticamente o primeiro personagem da fase inicial
+      final initialCharacters = getCharactersByLevel(availableLevels[initialLevelIndex]);
+      if (initialCharacters.isNotEmpty) {
+        _selectedCharacterId = initialCharacters.first['id'];
+      }
+      
+      _isInitialized = true;
+    }
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('PERSONAGENS', style: TextStyle(fontFamily: 'VT323', fontSize: 38)),
-        centerTitle: true,
-        backgroundColor: Colors.green[700],
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            Navigator.pushReplacementNamed(context, '/fases');
-          },
-        ),
-      ),
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        color: const Color(0xFF97D3E6),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: ListView(
-            children: [
-              buildLevelRow(context, 'LEVEL 1', personagensPorNivel[0]),
-              buildLevelRow(context, 'LEVEL 2', personagensPorNivel[1]),
-              buildLevelRow(context, 'LEVEL 3', personagensPorNivel[2]),
-            ],
+      backgroundColor: const Color.fromARGB(255, 146, 204, 220),
+      body: Stack( 
+        children: [
+          SafeArea(
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 1,
+                  child: Container(
+                    margin: const EdgeInsets.fromLTRB(8, 50, 8, 8), 
+                    child: PageView.builder(
+                      controller: _pageController,
+                      physics: const NeverScrollableScrollPhysics(),
+                      onPageChanged: (index) {
+                        setState(() {
+                          _currentPage = index;
+                          final newLevelCharacters = getCharactersByLevel(availableLevels[index]);
+                          if (newLevelCharacters.isNotEmpty) {
+                            _selectedCharacterId = newLevelCharacters.first['id'];
+                          } else {
+                            _selectedCharacterId = null;
+                          }
+                        });
+                      },
+                      itemCount: availableLevels.length,
+                      itemBuilder: (context, index) {
+                        return buildLevelPage(availableLevels[index]);
+                      },
+                    ),
+                  ),
+                ),
+                
+                Expanded(
+                  flex: 1,
+                  child: Container(
+                    margin: const EdgeInsets.all(8),
+                    height: MediaQuery.of(context).size.height * 0.9,
+                    width: MediaQuery.of(context).size.height * 0.9 * 0.8,
+                    child: buildCharacterDetailCard(),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
+          
+          Positioned(
+            top: 8,
+            left: 8,
+            child: GestureDetector(
+              onTap: () => Navigator.pop(context),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: const Color.fromARGB(255, 184, 129, 88),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: const Color.fromARGB(255, 137, 83, 41),
+                    width: 2,
+                  ),
+                ),
+                padding: const EdgeInsets.all(8),
+                child: const Icon(Icons.arrow_back, color: Colors.white, size: 28),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
