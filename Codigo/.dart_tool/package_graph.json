@@ -12,7 +12,8 @@
         "flame_audio",
         "flame_tiled",
         "flutter",
-        "google_fonts"
+        "google_fonts",
+        "scroll_snap_list"
       ],
       "devDependencies": [
         "flutter_lints",
@@ -101,6 +102,13 @@
       "name": "cupertino_icons",
       "version": "1.0.8",
       "dependencies": []
+    },
+    {
+      "name": "scroll_snap_list",
+      "version": "0.9.1",
+      "dependencies": [
+        "flutter"
+      ]
     },
     {
       "name": "flutter",
