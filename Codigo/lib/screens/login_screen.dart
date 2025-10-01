@@ -1,3 +1,5 @@
+import 'package:ecodefense/screens/game_screen.dart';
+import 'package:ecodefense/screens/level_screen.dart';
 import 'package:flutter/material.dart';
 import 'start_screen.dart';
 import 'cadastro_screen.dart';
@@ -67,7 +69,7 @@ class _LoginScreenState extends State<LoginScreen>
         // Navega para StartScreen
         if (mounted) {
           Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (context) => const StartScreen()),
+            MaterialPageRoute(builder: (context) => const LevelScreen()),
           );
         }
       } else {
