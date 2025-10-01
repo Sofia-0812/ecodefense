@@ -100,36 +100,44 @@ class _CadastroModalState extends State<CadastroModal>
     required String? Function(String?) validator,
     IconData? prefixIcon,
   }) {
+    final isSmallScreen = MediaQuery.of(context).size.height < 700;
+    
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: EdgeInsets.only(bottom: isSmallScreen ? 12 : 16),
       child: TextFormField(
         controller: controller,
         obscureText: obscureText,
         keyboardType: keyboardType,
         validator: validator,
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: 'VT323',
-          fontSize: 20,
+          fontSize: isSmallScreen ? 18 : 20,
           color: Colors.black87,
         ),
         decoration: InputDecoration(
           labelText: label,
           hintText: hint,
           prefixIcon: prefixIcon != null
-              ? Icon(prefixIcon, color: const Color.fromARGB(255, 68, 145, 111))
+              ? Icon(prefixIcon, 
+                  color: const Color.fromARGB(255, 68, 145, 111),
+                  size: isSmallScreen ? 20 : 24)
               : null,
-          labelStyle: const TextStyle(
+          labelStyle: TextStyle(
             fontFamily: 'VT323',
-            fontSize: 18,
-            color: Color.fromARGB(255, 68, 145, 111),
+            fontSize: isSmallScreen ? 16 : 18,
+            color: const Color.fromARGB(255, 68, 145, 111),
           ),
-          hintStyle: const TextStyle(
+          hintStyle: TextStyle(
             fontFamily: 'VT323',
-            fontSize: 16,
+            fontSize: isSmallScreen ? 14 : 16,
             color: Colors.grey,
           ),
           filled: true,
           fillColor: Colors.white,
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: isSmallScreen ? 12 : 16,
+          ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
             borderSide: const BorderSide(
@@ -165,6 +173,10 @@ class _CadastroModalState extends State<CadastroModal>
 
   @override
   Widget build(BuildContext context) {
+    final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isSmallScreen = screenHeight < 700;
+    
     return Material(
       color: Colors.black54, // Fundo opaco
       child: AnimatedBuilder(
@@ -176,10 +188,11 @@ class _CadastroModalState extends State<CadastroModal>
               child: Transform.scale(
                 scale: _scaleAnimation.value,
                 child: Container(
-                  width: MediaQuery.of(context).size.width * 0.9,
-                  constraints: const BoxConstraints(
+                  width: screenWidth * 0.9,
+                  height: screenHeight * (isSmallScreen ? 0.92 : 0.85),
+                  constraints: BoxConstraints(
                     maxWidth: 420,
-                    maxHeight: 650,
+                    maxHeight: screenHeight * 0.92,
                   ),
                   decoration: BoxDecoration(
                     color: const Color.fromARGB(255, 146, 204, 220),
@@ -201,7 +214,7 @@ class _CadastroModalState extends State<CadastroModal>
                     children: [
                       // Header com botão fechar
                       Container(
-                        padding: const EdgeInsets.all(16),
+                        padding: EdgeInsets.all(isSmallScreen ? 12 : 16),
                         decoration: const BoxDecoration(
                           color: Color.fromARGB(255, 129, 193, 97),
                           borderRadius: BorderRadius.only(
@@ -212,13 +225,13 @@ class _CadastroModalState extends State<CadastroModal>
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
+                            Text(
                               'Criar Nova Conta',
                               style: TextStyle(
                                 fontFamily: 'VT323',
-                                fontSize: 28,
+                                fontSize: isSmallScreen ? 24 : 28,
                                 color: Colors.white,
-                                shadows: [
+                                shadows: const [
                                   Shadow(
                                     offset: Offset(0, 2),
                                     blurRadius: 4,
@@ -254,7 +267,7 @@ class _CadastroModalState extends State<CadastroModal>
                       // Formulário
                       Flexible(
                         child: SingleChildScrollView(
-                          padding: const EdgeInsets.all(20),
+                          padding: EdgeInsets.all(isSmallScreen ? 16 : 20),
                           child: Form(
                             key: _formKey,
                             child: Column(
@@ -325,12 +338,12 @@ class _CadastroModalState extends State<CadastroModal>
                                   },
                                 ),
                                 
-                                const SizedBox(height: 20),
+                                SizedBox(height: isSmallScreen ? 16 : 20),
                                 
                                 // Botão cadastrar
                                 SizedBox(
                                   width: double.infinity,
-                                  height: 50,
+                                  height: isSmallScreen ? 45 : 50,
                                   child: ElevatedButton(
                                     onPressed: _onCadastrar,
                                     style: ElevatedButton.styleFrom(
@@ -343,26 +356,26 @@ class _CadastroModalState extends State<CadastroModal>
                                         ),
                                       ),
                                     ),
-                                    child: const Text(
+                                    child: Text(
                                       'Criar Conta',
                                       style: TextStyle(
                                         fontFamily: 'VT323',
-                                        fontSize: 24,
+                                        fontSize: isSmallScreen ? 22 : 24,
                                         color: Colors.white,
                                       ),
                                     ),
                                   ),
                                 ),
                                 
-                                const SizedBox(height: 12),
+                                SizedBox(height: isSmallScreen ? 8 : 12),
                                 
                                 // Texto informativo
-                                const Text(
+                                Text(
                                   'Ao criar uma conta, você concorda com nossos\ntermos de serviço e política de privacidade.',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontFamily: 'VT323',
-                                    fontSize: 14,
+                                    fontSize: isSmallScreen ? 12 : 14,
                                     color: Colors.black54,
                                   ),
                                 ),

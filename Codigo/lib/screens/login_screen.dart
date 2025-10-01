@@ -12,13 +12,15 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  late final Animation<double> _scaleAnim;
-  late final Animation<double> _moveUpAnim;
   late final Animation<double> _formOpacity;
 
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _senhaController = TextEditingController();
+
+  // Credenciais fake para teste
+  static const String _fakeEmail = 'admin@admin.com';
+  static const String _fakeSenha = '123456';
 
   @override
   void initState() {
@@ -26,30 +28,14 @@ class _LoginScreenState extends State<LoginScreen>
 
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 4000),
-    );
-
-    // Diminui o tamanho do título
-    _scaleAnim = Tween<double>(begin: 1.8, end: 1.2).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.4, curve: Curves.easeOutBack),
-      ),
-    );
-
-    // Move o título para cima
-    _moveUpAnim = Tween<double>(begin: -140, end: -240.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.4, 0.7, curve: Curves.easeOut),
-      ),
+      duration: const Duration(milliseconds: 1500),
     );
 
     // Opacidade do formulário
     _formOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.6, 1.0, curve: Curves.easeIn),
+        curve: Curves.easeIn,
       ),
     );
 
@@ -67,24 +53,34 @@ class _LoginScreenState extends State<LoginScreen>
 
   void _onLoginPressed() async {
     if (_formKey.currentState!.validate()) {
-      // TODO: Implementar autenticação no Firebase
-      debugPrint('Email: ${_emailController.text}');
-      debugPrint('Senha: ${_senhaController.text}');
+      final email = _emailController.text.trim();
+      final senha = _senhaController.text;
 
-      // Simulação de login (remover quando implementar Firebase)
-      // Se o login for bem-sucedido, navega para StartScreen
-      // Navigator.of(context).pushReplacement(
-      //   MaterialPageRoute(builder: (context) => const StartScreen()),
-      // );
-      
-      debugPrint('Login realizado com sucesso! Navegando para StartScreen...');
+      // Validação com credenciais fake
+      if (email == _fakeEmail && senha == _fakeSenha) {
+        debugPrint('Login realizado com sucesso!');
+        _showSuccessSnackBar('Login realizado com sucesso!');
+
+        // Aguarda um pouco para o usuário ver a mensagem
+        await Future.delayed(const Duration(milliseconds: 500));
+
+        // Navega para StartScreen
+        if (mounted) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (context) => const StartScreen()),
+          );
+        }
+      } else {
+        // Credenciais inválidas
+        _showErrorSnackBar('Email ou senha incorretos!');
+      }
     }
   }
 
   void _onCadastroPressed() async {
     // Abre o modal de cadastro
     final userData = await _showCadastroModal();
-    
+
     if (userData != null) {
       debugPrint('Usuário cadastrado: $userData');
       // TODO: Salvar dados no Firebase
@@ -116,6 +112,24 @@ class _LoginScreenState extends State<LoginScreen>
         ),
         backgroundColor: const Color.fromARGB(255, 129, 193, 97),
         behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  void _showErrorSnackBar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          style: const TextStyle(
+            fontFamily: 'VT323',
+            fontSize: 18,
+          ),
+        ),
+        backgroundColor: Colors.red.shade700,
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 3),
       ),
     );
   }
@@ -130,7 +144,7 @@ class _LoginScreenState extends State<LoginScreen>
     IconData? prefixIcon,
   }) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 20),
+      margin: const EdgeInsets.only(bottom: 16),
       child: TextFormField(
         controller: controller,
         obscureText: obscureText,
@@ -159,6 +173,8 @@ class _LoginScreenState extends State<LoginScreen>
           ),
           filled: true,
           fillColor: Colors.white,
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: const BorderSide(
@@ -187,6 +203,10 @@ class _LoginScreenState extends State<LoginScreen>
               width: 2,
             ),
           ),
+          errorStyle: const TextStyle(
+            fontFamily: 'VT323',
+            fontSize: 14,
+          ),
         ),
       ),
     );
@@ -194,220 +214,184 @@ class _LoginScreenState extends State<LoginScreen>
 
   @override
   Widget build(BuildContext context) {
-    const double buttonWidth = 250;
-    const double buttonHeight = 52;
+    final size = MediaQuery.of(context).size;
+    final isSmallScreen = size.height < 700;
+
+    // Ajusta dimensões baseado no tamanho da tela
+    final double buttonWidth =
+        size.width * 0.7 > 250 ? 250 : size.width * 0.7;
+    final double buttonHeight = isSmallScreen ? 48 : 52;
+    final double formPadding = isSmallScreen ? 20 : 24;
 
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 146, 204, 220),
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: SizedBox(
-            height: MediaQuery.of(context).size.height -
-                MediaQuery.of(context).padding.top -
-                MediaQuery.of(context).padding.bottom,
-            child: Stack(
-              children: [
-                // Título animado
-                Center(
-                  child: AnimatedBuilder(
-                    animation: _controller,
-                    builder: (context, child) {
-                      return Transform.translate(
-                        offset: Offset(0, _moveUpAnim.value),
-                        child: Transform.scale(
-                          scale: _scaleAnim.value,
-                          child: child,
-                        ),
-                      );
-                    },
-                    child: const Text(
-                      'EcoDefense',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontFamily: 'VT323',
-                        fontSize: 80,
-                        color: Colors.white,
-                        shadows: [
-                          Shadow(
-                            offset: Offset(0, 4),
-                            blurRadius: 10,
-                            color: Colors.black45,
-                          ),
-                        ],
-                      ),
-                    ),
+        child: Center(
+          child: SingleChildScrollView(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+            child: FadeTransition(
+              opacity: _formOpacity,
+              child: Container(
+                width: size.width * 0.9,
+                constraints: const BoxConstraints(maxWidth: 400),
+                padding: EdgeInsets.all(formPadding),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.95),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: const Color.fromARGB(255, 68, 145, 111),
+                    width: 3,
                   ),
+                  boxShadow: const [
+                    BoxShadow(
+                      offset: Offset(0, 8),
+                      blurRadius: 20,
+                      color: Colors.black26,
+                    ),
+                  ],
                 ),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Logo ou título do formulário
 
-                // Formulário de login
-                Align(
-                  alignment: const Alignment(0, 0.4),
-                  child: FadeTransition(
-                    opacity: _formOpacity,
-                    child: Container(
-                      width: MediaQuery.of(context).size.width * 0.85,
-                      constraints: const BoxConstraints(maxWidth: 350),
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.95),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: const Color.fromARGB(255, 68, 145, 111),
-                          width: 3,
+                      // Subtítulo
+                      Text(
+                        'Entrar',
+                        style: TextStyle(
+                          fontFamily: 'VT323',
+                          fontSize: isSmallScreen ? 24 : 28,
+                          color: const Color.fromARGB(255, 129, 193, 97),
                         ),
-                        boxShadow: const [
-                          BoxShadow(
-                            offset: Offset(0, 8),
-                            blurRadius: 20,
-                            color: Colors.black26,
-                          ),
-                        ],
                       ),
-                      child: Form(
-                        key: _formKey,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            // Título do formulário
-                            const Text(
-                              'Entrar',
+                      SizedBox(height: isSmallScreen ? 20 : 24),
+
+                      // Campo Email
+                      _buildTextField(
+                        controller: _emailController,
+                        label: 'Email',
+                        hint: 'Digite seu email',
+                        keyboardType: TextInputType.emailAddress,
+                        prefixIcon: Icons.email,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Por favor, digite seu email';
+                          }
+                          if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
+                              .hasMatch(value)) {
+                            return 'Por favor, digite um email válido';
+                          }
+                          return null;
+                        },
+                      ),
+
+                      // Campo Senha
+                      _buildTextField(
+                        controller: _senhaController,
+                        label: 'Senha',
+                        hint: 'Digite sua senha',
+                        obscureText: true,
+                        prefixIcon: Icons.lock,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Por favor, digite sua senha';
+                          }
+                          if (value.length < 6) {
+                            return 'Senha deve ter pelo menos 6 caracteres';
+                          }
+                          return null;
+                        },
+                      ),
+
+                      SizedBox(height: isSmallScreen ? 8 : 12),
+
+                      // Botão Entrar
+                      SizedBox(
+                        width: buttonWidth,
+                        height: buttonHeight,
+                        child: ElevatedButton(
+                          onPressed: _onLoginPressed,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor:
+                                const Color.fromARGB(255, 129, 193, 97),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              side: const BorderSide(
+                                color: Color.fromARGB(255, 68, 145, 111),
+                                width: 3,
+                              ),
+                            ),
+                            elevation: 4,
+                          ),
+                          child: Text(
+                            'Entrar',
+                            style: TextStyle(
+                              fontFamily: 'VT323',
+                              fontSize: isSmallScreen ? 24 : 28,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      SizedBox(height: isSmallScreen ? 12 : 16),
+
+                      // Divisor
+                      const Row(
+                        children: [
+                          Expanded(child: Divider(color: Colors.grey)),
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 16),
+                            child: Text(
+                              'ou',
                               style: TextStyle(
                                 fontFamily: 'VT323',
-                                fontSize: 32,
-                                color: Color.fromARGB(255, 68, 145, 111),
-                                shadows: [
-                                  Shadow(
-                                    offset: Offset(0, 2),
-                                    blurRadius: 4,
-                                    color: Colors.black26,
-                                  ),
-                                ],
+                                fontSize: 18,
+                                color: Colors.grey,
                               ),
                             ),
-                            const SizedBox(height: 24),
+                          ),
+                          Expanded(child: Divider(color: Colors.grey)),
+                        ],
+                      ),
 
-                            // Campo Email
-                            _buildTextField(
-                              controller: _emailController,
-                              label: 'Email',
-                              hint: 'Digite seu email',
-                              keyboardType: TextInputType.emailAddress,
-                              prefixIcon: Icons.email,
-                              validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return 'Por favor, digite seu email';
-                                }
-                                if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
-                                    .hasMatch(value)) {
-                                  return 'Por favor, digite um email válido';
-                                }
-                                return null;
-                              },
-                            ),
+                      SizedBox(height: isSmallScreen ? 12 : 16),
 
-                            // Campo Senha
-                            _buildTextField(
-                              controller: _senhaController,
-                              label: 'Senha',
-                              hint: 'Digite sua senha',
-                              obscureText: true,
-                              prefixIcon: Icons.lock,
-                              validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return 'Por favor, digite sua senha';
-                                }
-                                if (value.length < 6) {
-                                  return 'Senha deve ter pelo menos 6 caracteres';
-                                }
-                                return null;
-                              },
-                            ),
-
-                            const SizedBox(height: 8),
-
-                            // Botão Entrar
-                            SizedBox(
-                              width: buttonWidth,
-                              height: buttonHeight,
-                              child: ElevatedButton(
-                                onPressed: _onLoginPressed,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color.fromARGB(255, 129, 193, 97),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                    side: const BorderSide(
-                                      color: Color.fromARGB(255, 68, 145, 111),
-                                      width: 3,
-                                    ),
-                                  ),
-                                ),
-                                child: const Text(
-                                  'Entrar',
-                                  style: TextStyle(
-                                    fontFamily: 'VT323',
-                                    fontSize: 28,
-                                    color: Colors.white,
-                                  ),
-                                ),
+                      // Botão Cadastrar
+                      SizedBox(
+                        width: buttonWidth,
+                        height: buttonHeight,
+                        child: ElevatedButton(
+                          onPressed: _onCadastroPressed,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor:
+                                const Color.fromARGB(255, 184, 129, 88),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              side: const BorderSide(
+                                color: Color.fromARGB(255, 137, 83, 41),
+                                width: 3,
                               ),
                             ),
-
-                            const SizedBox(height: 16),
-
-                            // Divisor
-                            const Row(
-                              children: [
-                                Expanded(child: Divider(color: Colors.grey)),
-                                Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: 16),
-                                  child: Text(
-                                    'ou',
-                                    style: TextStyle(
-                                      fontFamily: 'VT323',
-                                      fontSize: 18,
-                                      color: Colors.grey,
-                                    ),
-                                  ),
-                                ),
-                                Expanded(child: Divider(color: Colors.grey)),
-                              ],
+                            elevation: 4,
+                          ),
+                          child: Text(
+                            'Criar Conta',
+                            style: TextStyle(
+                              fontFamily: 'VT323',
+                              fontSize: isSmallScreen ? 24 : 28,
+                              color: Colors.white,
                             ),
-
-                            const SizedBox(height: 16),
-
-                            // Botão Cadastrar
-                            SizedBox(
-                              width: buttonWidth,
-                              height: buttonHeight,
-                              child: ElevatedButton(
-                                onPressed: _onCadastroPressed,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color.fromARGB(255, 184, 129, 88),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                    side: const BorderSide(
-                                      color: Color.fromARGB(255, 137, 83, 41),
-                                      width: 3,
-                                    ),
-                                  ),
-                                ),
-                                child: const Text(
-                                  'Criar Conta',
-                                  style: TextStyle(
-                                    fontFamily: 'VT323',
-                                    fontSize: 28,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
           ),
         ),
