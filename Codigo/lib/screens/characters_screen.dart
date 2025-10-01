@@ -36,7 +36,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
         _isLoading = false;
       });
     } catch (e) {
-      print('Erro ao carregar JSON: $e');
+      debugPrint('Erro ao carregar JSON: $e');
       setState(() {
         _isLoading = false;
       });
@@ -50,10 +50,15 @@ class _CharactersScreenState extends State<CharactersScreen> {
 
   // Função para obter personagens por levelId
   List<Map<String, dynamic>> getCharactersByLevel(int levelId) {
-    final level = _levels.firstWhere((l) => l['id'] == levelId);
-    final List<dynamic> characterIds = level['characterIds'];
-    
-    return _characters.where((char) => characterIds.contains(char['id'])).toList();
+    try {
+      final level = _levels.firstWhere((l) => l['id'] == levelId);
+      final List<dynamic> characterIds = level['characterIds'];
+      
+      return _characters.where((char) => characterIds.contains(char['id'])).toList();
+    } catch (e) {
+      // Retorna uma lista vazia se o nível não for encontrado
+      return [];
+    }
   }
 
   // Função para obter personagem por ID
@@ -74,6 +79,9 @@ class _CharactersScreenState extends State<CharactersScreen> {
   Widget buildCharacterListItem(Map<String, dynamic> character) {
     bool isSelected = _selectedCharacterId == character['id'];
     
+    // 💡 Pegando o caminho da imagem usando a chave 'foto'
+    final String imagePath = character['foto'] as String;
+
     return GestureDetector(
       onTap: () {
         setState(() {
@@ -97,7 +105,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
         ),
         child: Row(
           children: [
-            // Imagem do personagem (AQUI tirar placeholder e colocar imagem)
+            // Imagem do personagem
             Container(
               width: 50,
               height: 50,
@@ -105,10 +113,21 @@ class _CharactersScreenState extends State<CharactersScreen> {
                 color: Colors.white24,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(
-                Icons.image,
-                color: Colors.white,
-                size: 24,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.asset(
+                  imagePath, // Usando o caminho do JSON
+                  width: 50,
+                  height: 50,
+                  errorBuilder: (context, error, stackTrace) {
+                    debugPrint('Erro ao carregar imagem do personagem na lista: $imagePath');
+                    return const Icon(
+                      Icons.warning_amber,
+                      color: Color.fromARGB(255, 0, 0, 0),
+                      size: 30,
+                    );
+                  },
+                ),
               ),
             ),
             const SizedBox(width: 12),
@@ -134,6 +153,10 @@ class _CharactersScreenState extends State<CharactersScreen> {
   Widget buildLevelPage(int levelId) {
     List<Map<String, dynamic>> personagens = getCharactersByLevel(levelId);
     
+    // --- CORES DA NAVEGAÇÃO ---
+    const Color buttonBgColor = Color.fromARGB(255, 184, 129, 88);
+    const Color buttonBorderColor = Color.fromARGB(255, 137, 83, 41);
+    
     return Column(
       children: [
         // Cabeçalho com número da fase e setas
@@ -142,7 +165,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Seta Esquerda - Apenas se não for a primeira fase
+              // Seta Esquerda - AGORA QUADRADA
               Opacity( 
                 opacity: _currentPage > 0 ? 1.0 : 0.0,
                 child: GestureDetector(
@@ -156,10 +179,11 @@ class _CharactersScreenState extends State<CharactersScreen> {
                   },
                   child: Container(
                     decoration: BoxDecoration(
-                      color: const Color.fromARGB(255, 184, 129, 88),
-                      borderRadius: BorderRadius.circular(50), 
+                      color: buttonBgColor,
+                      // 🌟 Alterado para BorderRadius.circular(8) para ficar mais quadrado
+                      borderRadius: BorderRadius.circular(8), 
                       border: Border.all(
-                        color: const Color.fromARGB(255, 137, 83, 41),
+                        color: buttonBorderColor,
                         width: 2,
                       ),
                     ),
@@ -181,7 +205,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
                 ),
               ),
               
-              // Seta Direita - Apenas se não for a última fase
+              // Seta Direita - AGORA QUADRADA
               Opacity(
                 opacity: _currentPage < unlockedLevels.length - 1 ? 1.0 : 0.0,
                 child: GestureDetector(
@@ -195,10 +219,11 @@ class _CharactersScreenState extends State<CharactersScreen> {
                   },
                   child: Container(
                     decoration: BoxDecoration(
-                      color: const Color.fromARGB(255, 184, 129, 88),
-                      borderRadius: BorderRadius.circular(50), 
+                      color: buttonBgColor,
+                      // 🌟 Alterado para BorderRadius.circular(8) para ficar mais quadrado
+                      borderRadius: BorderRadius.circular(8), 
                       border: Border.all(
-                        color: const Color.fromARGB(255, 137, 83, 41),
+                        color: buttonBorderColor,
                         width: 2,
                       ),
                     ),
@@ -288,6 +313,9 @@ class _CharactersScreenState extends State<CharactersScreen> {
         ),
       );
     }
+    
+    // 💡 Pegando o caminho da imagem usando a chave 'foto'
+    final String imagePath = character['foto'] as String;
 
     return Container(
       decoration: BoxDecoration(
@@ -310,7 +338,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
             padding: const EdgeInsets.only(top: 16.0, bottom: 8.0, left: 16.0, right: 16.0),
             child: Column(
               children: [
-                // 1. Imagem do personagem (AQUI também tirar placeholder e colocar imagem)
+                // 1. Imagem do personagem
                 Container(
                   width: 80, 
                   height: 80, 
@@ -323,10 +351,21 @@ class _CharactersScreenState extends State<CharactersScreen> {
                           color: Colors.black45, blurRadius: 4, offset: Offset(2, 2))
                     ],
                   ),
-                  child: const Icon(
-                    Icons.image,
-                    color: Colors.white,
-                    size: 50,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.asset(
+                      imagePath, // Usando o caminho do JSON
+                      width: 80,
+                      height: 80,
+                      errorBuilder: (context, error, stackTrace) {
+                        debugPrint('Erro ao carregar imagem do personagem no detalhe: $imagePath');
+                        return const Icon(
+                          Icons.warning_amber,
+                          color: Color.fromARGB(255, 0, 0, 0),
+                          size: 40,
+                        );
+                      },
+                    ),
                   ),
                 ),
 
@@ -337,12 +376,24 @@ class _CharactersScreenState extends State<CharactersScreen> {
                   character['nome'],
                   style: const TextStyle(
                     fontFamily: 'VT323',
-                    fontSize: 32,
+                    fontSize: 22,
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
                   ),
                   textAlign: TextAlign.center,
                 ),
+                
+                if (character['categoria'] != null)
+                  Text(
+                    character['categoria'],
+                    style: const TextStyle(
+                      fontFamily: 'VT323',
+                      fontSize: 20,
+                      color: Colors.white,
+                      fontWeight: FontWeight.normal,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
                 
                 const Divider(height: 24, thickness: 2, color: Color.fromARGB(255, 220, 200, 170)),
               ],
@@ -498,7 +549,6 @@ class _CharactersScreenState extends State<CharactersScreen> {
                     margin: const EdgeInsets.fromLTRB(8, 50, 8, 8), 
                     child: PageView.builder(
                       controller: _pageController,
-                      physics: const NeverScrollableScrollPhysics(),
                       onPageChanged: (index) {
                         setState(() {
                           _currentPage = index;
@@ -522,8 +572,6 @@ class _CharactersScreenState extends State<CharactersScreen> {
                   flex: 1,
                   child: Container(
                     margin: const EdgeInsets.all(8),
-                    height: MediaQuery.of(context).size.height * 0.9,
-                    width: MediaQuery.of(context).size.height * 0.9 * 0.8,
                     child: buildCharacterDetailCard(),
                   ),
                 ),
@@ -539,7 +587,8 @@ class _CharactersScreenState extends State<CharactersScreen> {
               child: Container(
                 decoration: BoxDecoration(
                   color: const Color.fromARGB(255, 184, 129, 88),
-                  borderRadius: BorderRadius.circular(8),
+                  // 🌟 Alterado para circular: Botão Redondo
+                  borderRadius: BorderRadius.circular(50), 
                   border: Border.all(
                     color: const Color.fromARGB(255, 137, 83, 41),
                     width: 2,
