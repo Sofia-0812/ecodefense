@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 class CharactersScreen extends StatefulWidget {
   const CharactersScreen({Key? key}) : super(key: key);
@@ -12,128 +14,55 @@ class _CharactersScreenState extends State<CharactersScreen> {
   int _currentPage = 0;
   int? _selectedCharacterId;
   bool _isInitialized = false;
+  
+  List<Map<String, dynamic>> _levels = [];
+  List<Map<String, dynamic>> _characters = [];
+  bool _isLoading = true;
 
-  // Simulação do JSON de personagens (cada personagem tem seu levelId)
-  final List<Map<String, dynamic>> _charactersData = [
-    {
-      "id": 1,
-      "nome": "Personagem 1",
-      "foto": "assets/images/char1.png",
-      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris. Esta é uma descrição longa para preencher mais espaço e garantir que o scroll funcione corretamente no novo design do card. O design rústico é um desafio, mas estamos conseguindo dar o visual de item de jogo retrô.",
-      "ataque": "Golpe Devastador",
-      "defesa": "Escudo de Ferro",
-      "levelId": 1
-    },
-    {
-      "id": 2,
-      "nome": "Personagem 2",
-      "foto": "assets/images/char2.png",
-      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
-      "ataque": "Rajada de Fogo",
-      "defesa": "Barreira Mágica",
-      "levelId": 1
-    },
-    {
-      "id": 3,
-      "nome": "Personagem 3",
-      "foto": "assets/images/char3.png",
-      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
-      "ataque": "Ataque Sombrio",
-      "defesa": "Reflexos Ágeis",
-      "levelId": 1
-    },
-    {
-      "id": 4,
-      "nome": "Personagem 4",
-      "foto": "assets/images/char4.png",
-      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
-      "ataque": "Tornado Cortante",
-      "defesa": "Armadura de Vento",
-      "levelId": 1
-    },
-    {
-      "id": 5,
-      "nome": "Personagem 5",
-      "foto": "assets/images/char5.png",
-      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
-      "ataque": "Chuva de Meteoros",
-      "defesa": "Campo de Força",
-      "levelId": 2
-    },
-    {
-      "id": 6,
-      "nome": "Personagem 6",
-      "foto": "assets/images/char6.png",
-      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
-      "ataque": "Lâmina Congelante",
-      "defesa": "Muralha de Gelo",
-      "levelId": 2
-    },
-    {
-      "id": 7,
-      "nome": "Personagem 7",
-      "foto": "assets/images/char7.png",
-      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
-      "ataque": "Punho Trovejante",
-      "defesa": "Pele de Diamante",
-      "levelId": 3
-    },
-    {
-      "id": 8,
-      "nome": "Personagem 8",
-      "foto": "assets/images/char8.png",
-      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
-      "ataque": "Flecha Perfurante",
-      "defesa": "Capa da Invisibilidade",
-      "levelId": 3
-    },
-    {
-      "id": 9,
-      "nome": "Personagem 9",
-      "foto": "assets/images/char9.png",
-      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
-      "ataque": "Raio Destruidor",
-      "defesa": "Armadura Celestial",
-      "levelId": 4
-    },
-    {
-      "id": 10,
-      "nome": "Personagem 10",
-      "foto": "assets/images/char10.png",
-      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
-      "ataque": "Tempestade Sombria",
-      "defesa": "Escudo Etéreo",
-      "levelId": 5
-    }
-  ];
-
-  // Função para filtrar personagens por levelId
-  List<Map<String, dynamic>> getCharactersByLevel(int levelId) {
-    return _charactersData.where((character) => character['levelId'] == levelId).toList();
+  @override
+  void initState() {
+    super.initState();
+    _loadData();
   }
 
-  // Lista dos levels disponíveis (baseada nos levelIds existentes)
-  List<int> get availableLevels {
-    return _charactersData
-        .map((character) => character['levelId'] as int)
-        .toSet()
-        .toList()
-        ..sort();
+  Future<void> _loadData() async {
+    try {
+      final String jsonString = await rootBundle.loadString('assets/json/data.json');
+      final Map<String, dynamic> jsonData = json.decode(jsonString);
+      
+      setState(() {
+        _levels = List<Map<String, dynamic>>.from(jsonData['levels']);
+        _characters = List<Map<String, dynamic>>.from(jsonData['characters']);
+        _isLoading = false;
+      });
+    } catch (e) {
+      print('Erro ao carregar JSON: $e');
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
+  // Retorna apenas os levels desbloqueados
+  List<Map<String, dynamic>> get unlockedLevels {
+    return _levels.where((level) => level['isUnlocked'] == true).toList();
+  }
+
+  // Função para obter personagens por levelId
+  List<Map<String, dynamic>> getCharactersByLevel(int levelId) {
+    final level = _levels.firstWhere((l) => l['id'] == levelId);
+    final List<dynamic> characterIds = level['characterIds'];
+    
+    return _characters.where((char) => characterIds.contains(char['id'])).toList();
   }
 
   // Função para obter personagem por ID
   Map<String, dynamic>? getCharacterById(int id) {
     try {
-      return _charactersData.firstWhere((character) => character['id'] == id);
+      return _characters.firstWhere((character) => character['id'] == id);
     } catch (e) {
       return null;
     }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    // A inicialização será feita no build quando tivermos acesso ao context
   }
 
   @override
@@ -168,7 +97,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
         ),
         child: Row(
           children: [
-            // Imagem do personagem
+            // Imagem do personagem (AQUI tirar placeholder e colocar imagem)
             Container(
               width: 50,
               height: 50,
@@ -243,7 +172,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
               
               // Título centralizado (Número do Level)
               Text(
-                'Level ${availableLevels[_currentPage]}', 
+                'Level $levelId', 
                 style: const TextStyle(
                   fontFamily: 'VT323',
                   fontSize: 28,
@@ -254,10 +183,10 @@ class _CharactersScreenState extends State<CharactersScreen> {
               
               // Seta Direita - Apenas se não for a última fase
               Opacity(
-                opacity: _currentPage < availableLevels.length - 1 ? 1.0 : 0.0,
+                opacity: _currentPage < unlockedLevels.length - 1 ? 1.0 : 0.0,
                 child: GestureDetector(
                   onTap: () {
-                    if (_currentPage < availableLevels.length - 1) {
+                    if (_currentPage < unlockedLevels.length - 1) {
                       _pageController?.nextPage(
                         duration: const Duration(milliseconds: 300),
                         curve: Curves.easeInOut,
@@ -308,10 +237,10 @@ class _CharactersScreenState extends State<CharactersScreen> {
   }
 
   Widget buildCharacterDetailCard() {
-    const Color cardBgColor = Color.fromARGB(255, 137, 83, 41); // Marrom escuro para o topo/fundo principal
-    const Color cardBorderColor = Color.fromARGB(255, 70, 42, 21); // Borda bem escura
-    const Color descriptionBgColor = Color.fromARGB(255, 220, 200, 170); // Cor clara (Padrão/Pergaminho)
-    const Color descriptionTextColor = Color.fromARGB(255, 50, 30, 15); // Cor do texto escuro
+    const Color cardBgColor = Color.fromARGB(255, 137, 83, 41);
+    const Color cardBorderColor = Color.fromARGB(255, 70, 42, 21);
+    const Color descriptionBgColor = Color.fromARGB(255, 220, 200, 170);
+    const Color descriptionTextColor = Color.fromARGB(255, 50, 30, 15);
 
     if (_selectedCharacterId == null) {
       return Container(
@@ -376,12 +305,12 @@ class _CharactersScreenState extends State<CharactersScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // TOPO: Imagem e Nome (Mantendo o Marrom Escuro)
+          // TOPO: Imagem e Nome 
           Padding(
             padding: const EdgeInsets.only(top: 16.0, bottom: 8.0, left: 16.0, right: 16.0),
             child: Column(
               children: [
-                // 1. Imagem do personagem
+                // 1. Imagem do personagem (AQUI também tirar placeholder e colocar imagem)
                 Container(
                   width: 80, 
                   height: 80, 
@@ -425,7 +354,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
               decoration: BoxDecoration(
-                color: descriptionBgColor, // Fundo CLARO para o bloco de texto
+                color: descriptionBgColor,
                 borderRadius: BorderRadius.circular(10), 
                 border: Border.all(color: cardBorderColor, width: 2),
               ),
@@ -512,16 +441,43 @@ class _CharactersScreenState extends State<CharactersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return const Scaffold(
+        backgroundColor: Color.fromARGB(255, 146, 204, 220),
+        body: Center(
+          child: CircularProgressIndicator(
+            color: Colors.white,
+          ),
+        ),
+      );
+    }
+
+    if (unlockedLevels.isEmpty) {
+      return const Scaffold(
+        backgroundColor: Color.fromARGB(255, 146, 204, 220),
+        body: Center(
+          child: Text(
+            'Nenhum level desbloqueado',
+            style: TextStyle(
+              fontFamily: 'VT323',
+              fontSize: 24,
+              color: Colors.white,
+            ),
+          ),
+        ),
+      );
+    }
+
     // Recupera o argumento passado na rota
     final initialLevelIndex = ModalRoute.of(context)?.settings.arguments as int? ?? 0;
     
     // Inicializa apenas na primeira vez que o build é chamado
     if (!_isInitialized) {
-      _currentPage = initialLevelIndex;
-      _pageController = PageController(initialPage: initialLevelIndex);
+      _currentPage = initialLevelIndex.clamp(0, unlockedLevels.length - 1);
+      _pageController = PageController(initialPage: _currentPage);
       
       // Seleciona automaticamente o primeiro personagem da fase inicial
-      final initialCharacters = getCharactersByLevel(availableLevels[initialLevelIndex]);
+      final initialCharacters = getCharactersByLevel(unlockedLevels[_currentPage]['id']);
       if (initialCharacters.isNotEmpty) {
         _selectedCharacterId = initialCharacters.first['id'];
       }
@@ -546,7 +502,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
                       onPageChanged: (index) {
                         setState(() {
                           _currentPage = index;
-                          final newLevelCharacters = getCharactersByLevel(availableLevels[index]);
+                          final newLevelCharacters = getCharactersByLevel(unlockedLevels[index]['id']);
                           if (newLevelCharacters.isNotEmpty) {
                             _selectedCharacterId = newLevelCharacters.first['id'];
                           } else {
@@ -554,9 +510,9 @@ class _CharactersScreenState extends State<CharactersScreen> {
                           }
                         });
                       },
-                      itemCount: availableLevels.length,
+                      itemCount: unlockedLevels.length,
                       itemBuilder: (context, index) {
-                        return buildLevelPage(availableLevels[index]);
+                        return buildLevelPage(unlockedLevels[index]['id']);
                       },
                     ),
                   ),

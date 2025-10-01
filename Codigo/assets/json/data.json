@@ -1,0 +1,100 @@
+{
+  "levels": [
+    {
+      "id": 1,
+      "isUnlocked": true,
+      "image": "assets/images/levels/level1.png",
+      "characterIds": [1, 2, 3, 4]
+    },
+    {
+      "id": 2,
+      "isUnlocked": true,
+      "image": "assets/images/levels/level2.png",
+      "characterIds": [5, 6]
+    },
+    {
+      "id": 3,
+      "isUnlocked": true,
+      "image": "assets/images/levels/level3.png",
+      "characterIds": [7, 8]
+    },
+    {
+      "id": 4,
+      "isUnlocked": false,
+      "image": "assets/images/levels/placeholder.png",
+      "characterIds": []
+    },
+    {
+      "id": 5,
+      "isUnlocked": false,
+      "image": "assets/images/levels/placeholder.png",
+      "characterIds": []
+    }
+  ],
+  "characters": [
+    {
+      "id": 1,
+      "nome": "Personagem 1",
+      "foto": "assets/images/characters/char1.png",
+      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris. Esta é uma descrição longa para preencher mais espaço e garantir que o scroll funcione corretamente no novo design do card. O design rústico é um desafio, mas estamos conseguindo dar o visual de item de jogo retrô.",
+      "ataque": "Golpe Devastador",
+      "defesa": "Escudo de Ferro"
+    },
+    {
+      "id": 2,
+      "nome": "Personagem 2",
+      "foto": "assets/images/characters/char2.png",
+      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+      "ataque": "Rajada de Fogo",
+      "defesa": "Barreira Mágica"
+    },
+    {
+      "id": 3,
+      "nome": "Personagem 3",
+      "foto": "assets/images/characters/char3.png",
+      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+      "ataque": "Ataque Sombrio",
+      "defesa": "Reflexos Ágeis"
+    },
+    {
+      "id": 4,
+      "nome": "Personagem 4",
+      "foto": "assets/images/characters/char4.png",
+      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+      "ataque": "Tornado Cortante",
+      "defesa": "Armadura de Vento"
+    },
+    {
+      "id": 5,
+      "nome": "Personagem 5",
+      "foto": "assets/images/characters/char5.png",
+      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+      "ataque": "Chuva de Meteoros",
+      "defesa": "Campo de Força"
+    },
+    {
+      "id": 6,
+      "nome": "Personagem 6",
+      "foto": "assets/images/characters/char6.png",
+      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+      "ataque": "Lâmina Congelante",
+      "defesa": "Muralha de Gelo"
+    },
+    {
+      "id": 7,
+      "nome": "Personagem 7",
+      "foto": "assets/images/characters/char7.png",
+      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+      "ataque": "Punho Trovejante",
+      "defesa": "Pele de Diamante"
+    },
+    {
+      "id": 8,
+      "nome": "Personagem 8",
+      "foto": "assets/images/characters/char8.png",
+      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+      "ataque": "Flecha Perfurante",
+      "defesa": "Capa da Invisibilidade"
+    }
+  ]
+}
