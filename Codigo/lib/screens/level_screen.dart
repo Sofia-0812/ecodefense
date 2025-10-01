@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:scroll_snap_list/scroll_snap_list.dart';
+import 'dart:convert';
+import 'package:flutter/services.dart' show rootBundle;
 
 class LevelScreen extends StatefulWidget {
   const LevelScreen({super.key});
@@ -9,63 +11,35 @@ class LevelScreen extends StatefulWidget {
 }
 
 class _LevelScreenState extends State<LevelScreen> {
-
-  // Simulação do JSON (por enquanto ainda usarei os placeholders para as imagens)
-  final List<Map<String, dynamic>> _levelsData = [
-    {
-      "id": 1,
-      "isUnlocked": true,
-      "image": "assets/images/level1.png", 
-    },
-    {
-      "id": 2,
-      "isUnlocked": true,
-      "image": "assets/images/level2.png", 
-    },
-    {
-      "id": 3,
-      "isUnlocked": false,
-      "image": "assets/images/level3.png", 
-    },
-    {
-      "id": 4,
-      "isUnlocked": false,
-      "image": "assets/images/level4.png", 
-    },
-    {
-      "id": 5,
-      "isUnlocked": false,
-      "image": "assets/images/level5.png", 
-    },
-    {
-      "id": 6,
-      "isUnlocked": false,
-      "image": "assets/images/level6.png", 
-    },
-    {
-      "id": 7,
-      "isUnlocked": false,
-      "image": "assets/images/level7.png", 
-    },
-    {
-      "id": 8,
-      "isUnlocked": false,
-      "image": "assets/images/level8.png", 
-    },
-    {
-      "id": 9,
-      "isUnlocked": false,
-      "image": "assets/images/level9.png", 
-    },
-    {
-      "id": 10,
-      "isUnlocked": false,
-      "image": "assets/images/level10.png", 
-    },
-  ];
+  
+  List<Map<String, dynamic>> _levelsData = [];
+  bool _isLoading = true;
 
   // ValueNotifier para atualizar apenas o que precisa (o botão)
   final ValueNotifier<int> _focusedIndex = ValueNotifier<int>(0);
+
+  @override
+  void initState() {
+    super.initState();
+    _loadData();
+  }
+
+  Future<void> _loadData() async {
+    try {
+      final String jsonString = await rootBundle.loadString('assets/json/data.json');
+      final Map<String, dynamic> jsonData = json.decode(jsonString);
+      
+      setState(() {
+        _levelsData = List<Map<String, dynamic>>.from(jsonData['levels']);
+        _isLoading = false;
+      });
+    } catch (e) {
+      debugPrint('Erro ao carregar JSON: $e');
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -120,7 +94,7 @@ class _LevelScreenState extends State<LevelScreen> {
                       borderRadius: BorderRadius.circular(12), 
                     ),
                     child: Icon(
-                      isUnlocked ? Icons.image : Icons.lock,
+                      isUnlocked ? Icons.image : Icons.lock, // Aqui só mudar se tiver unlocked, se o nível tiver bloqueado manter o símbolo de bloqueado
                       color: Colors.white,
                       size: 32,
                     ),
