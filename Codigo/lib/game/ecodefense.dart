@@ -1,3 +1,4 @@
+import 'package:ecodefense/game/managers/music_manager.dart';
 import 'package:flame/game.dart';
 import 'package:flame_tiled/flame_tiled.dart';
 
@@ -14,5 +15,8 @@ class MyGame extends FlameGame {
 
     overlays.add('character_selector');
     overlays.add('money_display');
+
+    MusicManager().playMapMusic();
+
   }
 }

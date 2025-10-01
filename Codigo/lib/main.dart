@@ -1,3 +1,4 @@
+import 'package:ecodefense/game/managers/music_manager.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 //import 'game/managers/music_manager.dart';
@@ -9,7 +10,7 @@ void main() async{
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight
   ]);
-  //await MusicManager().init();
+  await MusicManager().init();
   runApp(const Main());
 }
 

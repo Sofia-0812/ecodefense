@@ -7,13 +7,8 @@ class MusicManager {
 
   Future<void> init() async{
     await FlameAudio.audioCache.loadAll([
-      'startMenuMusic.mp3',
-      'selectionMenuMusic.mp3'
+      'immigrantsong.mp3',
     ]); //arquivos
-  }
-
-  Future<void> initMapMusic(int map) async{
-    await FlameAudio.audioCache.loadAll(['map$map.mp3']); //arquivos
   }
 
   Future<void> playStartMenuMusic() async{
@@ -30,11 +25,11 @@ class MusicManager {
     await bgm.play('selectionMenuMusic.mp3');
   }
 
-  Future<void> playMapMusic(int map) async{
+  Future<void> playMapMusic() async{
     if(bgm.isPlaying){
       await bgm.stop();
     }
-    await bgm.play('assets/audio/map$map.mp3');
+    await bgm.play('immigrantsong.mp3');
   }
 
   Future<void> stop() async{
