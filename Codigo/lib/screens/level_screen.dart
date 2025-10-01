@@ -15,7 +15,6 @@ class _LevelScreenState extends State<LevelScreen> {
   List<Map<String, dynamic>> _levelsData = [];
   bool _isLoading = true;
 
-  // ValueNotifier para atualizar apenas o que precisa (o botão)
   final ValueNotifier<int> _focusedIndex = ValueNotifier<int>(0);
 
   @override
@@ -47,12 +46,16 @@ class _LevelScreenState extends State<LevelScreen> {
     super.dispose();
   }
 
+  // --- Função com a correção garantida dos parênteses ---
   Widget _buildItemList(BuildContext context, int index) {
 
     final levelData = _levelsData[index];
     final bool isUnlocked = levelData['isUnlocked'];
+    
+    // Acessa o caminho da imagem do seu JSON (chave "image")
+    final String imagePath = levelData['image'] as String;
 
-    return RepaintBoundary(
+    return RepaintBoundary( // ⬅️ Início do RepaintBoundary (Widget principal retornado)
       child: SizedBox(
         width: 180,
         child: Column(
@@ -93,11 +96,21 @@ class _LevelScreenState extends State<LevelScreen> {
                       color: Colors.white24, 
                       borderRadius: BorderRadius.circular(12), 
                     ),
-                    child: Icon(
-                      isUnlocked ? Icons.image : Icons.lock, // Aqui só mudar se tiver unlocked, se o nível tiver bloqueado manter o símbolo de bloqueado
-                      color: Colors.white,
-                      size: 32,
-                    ),
+                    child: isUnlocked
+                        ? ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Image.asset(
+                              imagePath, 
+                              width: 70,
+                              height: 70,
+                              fit: BoxFit.cover,
+                            ),
+                          )
+                        : const Icon(
+                            Icons.lock,
+                            color: Colors.white,
+                            size: 32,
+                          ),
                   ),
                   SizedBox(
                     width: 120,
@@ -105,11 +118,11 @@ class _LevelScreenState extends State<LevelScreen> {
                     child: ElevatedButton(
                       onPressed: isUnlocked
                               ? () => debugPrint('Personagens Fase ${levelData['id']}')
-                              : null, // null desabilita o botão
+                              : null,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: isUnlocked
-                              ? const Color.fromARGB(255, 75, 113, 57)
-                              : const Color.fromARGB(255, 146, 144, 144), // Cinza quando bloqueado
+                                ? const Color.fromARGB(255, 75, 113, 57)
+                                : const Color.fromARGB(255, 146, 144, 144),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -129,21 +142,21 @@ class _LevelScreenState extends State<LevelScreen> {
               ),
             ),
 
-            // Botão jogar (liberado) ou cadeado (bloqueado) sobreposto na parte inferior do card
-            Transform.translate(
-              offset: const Offset(0, -12), // Move o botão para cima, sobrepondos o card
+            // Botão jogar/cadeado sobreposto
+            Transform.translate( // ⬅️ Início do Transform.translate
+              offset: const Offset(0, -12),
               child: ValueListenableBuilder<int>(
                 valueListenable: _focusedIndex,
                 builder: (context, focusedIndex, child) {
                   final bool isFocused = focusedIndex == index;
                   return AnimatedOpacity(
-                    duration: const Duration(milliseconds: 120), // Animação para aparecer o botão
-                    opacity: isFocused ? 1.0 : 0.0, // Aparece quando o card está no foco
+                    duration: const Duration(milliseconds: 120),
+                    opacity: isFocused ? 1.0 : 0.0,
                     child: SizedBox(
                       height: 35,
                       width: 82,
                       child: isUnlocked 
-                              ? ElevatedButton( // Se a fase estiver desbloqueada é um botão verde para jogar
+                              ? ElevatedButton(
                                   onPressed: isFocused 
                                   ? () => debugPrint('Jogar Fase ${levelData['id']}')
                                   : null,
@@ -163,7 +176,7 @@ class _LevelScreenState extends State<LevelScreen> {
                                     ),
                                   ),
                                 )
-                              : Container( // Se a fase estiver bloqueada é um ícone de cadeado
+                              : Container(
                                   decoration: BoxDecoration(
                                     color: const Color.fromARGB(255, 201, 60, 60),
                                     borderRadius: BorderRadius.circular(5),
@@ -183,70 +196,71 @@ class _LevelScreenState extends State<LevelScreen> {
                                     ),
                                   ),
                                 ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-            const SizedBox(height: 5), // Espaço extra para o botão sobreposto
+                    ),
+                  );
+                },
+              ), // ⬅️ Fechamento de ValueListenableBuilder
+            ), // ⬅️ Fechamento de Transform.translate
+            const SizedBox(height: 5),
           ],
-        ),
-      ),
-    );
+        ), // ⬅️ Fechamento do Column
+      ), // ⬅️ Fechamento do SizedBox
+    ); // ⬅️ Fechamento do RepaintBoundary (e retorno final)
   }
+  // --- Fim da função _buildItemList ---
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 146, 204, 220),
-      body: Stack(
-        children: [
-          // Conteúdo principal de Cards com ScrollSnapList
-          Column(
-            children: [
-              Expanded(
-                child: ScrollSnapList(
-                  itemBuilder: _buildItemList,
-                  itemSize: 180,
-                  dynamicItemSize: true,
-                  onItemFocus: (index) {
-                    _focusedIndex.value = index;
-                  },
-                  itemCount: _levelsData.length,
-                ),
-              ),
-            ],
-          ),
-
-          // Botão voltar
-          Positioned(
-            top: 8,
-            left: 8,
-            child: GestureDetector(
-              onTap: () => Navigator.pop(context),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: const Color.fromARGB(255, 184, 129, 88),
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: const Color.fromARGB(255, 137, 83, 41),
-                    width: 2,
-                  ),
-                  boxShadow: const [
-                    BoxShadow(
-                        color: Colors.black26,
-                        blurRadius: 6,
-                        offset: Offset(2, 2))
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : Stack(
+              children: [
+                Column(
+                  children: [
+                    Expanded(
+                      child: ScrollSnapList(
+                        itemBuilder: _buildItemList,
+                        itemSize: 180,
+                        dynamicItemSize: true,
+                        onItemFocus: (index) {
+                          _focusedIndex.value = index;
+                        },
+                        itemCount: _levelsData.length,
+                      ),
+                    ),
                   ],
                 ),
-                padding: const EdgeInsets.all(8),
-                child: const Icon(Icons.arrow_back,
-                    color: Colors.white, size: 28),
-              ),
+
+                Positioned(
+                  top: 8,
+                  left: 8,
+                  child: GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: const Color.fromARGB(255, 184, 129, 88),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: const Color.fromARGB(255, 137, 83, 41),
+                          width: 2,
+                        ),
+                        boxShadow: const [
+                          BoxShadow(
+                              color: Colors.black26,
+                              blurRadius: 6,
+                              offset: Offset(2, 2))
+                        ],
+                      ),
+                      padding: const EdgeInsets.all(8),
+                      child: const Icon(Icons.arrow_back,
+                          color: Colors.white, size: 28),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
     );
   }
 }

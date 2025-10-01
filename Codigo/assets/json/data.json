@@ -3,25 +3,25 @@
     {
       "id": 1,
       "isUnlocked": true,
-      "image": "assets/images/levels/level1.png",
+      "image": "assets/images/levels/HeliceEolica.png",
       "characterIds": [1, 2, 3, 4]
     },
     {
       "id": 2,
       "isUnlocked": true,
-      "image": "assets/images/levels/level2.png",
+      "image": "assets/images/levels/Arvore.png",
       "characterIds": [5, 6]
     },
     {
       "id": 3,
       "isUnlocked": true,
-      "image": "assets/images/levels/level3.png",
+      "image": "assets/images/levels/CarroEletrico.png",
       "characterIds": [7, 8]
     },
     {
       "id": 4,
       "isUnlocked": false,
-      "image": "assets/images/levels/placeholder.png",
+      "image": "assets/images/levels/CarroEletrico.png",
       "characterIds": []
     },
     {
@@ -31,70 +31,78 @@
       "characterIds": []
     }
   ],
-  "characters": [
-    {
-      "id": 1,
-      "nome": "Personagem 1",
-      "foto": "assets/images/characters/char1.png",
-      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris. Esta é uma descrição longa para preencher mais espaço e garantir que o scroll funcione corretamente no novo design do card. O design rústico é um desafio, mas estamos conseguindo dar o visual de item de jogo retrô.",
-      "ataque": "Golpe Devastador",
-      "defesa": "Escudo de Ferro"
-    },
-    {
-      "id": 2,
-      "nome": "Personagem 2",
-      "foto": "assets/images/characters/char2.png",
-      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
-      "ataque": "Rajada de Fogo",
-      "defesa": "Barreira Mágica"
-    },
-    {
-      "id": 3,
-      "nome": "Personagem 3",
-      "foto": "assets/images/characters/char3.png",
-      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
-      "ataque": "Ataque Sombrio",
-      "defesa": "Reflexos Ágeis"
-    },
-    {
-      "id": 4,
-      "nome": "Personagem 4",
-      "foto": "assets/images/characters/char4.png",
-      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
-      "ataque": "Tornado Cortante",
-      "defesa": "Armadura de Vento"
-    },
-    {
-      "id": 5,
-      "nome": "Personagem 5",
-      "foto": "assets/images/characters/char5.png",
-      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
-      "ataque": "Chuva de Meteoros",
-      "defesa": "Campo de Força"
-    },
-    {
-      "id": 6,
-      "nome": "Personagem 6",
-      "foto": "assets/images/characters/char6.png",
-      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
-      "ataque": "Lâmina Congelante",
-      "defesa": "Muralha de Gelo"
-    },
-    {
-      "id": 7,
-      "nome": "Personagem 7",
-      "foto": "assets/images/characters/char7.png",
-      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
-      "ataque": "Punho Trovejante",
-      "defesa": "Pele de Diamante"
-    },
-    {
-      "id": 8,
-      "nome": "Personagem 8",
-      "foto": "assets/images/characters/char8.png",
-      "descricao": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
-      "ataque": "Flecha Perfurante",
-      "defesa": "Capa da Invisibilidade"
-    }
-  ]
+  "characters":[
+  {
+    "id": 1,
+    "nome": "Eco Patrulha",
+    "categoria": "(Defensores Ambientais)",
+    "foto": "assets/images/characters/EcoPatrulha.png",
+    "descricao": "Um grupo de heróis que luta pela preservação do planeta. Representa a conscientização coletiva em prol do meio ambiente e o combate às ameaças ecológicas.",
+    "ataque": "Golpe Devastador",
+    "defesa": "Escudo de Ferro"
+  },
+  {
+    "id": 2,
+    "nome": "Hélice Eólica",
+    "categoria": "(Energia Renovável)",
+    "foto": "assets/images/characters/HeliceEolica.png",
+    "descricao": "Símbolo da energia limpa, representa a força dos ventos transformada em eletricidade sustentável, reduzindo a dependência de combustíveis fósseis.",
+    "ataque": "Rajada de Fogo",
+    "defesa": "Barreira Mágica"
+  },
+  {
+    "id": 3,
+    "nome": "Chaminé",
+    "categoria": "(Poluição Industrial)",
+    "foto": "assets/images/characters/Chamine.png",
+    "descricao": "Retrata as indústrias que liberam poluentes na atmosfera, contribuindo para o aquecimento global e a degradação da qualidade do ar.",
+    "ataque": "Ataque Sombrio",
+    "defesa": "Reflexos Ágeis"
+  },
+  {
+    "id": 4,
+    "nome": "Painel Solar",
+    "categoria": "(Energia Sustentável)",
+    "foto": "assets/images/characters/PainelSolarAcordado.png",
+    "descricao": "Representa a energia limpa e abundante proveniente do sol, sendo a fonte essencial para liberar os personagens durante a batalha.",
+    "ataque": "Tornado Cortante",
+    "defesa": "Armadura de Vento"
+  },
+  {
+    "id": 5,
+    "nome": "Árvore",
+    "categoria": "(Natureza e Reflorestamento)",
+    "foto": "assets/images/characters/Arvore.png",
+    "descricao": "Fonte de oxigênio e equilíbrio ambiental, a árvore simboliza o poder da natureza e a importância do reflorestamento para o planeta.",
+    "ataque": "Chuva de Meteoros",
+    "defesa": "Campo de Força"
+  },
+  {
+    "id": 6,
+    "nome": "Machado",
+    "categoria": "(Desmatamento Ilegal)",
+    "foto": "assets/images/characters/Machado.png",
+    "descricao": "Ferramenta que simboliza o desmatamento, uma das maiores ameaças às florestas e à biodiversidade do planeta.",
+    "ataque": "Lâmina Congelante",
+    "defesa": "Muralha de Gelo"
+  },
+  {
+    "id": 7,
+    "nome": "Carro Elétrico",
+    "categoria": "(Mobilidade Sustentável)",
+    "foto": "assets/images/characters/CarroEletrico.png",
+    "descricao": "Símbolo da inovação no transporte, o carro elétrico reduz emissões de carbono e representa uma alternativa limpa e eficiente.",
+    "ataque": "Punho Trovejante",
+    "defesa": "Pele de Diamante"
+  },
+  {
+    "id": 8,
+    "nome": "Carro a Combustão",
+    "categoria": "(Poluição Veicular)",
+    "foto": "assets/images/characters/CarroGasolina.png",
+    "descricao": "Representa o uso de combustíveis fósseis no transporte, responsável pela emissão de gases poluentes e pelo agravamento do aquecimento global.",
+    "ataque": "Flecha Perfurante",
+    "defesa": "Capa da Invisibilidade"
+  }
+]
 }

@@ -290,6 +290,12 @@
       "languageVersion": "3.0"
     },
     {
+      "name": "scroll_snap_list",
+      "rootUri": "file:///home/tusca/.pub-cache/hosted/pub.dev/scroll_snap_list-0.9.1",
+      "packageUri": "lib/",
+      "languageVersion": "2.12"
+    },
+    {
       "name": "sky_engine",
       "rootUri": "file:///home/tusca/Development/flutter/bin/cache/pkg/sky_engine",
       "packageUri": "lib/",
