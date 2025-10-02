@@ -12,17 +12,21 @@ class GameScreen extends StatelessWidget{
 
   @override
   Widget build(BuildContext context){
+
+    // Recupera o argumento passado na rota
+    final levelIndex = ModalRoute.of(context)?.settings.arguments as int? ?? 1;
+
     return Scaffold(
       body: SizedBox(
         width: double.infinity,
         height: double.infinity,
         child: FittedBox(
-          fit: BoxFit.fill, // Força o jogo a preencher toda a área, distorcendo se necessário
+          fit: BoxFit.fill, 
           child: SizedBox(
             width: 1280, // Largura original do mapa
             height: 736,  // Altura original do mapa
             child: GameWidget<MyGame>.controlled(
-              gameFactory: MyGame.new,
+              gameFactory: () => MyGame(levelIndex: levelIndex), // Passa o levelIndex
               overlayBuilderMap: {
                 'character_selector': (context, game) => CharacterSelectorOverlay(game: game),
                 'money_display': (context, game) => MoneyDisplayOverlay(game: game),

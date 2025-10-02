@@ -14,9 +14,11 @@ class _CharacterSelectorOverlayState extends State<CharacterSelectorOverlay> {
 
   @override
   Widget build(BuildContext context) {
+    final availableDefenses = widget.game.availableDefenses;
+    
     return Positioned(
       left: 20,
-      top: 150,
+      top: 100,
       child: Container(
         width: 130,
         decoration: BoxDecoration(
@@ -43,14 +45,17 @@ class _CharacterSelectorOverlayState extends State<CharacterSelectorOverlay> {
           padding: const EdgeInsets.all(10),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            children: List.generate(5, (index) => _buildCharacterSlot(index)),
+            children: List.generate(
+              availableDefenses.length,
+              (index) => _buildCharacterSlot(index, availableDefenses[index]),
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildCharacterSlot(int index) {
+  Widget _buildCharacterSlot(int index, Map<String, dynamic> defense) {
     final isSelected = selectedSlot == index;
 
     return GestureDetector(
@@ -64,29 +69,38 @@ class _CharacterSelectorOverlayState extends State<CharacterSelectorOverlay> {
         curve: Curves.easeInOut,
         margin: const EdgeInsets.only(bottom: 8),
         width: 110,
-        height: 80,
+        height: 110,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? Colors.yellow : const Color.fromARGB(255, 137, 83, 41),// só borda amarela
+            color: isSelected ? Colors.yellow : const Color.fromARGB(255, 137, 83, 41),
             width: isSelected ? 3 : 2,
           ),
         ),
         child: Stack(
           alignment: Alignment.center,
           children: [
-            // Ícone principal
+            // Imagem do personagem
             Container(
               width: 110,
-              height: 80,
+              height: 110,
               decoration: BoxDecoration(
                 color: const Color.fromARGB(255, 137, 83, 41),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(
-                _getSlotIcon(index),
-                size: 30,
-                color: Colors.white,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.asset(
+                  defense['image'],
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) {
+                    return const Icon(
+                      Icons.image_not_supported,
+                      size: 30,
+                      color: Colors.white,
+                    );
+                  },
+                ),
               ),
             ),
 
@@ -97,9 +111,7 @@ class _CharacterSelectorOverlayState extends State<CharacterSelectorOverlay> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Colors.orange.shade600, Colors.orange.shade800],
-                  ),
+                  color: Color.fromARGB(255, 220, 200, 170),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: Colors.white, width: 1),
                 ),
@@ -108,7 +120,7 @@ class _CharacterSelectorOverlayState extends State<CharacterSelectorOverlay> {
                   style: TextStyle(
                     fontFamily: 'VT323',
                     fontSize: 20,
-                    color: Colors.white,
+                    color: Color.fromARGB(255, 50, 30, 15),
                   ),
                 ),
               ),
@@ -117,22 +129,5 @@ class _CharacterSelectorOverlayState extends State<CharacterSelectorOverlay> {
         ),
       ),
     );
-  }
-
-  IconData _getSlotIcon(int index) {
-    switch (index) {
-      case 0:
-        return Icons.wb_sunny;
-      case 1:
-        return Icons.shield;
-      case 2:
-        return Icons.bolt;
-      case 3:
-        return Icons.science;
-      case 4:
-        return Icons.eco;
-      default:
-        return Icons.person;
-    }
   }
 }

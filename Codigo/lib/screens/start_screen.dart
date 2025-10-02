@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'cadastro_screen.dart';
 import 'login_screen.dart';
 import 'profile_screen.dart';
-import '../routes/routes.dart';
+//import '../routes/routes.dart';
 
 class StartScreen extends StatefulWidget {
   const StartScreen({super.key});
@@ -61,7 +60,6 @@ class _StartScreenState extends State<StartScreen>
     super.dispose();
   }
 
-  //Botão para verificar se o usuário tem login
   void _onPlayPressed() async {
     // Abre o modal de cadastro
     final userData = await _showLoginModal();
@@ -72,17 +70,6 @@ class _StartScreenState extends State<StartScreen>
       // Após cadastro bem-sucedido, pode fazer login automático ou mostrar mensagem
       _showSuccessSnackBar('Cadastro realizado com sucesso!');
     }
-  }
-
-  Future<Map<String, String>?> _showCadastroModal() async {
-    return await showDialog<Map<String, String>>(
-      context: context,
-      barrierDismissible: false,
-      barrierColor: Colors.transparent,
-      builder: (BuildContext context) {
-        return const CadastroModal();
-      },
-    );
   }
 
   void _showSuccessSnackBar(String message) {
@@ -98,28 +85,18 @@ class _StartScreenState extends State<StartScreen>
     );
   }
 
-  // Este método deve estar dentro da sua classe State, onde o 'context' está disponível.
-
   void _onProfilePressed() {
     debugPrint('Botão de Perfil pressionado. Navegando para a tela...');
 
-    // Usamos o Navigator para "empurrar" uma nova rota (tela) para a pilha de navegação.
     Navigator.of(context).push(
-      // PageRouteBuilder nos dá controlo total sobre a animação e aparência da transição.
       PageRouteBuilder(
-        // Definimos `opaque` como `false` para que a tela anterior continue visível por trás.
-        // Isto é o que permite o nosso efeito de fundo semi-transparente funcionar.
         opaque: false,
 
-        // Esta função é responsável por construir o widget da nossa nova tela.
         pageBuilder: (BuildContext context, _, __) {
           return const PerfilScreen();
         },
 
-        // Opcional: Adicionamos uma animação de "fade" para a transição ficar mais suave.
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          // Usamos um FadeTransition que controla a opacidade do widget filho (a nossa tela)
-          // com base no progresso da animação.
           return FadeTransition(opacity: animation, child: child);
         },
       ),
@@ -150,7 +127,7 @@ class _StartScreenState extends State<StartScreen>
       body: SafeArea(
         child: Stack(
           children: [
-            // 1) título — colocado no Center puro para iniciar exatamente no meio da tela
+            // título — colocado no Center puro para iniciar exatamente no meio da tela
             Center(
               child: AnimatedBuilder(
                 animation: _controller,
@@ -182,7 +159,7 @@ class _StartScreenState extends State<StartScreen>
               ),
             ),
 
-            // 2) botões — alinhados abaixo do centro
+            // botões — alinhados abaixo do centro
             Align(
               alignment: const Alignment(0, 0.35),
               child: FadeTransition(

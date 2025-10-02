@@ -165,7 +165,13 @@ class _LevelScreenState extends State<LevelScreen> {
                       child: isUnlocked 
                               ? ElevatedButton( // Se a fase estiver desbloqueada é um botão verde para jogar
                                   onPressed: isFocused 
-                                  ? () => debugPrint('Jogar Fase ${levelData['id']}')
+                                  ? () {
+                                      Navigator.pushNamed(
+                                        context,
+                                        Routes.jogo,
+                                        arguments: levelData['id'], 
+                                      );
+                                    }
                                   : null,
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: const Color.fromARGB(255, 129, 193, 97),
