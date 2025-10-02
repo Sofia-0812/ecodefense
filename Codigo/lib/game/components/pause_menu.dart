@@ -30,10 +30,10 @@ class _PauseMenuOverlayState extends State<PauseMenuOverlay> {
             width: 360, // mais largo
             padding: const EdgeInsets.all(40), // mais gordinho
             decoration: BoxDecoration(
-              color: const Color.fromARGB(255, 137, 83, 41),
+              color: const Color.fromARGB(255, 190, 135, 93),
               borderRadius: BorderRadius.circular(25),
               border: Border.all(
-                color: const Color.fromARGB(255, 70, 42, 21),
+                color: const Color.fromARGB(255, 137, 83, 41),
                 width: 8,
               ),
               boxShadow: const [
@@ -49,12 +49,12 @@ class _PauseMenuOverlayState extends State<PauseMenuOverlay> {
               children: [
                 // Título
                 const Text(
-                  'PAUSE',
+                  'Pause',
                   style: TextStyle(
                     fontFamily: 'VT323',
                     color: Colors.white,
                     fontSize: 46,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w500,
                     letterSpacing: 2,
                     shadows: [
                       Shadow(
@@ -76,9 +76,9 @@ class _PauseMenuOverlayState extends State<PauseMenuOverlay> {
                 // Botão Continuar
                 _buildMenuButton(
                   icon: Icons.play_arrow,
-                  label: 'CONTINUAR',
-                  bgColor: const Color.fromARGB(255, 76, 175, 80),
-                  borderColor: const Color.fromARGB(255, 46, 125, 50),
+                  label: 'Continuar',
+                  bgColor: const Color.fromARGB(255, 129, 193, 97),
+                  borderColor: const Color.fromARGB(255, 37, 108, 40),
                   onTap: () {
                     widget.game.resumeEngine();
                     widget.game.overlays.remove('pause_menu');
@@ -91,9 +91,9 @@ class _PauseMenuOverlayState extends State<PauseMenuOverlay> {
                 // Botão Reiniciar
                 _buildMenuButton(
                   icon: Icons.restart_alt,
-                  label: 'REINICIAR',
-                  bgColor: const Color.fromARGB(255, 255, 152, 0),
-                  borderColor: const Color.fromARGB(255, 230, 120, 0),
+                  label: 'Reiniciar',
+                  bgColor: const Color.fromARGB(255, 75, 113, 57),
+                  borderColor: const Color.fromARGB(255, 46, 70, 35),
                   onTap: () {
                     widget.game.resumeEngine();
                     widget.game.overlays.remove('pause_menu');
@@ -107,9 +107,9 @@ class _PauseMenuOverlayState extends State<PauseMenuOverlay> {
                 // Botão Menu Principal
                 _buildMenuButton(
                   icon: Icons.home,
-                  label: 'MENU',
-                  bgColor: const Color.fromARGB(255, 244, 67, 54),
-                  borderColor: const Color.fromARGB(255, 198, 40, 40),
+                  label: 'Menu',
+                  bgColor: const Color.fromARGB(255, 156, 94, 46),
+                  borderColor: Color.fromARGB(255, 137, 83, 41),
                   onTap: () {
                     widget.game.resumeEngine();
                     Navigator.of(context).pop();
@@ -153,9 +153,9 @@ class _PauseMenuOverlayState extends State<PauseMenuOverlay> {
                 'Volume da Música',
                 style: TextStyle(
                   fontFamily: 'VT323',
-                  fontSize: 22,
+                  fontSize: 25,
                   color: Color.fromARGB(255, 50, 30, 15),
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],
@@ -194,7 +194,7 @@ class _PauseMenuOverlayState extends State<PauseMenuOverlay> {
               fontFamily: 'VT323',
               fontSize: 20,
               color: Color.fromARGB(255, 50, 30, 15),
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ],
@@ -244,7 +244,7 @@ class _PauseMenuOverlayState extends State<PauseMenuOverlay> {
                 fontFamily: 'VT323',
                 color: Colors.white,
                 fontSize: 24,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w500,
                 letterSpacing: 1,
               ),
             ),
