@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'cadastro_screen.dart';
 import 'login_screen.dart';
-import '../routes/routes.dart'; 
-
+import 'profile_screen.dart';
+import '../routes/routes.dart';
 
 class StartScreen extends StatefulWidget {
   const StartScreen({super.key});
@@ -85,15 +85,12 @@ class _StartScreenState extends State<StartScreen>
     );
   }
 
-    void _showSuccessSnackBar(String message) {
+  void _showSuccessSnackBar(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           message,
-          style: const TextStyle(
-            fontFamily: 'VT323',
-            fontSize: 18,
-          ),
+          style: const TextStyle(fontFamily: 'VT323', fontSize: 18),
         ),
         backgroundColor: const Color.fromARGB(255, 129, 193, 97),
         behavior: SnackBarBehavior.floating,
@@ -101,9 +98,32 @@ class _StartScreenState extends State<StartScreen>
     );
   }
 
+  // Este método deve estar dentro da sua classe State, onde o 'context' está disponível.
+
   void _onProfilePressed() {
-    // TODO: navegar para perfil
-    debugPrint('Perfil pressed');
+    debugPrint('Botão de Perfil pressionado. Navegando para a tela...');
+
+    // Usamos o Navigator para "empurrar" uma nova rota (tela) para a pilha de navegação.
+    Navigator.of(context).push(
+      // PageRouteBuilder nos dá controlo total sobre a animação e aparência da transição.
+      PageRouteBuilder(
+        // Definimos `opaque` como `false` para que a tela anterior continue visível por trás.
+        // Isto é o que permite o nosso efeito de fundo semi-transparente funcionar.
+        opaque: false,
+
+        // Esta função é responsável por construir o widget da nossa nova tela.
+        pageBuilder: (BuildContext context, _, __) {
+          return const PerfilScreen();
+        },
+
+        // Opcional: Adicionamos uma animação de "fade" para a transição ficar mais suave.
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          // Usamos um FadeTransition que controla a opacidade do widget filho (a nossa tela)
+          // com base no progresso da animação.
+          return FadeTransition(opacity: animation, child: child);
+        },
+      ),
+    );
   }
 
   Future<Map<String, String>?> _showLoginModal() async {
