@@ -4,33 +4,26 @@ import 'package:flutter/material.dart';
 class CharacterSelectorOverlay extends StatefulWidget {
   final MyGame game;
   const CharacterSelectorOverlay({super.key, required this.game});
+
   @override
   State<CharacterSelectorOverlay> createState() => _CharacterSelectorOverlayState();
 }
 
 class _CharacterSelectorOverlayState extends State<CharacterSelectorOverlay> {
-  
   int? selectedSlot;
-  
+
   @override
   Widget build(BuildContext context) {
     return Positioned(
       left: 20,
       top: 150,
       child: Container(
-        width: 120,
+        width: 130,
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Colors.brown.shade700,
-              Colors.brown.shade900,
-            ],
-          ),
+          color: const Color.fromARGB(255, 190, 135, 93),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: Colors.amber.shade600,
+            color: const Color.fromARGB(255, 137, 83, 41),
             width: 3,
           ),
           boxShadow: [
@@ -46,15 +39,77 @@ class _CharacterSelectorOverlayState extends State<CharacterSelectorOverlay> {
             ),
           ],
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: List.generate(5, (index) => _buildCharacterSlot(index)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCharacterSlot(int index) {
+    final isSelected = selectedSlot == index;
+
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          selectedSlot = isSelected ? null : index;
+        });
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeInOut,
+        margin: const EdgeInsets.only(bottom: 8),
+        width: 110,
+        height: 80,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? Colors.yellow : const Color.fromARGB(255, 137, 83, 41),// só borda amarela
+            width: isSelected ? 3 : 2,
+          ),
+        ),
+        child: Stack(
+          alignment: Alignment.center,
           children: [
-            // Slots de personagens
-            Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(
-                children: List.generate(5, (index) => 
-                  _buildCharacterSlot(index)
+            // Ícone principal
+            Container(
+              width: 110,
+              height: 80,
+              decoration: BoxDecoration(
+                color: const Color.fromARGB(255, 137, 83, 41),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                _getSlotIcon(index),
+                size: 30,
+                color: Colors.white,
+              ),
+            ),
+
+            // Badge de custo
+            Positioned(
+              bottom: 4,
+              right: 4,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Colors.orange.shade600, Colors.orange.shade800],
+                  ),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.white, width: 1),
+                ),
+                child: const Text(
+                  "50", // custo fictício
+                  style: TextStyle(
+                    fontFamily: 'VT323',
+                    fontSize: 20,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ),
@@ -63,148 +118,21 @@ class _CharacterSelectorOverlayState extends State<CharacterSelectorOverlay> {
       ),
     );
   }
-  
-  Widget _buildCharacterSlot(int index) {
 
-    final isSelected = selectedSlot == index;
-    
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: GestureDetector(
-        onTap: () {
-          setState(() {
-            selectedSlot = isSelected ? null : index;
-          });
-        },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeInOut,
-          width: 110,
-          height: 80,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: isSelected
-                    ? [
-                        Colors.yellow.shade300,
-                        Colors.orange.shade400,
-                      ]
-                    : [
-                        Colors.green.shade400,
-                        Colors.green.shade600,
-                      ],
-            ),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isSelected
-                      ? Colors.yellow.shade600
-                      : Colors.green.shade700,
-              width: 3,
-            ),
-            boxShadow: [
-              if (isSelected)
-                BoxShadow(
-                  color: Colors.yellow.withOpacity(0.6),
-                  blurRadius: 12,
-                  spreadRadius: 2,
-                )
-              else
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.4),
-                  blurRadius: 6,
-                  offset: const Offset(2, 2),
-                ),
-            ],
-          ),
-          child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    // Ícone principal
-                    Container(
-                      width: 80,
-                      height: 60,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.9),
-                        borderRadius: BorderRadius.circular(8),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            blurRadius: 4,
-                            offset: const Offset(1, 1),
-                          ),
-                        ],
-                      ),
-                      child: Icon(
-                        _getSlotIcon(0),
-                        size: 28,
-                      ),
-                    ),
-                    
-                    // Badge de custo
-                    Positioned(
-                      bottom: 4,
-                      right: 4,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              Colors.orange.shade600,
-                              Colors.orange.shade800,
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: Colors.white,
-                            width: 1,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.3),
-                              blurRadius: 2,
-                              offset: const Offset(1, 1),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    
-                    // Efeito de seleção
-                    if(isSelected)
-                      Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(9),
-                          border: Border.all(
-                            color: Colors.white,
-                            width: 2,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.white.withOpacity(0.5),
-                              blurRadius: 8,
-                              spreadRadius: 1,
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-        ),
-      ),
-    );
-  }
-  
   IconData _getSlotIcon(int index) {
     switch (index) {
       case 0:
         return Icons.wb_sunny;
-      default:
+      case 1:
+        return Icons.shield;
+      case 2:
+        return Icons.bolt;
+      case 3:
+        return Icons.science;
+      case 4:
         return Icons.eco;
+      default:
+        return Icons.person;
     }
   }
-
 }

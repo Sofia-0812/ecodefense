@@ -1,5 +1,7 @@
 import 'package:ecodefense/game/components/character_selector.dart';
 import 'package:ecodefense/game/components/money_display.dart';
+import 'package:ecodefense/game/components/pause_button.dart';
+import 'package:ecodefense/game/components/pause_menu.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:ecodefense/game/ecodefense.dart';
@@ -24,6 +26,8 @@ class GameScreen extends StatelessWidget{
               overlayBuilderMap: {
                 'character_selector': (context, game) => CharacterSelectorOverlay(game: game),
                 'money_display': (context, game) => MoneyDisplayOverlay(game: game),
+                'pause_button': (context, game) => PauseButtonOverlay(game: game),
+                'pause_menu': (context, game) => PauseMenuOverlay(game: game),
               },
             ),
           ),

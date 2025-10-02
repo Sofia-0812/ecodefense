@@ -1,6 +1,5 @@
 import 'package:ecodefense/screens/history_screen.dart';
 import 'package:ecodefense/screens/level_screen.dart';
-import 'package:ecodefense/screens/login_screen.dart';
 import 'package:ecodefense/screens/quiz_screen.dart';
 import 'package:ecodefense/screens/start_screen.dart';
 import 'package:flutter/material.dart';

@@ -92,16 +92,12 @@ class _CharactersScreenState extends State<CharactersScreen> {
         margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color.fromARGB(255, 190, 135, 93),
+          color: const Color.fromARGB(255, 190, 135, 93), //Funto retangulo grande
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? Colors.yellow : const Color.fromARGB(255, 137, 83, 41),
+            color: isSelected ? Colors.yellow : const Color.fromARGB(255, 137, 83, 41), //Amarelo contorno, 
             width: isSelected ? 3 : 2,
           ),
-          boxShadow: const [
-            BoxShadow(
-                color: Colors.black26, blurRadius: 4, offset: Offset(2, 2))
-          ],
         ),
         child: Row(
           children: [
@@ -123,7 +119,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
                     debugPrint('Erro ao carregar imagem do personagem na lista: $imagePath');
                     return const Icon(
                       Icons.warning_amber,
-                      color: Color.fromARGB(255, 0, 0, 0),
+                      color: Colors.white,
                       size: 30,
                     );
                   },
