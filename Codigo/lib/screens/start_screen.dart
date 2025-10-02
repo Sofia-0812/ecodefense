@@ -64,7 +64,7 @@ class _StartScreenState extends State<StartScreen>
   //Botão para verificar se o usuário tem login
   void _onPlayPressed() async {
     // Abre o modal de cadastro
-    final userData = await _showCadastroModal();
+    final userData = await _showLoginModal();
 
     if (userData != null) {
       debugPrint('Usuário cadastrado: $userData');
