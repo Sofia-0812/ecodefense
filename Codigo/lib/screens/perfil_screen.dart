@@ -19,40 +19,50 @@ class PerfilUsuarioPage extends StatefulWidget {
 class _PerfilUsuarioPageState extends State<PerfilUsuarioPage> {
   final _formKey = GlobalKey<FormState>();
 
-  // --- MUDANÇAS AQUI ---
-  // NOVO: Variável de estado para guardar a senha atual que pode ser modificada.
-  late String _senhaAtual;
-  // NOVO: Controller para o campo de texto da senha atual.
-  late TextEditingController _senhaAtualController;
+  late String _nomeAtual, _emailAtual, _senhaAtual;
 
+  late TextEditingController _nomeController;
+  late TextEditingController _emailController;
   final _novaSenhaController = TextEditingController();
   final _confirmarNovaSenhaController = TextEditingController();
 
+  bool _isEditing = false;
   bool _isSenhaVisivel = false;
-  bool _isAlterandoSenha = false;
 
-  // NOVO: Adicionamos o método initState para configurar o estado inicial.
   @override
   void initState() {
     super.initState();
-    // Inicializamos a variável de estado com o valor que veio do widget.
+    _nomeAtual = widget.nome;
+    _emailAtual = widget.email;
     _senhaAtual = widget.senha;
-    // Inicializamos o controller com o texto da senha atual.
-    _senhaAtualController = TextEditingController(text: _senhaAtual);
+
+    _nomeController = TextEditingController(text: _nomeAtual);
+    _emailController = TextEditingController(text: _emailAtual);
   }
 
   @override
   void dispose() {
-    // ALTERADO: Adicionamos o novo controller para ser limpo.
-    _senhaAtualController.dispose();
+    _nomeController.dispose();
+    _emailController.dispose();
     _novaSenhaController.dispose();
     _confirmarNovaSenhaController.dispose();
     super.dispose();
   }
 
-  void _salvarNovaSenha() {
+  // NOVO: Função para encapsular os dados e retornar à tela anterior.
+  void _retornarDadosAtualizados() {
+    final dadosAtualizados = {
+      'nome': _nomeAtual,
+      'email': _emailAtual,
+      'senha': _senhaAtual,
+    };
+    Navigator.of(context).pop(dadosAtualizados);
+  }
+
+  void _salvarAlteracoes() {
     if (_formKey.currentState!.validate()) {
-      if (_novaSenhaController.text != _confirmarNovaSenhaController.text) {
+      if (_novaSenhaController.text.isNotEmpty &&
+          _novaSenhaController.text != _confirmarNovaSenhaController.text) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
@@ -65,70 +75,93 @@ class _PerfilUsuarioPageState extends State<PerfilUsuarioPage> {
         return;
       }
 
-      debugPrint('Nova senha salva com sucesso: ${_novaSenhaController.text}');
+      setState(() {
+        _nomeAtual = _nomeController.text;
+        _emailAtual = _emailController.text;
+        if (_novaSenhaController.text.isNotEmpty) {
+          _senhaAtual = _novaSenhaController.text;
+        }
+        _isEditing = false;
+      });
+
+      _novaSenhaController.clear();
+      _confirmarNovaSenhaController.clear();
+
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Senha alterada com sucesso!',
+            'Dados atualizados com sucesso!',
             style: TextStyle(fontFamily: 'VT323', fontSize: 18),
           ),
           backgroundColor: Color.fromARGB(255, 68, 145, 111),
         ),
       );
-
-      // --- MUDANÇAS AQUI ---
-      // ALTERADO: Atualizamos o estado com a nova senha.
-      setState(() {
-        // 1. Atualiza nossa variável de estado.
-        _senhaAtual = _novaSenhaController.text;
-        // 2. Atualiza o texto que o controller está exibindo.
-        _senhaAtualController.text = _senhaAtual;
-        // 3. Esconde o formulário de alteração.
-        _isAlterandoSenha = false;
-        // 4. Limpa os campos de nova senha para a próxima vez.
-        _novaSenhaController.clear();
-        _confirmarNovaSenhaController.clear();
-      });
     }
   }
 
   Widget _buildTextField({
     required TextEditingController controller,
     required String label,
+    required IconData icon,
     required String? Function(String?) validator,
+    bool obscureText = false,
+    TextInputType keyboardType = TextInputType.text,
   }) {
-    // (Este widget auxiliar não precisou de alterações)
-    return TextFormField(
-      controller: controller,
-      obscureText: true,
-      validator: validator,
-      style: const TextStyle(
-        fontFamily: 'VT323',
-        fontSize: 20,
-        color: Colors.black87,
-      ),
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: const TextStyle(
+    // (Este widget não precisou de alterações)
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16.0),
+
+      child: TextFormField(
+        controller: controller,
+
+        validator: validator,
+
+        obscureText: obscureText,
+
+        keyboardType: keyboardType,
+
+        style: const TextStyle(
           fontFamily: 'VT323',
-          fontSize: 18,
-          color: Color.fromARGB(255, 68, 145, 111),
+          fontSize: 20,
+          color: Colors.black87,
         ),
-        filled: true,
-        fillColor: Colors.white,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(
-            color: Color.fromARGB(255, 129, 193, 97),
-            width: 2,
+
+        decoration: InputDecoration(
+          labelText: label,
+
+          prefixIcon: Icon(
+            icon,
+            color: const Color.fromARGB(255, 68, 145, 111),
           ),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(
+
+          labelStyle: const TextStyle(
+            fontFamily: 'VT323',
+            fontSize: 18,
             color: Color.fromARGB(255, 68, 145, 111),
-            width: 2,
+          ),
+
+          filled: true,
+
+          fillColor: Colors.white,
+
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+
+            borderSide: const BorderSide(
+              color: Color.fromARGB(255, 129, 193, 97),
+              width: 2,
+            ),
+          ),
+
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+
+            borderSide: const BorderSide(
+              color: Color.fromARGB(255, 68, 145, 111),
+              width: 2,
+            ),
           ),
         ),
       ),
@@ -143,20 +176,24 @@ class _PerfilUsuarioPageState extends State<PerfilUsuarioPage> {
         backgroundColor: const Color.fromARGB(255, 129, 193, 97),
         elevation: 10,
         shadowColor: Colors.black54,
-        title: const Text(
-          'Meu Perfil',
-          style: TextStyle(
+        title: Text(
+          _isEditing ? 'Editar Perfil' : _nomeAtual,
+          style: const TextStyle(
             fontFamily: 'VT323',
             fontSize: 28,
             color: Colors.white,
           ),
+        ),
+        // ALTERADO: Botão de voltar explícito para retornar os dados
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: _retornarDadosAtualizados,
         ),
       ),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
           child: Container(
-            // ... (o resto da decoração do container não muda)
             width: MediaQuery.of(context).size.width * 0.9,
             constraints: const BoxConstraints(maxWidth: 420),
             padding: const EdgeInsets.all(24),
@@ -175,273 +212,247 @@ class _PerfilUsuarioPageState extends State<PerfilUsuarioPage> {
                 ),
               ],
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // ... (Avatar, Nome e Email não mudam)
-                const CircleAvatar(
-                  radius: 50,
-                  backgroundColor: Color.fromARGB(255, 68, 145, 111),
-                  child: Icon(Icons.person, size: 60, color: Colors.white),
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  widget.nome,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontFamily: 'VT323',
-                    fontSize: 32,
-                    color: Colors.black87,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  widget.email,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontFamily: 'VT323',
-                    fontSize: 20,
-                    color: Colors.black54,
-                  ),
-                ),
-                const SizedBox(height: 20),
-
-                // --- MUDANÇAS AQUI ---
-                // ALTERADO: Trocamos initialValue por controller.
-                TextFormField(
-                  controller:
-                      _senhaAtualController, // Agora usamos o controller
-                  readOnly: true,
-                  obscureText: !_isSenhaVisivel,
-                  style: const TextStyle(
-                    fontFamily: 'VT323',
-                    fontSize: 20,
-                    color: Colors.black87,
-                  ),
-                  decoration: InputDecoration(
-                    labelText: 'Senha Atual',
-                    prefixIcon: const Icon(
-                      Icons.lock_outline,
-                      color: Color.fromARGB(255, 68, 145, 111),
-                    ),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _isSenhaVisivel
-                            ? Icons.visibility_off
-                            : Icons.visibility,
-                        color: const Color.fromARGB(255, 68, 145, 111),
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          _isSenhaVisivel = !_isSenhaVisivel;
-                        });
-                      },
-                    ),
-                    labelStyle: const TextStyle(
-                      fontFamily: 'VT323',
-                      fontSize: 18,
-                      color: Color.fromARGB(255, 68, 145, 111),
-                    ),
-                    filled: true,
-                    fillColor: Colors.grey[200],
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 30),
-
-                // O resto do código para a seção de alteração e botões permanece o mesmo...
-                if (_isAlterandoSenha)
-                  Form(
-                    key: _formKey,
-                    child: Column(
-                      children: [
-                        _buildTextField(
-                          controller: _novaSenhaController,
-                          label: 'Nova Senha',
-                          validator: (value) {
-                            if (value == null || value.isEmpty)
-                              return 'Digite a nova senha';
-                            if (value.length < 6)
-                              return 'Mínimo de 6 caracteres';
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 16),
-                        _buildTextField(
-                          controller: _confirmarNovaSenhaController,
-                          label: 'Confirmar Nova Senha',
-                          validator: (value) {
-                            if (value == null || value.isEmpty)
-                              return 'Confirme a nova senha';
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 20),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: ElevatedButton(
-                                onPressed: () =>
-                                    setState(() => _isAlterandoSenha = false),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.grey,
-                                ),
-                                child: const Text(
-                                  'Cancelar',
-                                  style: TextStyle(
-                                    fontFamily: 'VT323',
-                                    fontSize: 18,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: ElevatedButton(
-                                onPressed: _salvarNovaSenha,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color.fromARGB(
-                                    255,
-                                    129,
-                                    193,
-                                    97,
-                                  ),
-                                ),
-                                child: const Text(
-                                  'Salvar',
-                                  style: TextStyle(
-                                    fontFamily: 'VT323',
-                                    fontSize: 18,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 20),
-                      ],
-                    ),
-                  ),
-
-                if (!_isAlterandoSenha)
-                  Column(
-                    children: [
-                      SizedBox(
-                        width: double.infinity,
-                        height: 50,
-                        child: ElevatedButton(
-                          onPressed: () {
-                            setState(() {
-                              _isAlterandoSenha = true;
-                            });
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color.fromARGB(
-                              255,
-                              129,
-                              193,
-                              97,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              side: const BorderSide(
-                                color: Color.fromARGB(255, 68, 145, 111),
-                                width: 3,
-                              ),
-                            ),
-                          ),
-                          child: const Text(
-                            'Alterar Senha',
-                            style: TextStyle(
-                              fontFamily: 'VT323',
-                              fontSize: 24,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 50,
-                        child: ElevatedButton(
-                          onPressed: () {
-                            if (Navigator.canPop(context))
-                              Navigator.of(context).pop();
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color.fromARGB(
-                              255,
-                              184,
-                              129,
-                              88,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              side: const BorderSide(
-                                color: Color.fromARGB(255, 137, 83, 41),
-                                width: 3,
-                              ),
-                            ),
-                          ),
-                          child: const Text(
-                            'Sair',
-                            style: TextStyle(
-                              fontFamily: 'VT323',
-                              fontSize: 24,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-              ],
-            ),
+            child: _isEditing ? _buildEditView() : _buildDisplayView(),
           ),
         ),
       ),
     );
   }
-}
-/*
-void main() {
-  // A função runApp inicia o aplicativo com o Widget fornecido
-  runApp(const TestePerfilApp());
-}
 
-class TestePerfilApp extends StatelessWidget {
-  const TestePerfilApp({super.key});
+  Widget _buildDisplayView() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _buildInfoRow(icon: Icons.email, label: 'Email', value: _emailAtual),
+        const SizedBox(height: 16),
+        // ALTERADO: Passamos a senha real para o widget, em vez de um texto fixo.
+        _buildInfoRow(
+          icon: Icons.lock,
+          label: 'Senha',
+          value: _senhaAtual,
+          isPassword: true,
+        ),
+        const SizedBox(height: 30),
+        SizedBox(
+          width: double.infinity,
+          height: 50,
+          child: ElevatedButton(
+            onPressed: () => setState(() => _isEditing = true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color.fromARGB(255, 129, 193, 97),
+            ),
+            child: const Text(
+              'Alterar Dados',
+              style: TextStyle(
+                fontFamily: 'VT323',
+                fontSize: 24,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        // ALTERADO: O botão "Sair" agora também retorna os dados atualizados.
+        SizedBox(
+          width: double.infinity,
+          height: 50,
+          child: ElevatedButton(
+            onPressed: _retornarDadosAtualizados,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color.fromARGB(255, 184, 129, 88),
+            ),
+            child: const Text(
+              'Sair',
+              style: TextStyle(
+                fontFamily: 'VT323',
+                fontSize: 24,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      // Título do aplicativo (visível na multitarefa do celular)
-      title: 'Teste de Perfil',
+  // Widget para o MODO DE EDIÇÃO
 
-      // Remove a faixa de "Debug" no canto da tela
-      debugShowCheckedModeBanner: false,
+  Widget _buildEditView() {
+    return Form(
+      key: _formKey,
 
-      // Define o tema do aplicativo. É importante definir a fonte aqui
-      // para que ela seja aplicada corretamente na sua página.
-      theme: ThemeData(
-        fontFamily: 'VT323', // Garante que a fonte VT323 esteja disponível
-        primarySwatch: Colors.green, // Cor primária geral
-      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
 
-      // Define a tela inicial do nosso app de teste
-      home: const PerfilUsuarioPage(
-        // Aqui nós fornecemos os dados fictícios (mock data)
-        // que a sua página precisa para ser construída.
-        nome: 'Usuário de Teste',
-        email: 'teste@email.com',
-        senha: 'senha123',
+        children: [
+          _buildTextField(
+            controller: _nomeController,
+
+            label: 'Nome Completo',
+
+            icon: Icons.person,
+
+            validator: (value) {
+              if (value == null || value.isEmpty)
+                return 'O nome não pode ser vazio.';
+
+              return null;
+            },
+          ),
+
+          _buildTextField(
+            controller: _emailController,
+
+            label: 'Email',
+
+            icon: Icons.email,
+
+            keyboardType: TextInputType.emailAddress,
+
+            validator: (value) {
+              if (value == null ||
+                  !RegExp(
+                    r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+                  ).hasMatch(value)) {
+                return 'Digite um email válido.';
+              }
+
+              return null;
+            },
+          ),
+
+          const Divider(height: 20, thickness: 1),
+
+          // Campo para nova senha (opcional)
+          _buildTextField(
+            controller: _novaSenhaController,
+
+            label: 'Nova Senha (opcional)',
+
+            icon: Icons.lock_outline,
+
+            obscureText: true,
+
+            validator: (value) {
+              if (value != null && value.isNotEmpty && value.length < 6) {
+                return 'A senha deve ter no mínimo 6 caracteres.';
+              }
+
+              return null;
+            },
+          ),
+
+          _buildTextField(
+            controller: _confirmarNovaSenhaController,
+
+            label: 'Confirmar Nova Senha',
+
+            icon: Icons.lock,
+
+            obscureText: true,
+
+            validator: (value) {
+              if (_novaSenhaController.text.isNotEmpty &&
+                  value != _novaSenhaController.text) {
+                return 'As senhas não coincidem.';
+              }
+
+              return null;
+            },
+          ),
+
+          const SizedBox(height: 20),
+
+          Row(
+            children: [
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: () => setState(() => _isEditing = false),
+                  style: ElevatedButton.styleFrom(backgroundColor: Colors.grey),
+                  child: const Text(
+                    'Cancelar',
+                    style: TextStyle(
+                      fontFamily: 'VT323',
+                      fontSize: 18,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(width: 10),
+
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: _salvarAlteracoes,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color.fromARGB(255, 129, 193, 97),
+                  ),
+                  child: const Text(
+                    'Salvar',
+                    style: TextStyle(
+                      fontFamily: 'VT323',
+                      fontSize: 18,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
-}*/
+
+  Widget _buildInfoRow({
+    required IconData icon,
+    required String label,
+    required String value,
+    bool isPassword = false,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            fontFamily: 'VT323',
+            fontSize: 18,
+            color: Color.fromARGB(255, 68, 145, 111),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Row(
+          children: [
+            Icon(icon, color: Colors.grey[600], size: 20),
+            const SizedBox(width: 12),
+            // CORREÇÃO: Lógica para mostrar a senha ou os pontinhos.
+            Expanded(
+              child: Text(
+                isPassword
+                    ? (_isSenhaVisivel ? value : '•' * value.length)
+                    : value,
+                style: const TextStyle(
+                  fontFamily: 'VT323',
+                  fontSize: 22,
+                  color: Colors.black87,
+                ),
+              ),
+            ),
+            if (isPassword)
+              IconButton(
+                icon: Icon(
+                  _isSenhaVisivel ? Icons.visibility_off : Icons.visibility,
+                  color: Colors.grey[600],
+                ),
+                onPressed: () =>
+                    setState(() => _isSenhaVisivel = !_isSenhaVisivel),
+              ),
+          ],
+        ),
+        const Divider(height: 10),
+      ],
+    );
+  }
+}

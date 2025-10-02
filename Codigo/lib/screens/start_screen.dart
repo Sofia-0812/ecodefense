@@ -108,20 +108,38 @@ class _StartScreenState extends State<StartScreen>
     }
   }
 
-  // Função auxiliar para navegar para o perfil (evita repetição de código)
-  void _navigateToProfile() {
-    // Garante que _currentUser não é nulo antes de usar.
+  // Função auxiliar para navegar para o perfil
+  void _navigateToProfile() async {
+    // ALTERADO: Função agora é async
     if (_currentUser == null) return;
 
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => PerfilUsuarioPage(
-          nome: _currentUser!['nome']!,
-          email: _currentUser!['email']!,
-          senha: _currentUser!['senha']!,
+    // ALTERADO: "await" espera a tela de perfil fechar e nos dá o resultado.
+    final dadosAtualizados = await Navigator.of(context)
+        .push<Map<String, String>>(
+          MaterialPageRoute(
+            builder: (context) => PerfilUsuarioPage(
+              nome: _currentUser!['nome']!,
+              email: _currentUser!['email']!,
+              senha: _currentUser!['senha']!,
+            ),
+          ),
+        );
+
+    // NOVO: Se recebemos dados de volta, atualizamos o estado da StartScreen.
+    if (dadosAtualizados != null) {
+      setState(() {
+        _currentUser = dadosAtualizados;
+      });
+      /*ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Perfil atualizado!',
+            style: TextStyle(fontFamily: 'VT323', fontSize: 18),
+          ),
+          backgroundColor: Color.fromARGB(255, 129, 193, 97),
         ),
-      ),
-    );
+      );*/
+    }
   }
 
   // Função para mostrar mensagens de sucesso
