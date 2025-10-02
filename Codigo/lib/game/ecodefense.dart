@@ -3,6 +3,7 @@ import 'package:flame/game.dart';
 import 'package:flame_tiled/flame_tiled.dart';
 
 class MyGame extends FlameGame {
+  
   late final TiledComponent mapa;
   
   @override
@@ -15,6 +16,7 @@ class MyGame extends FlameGame {
 
     overlays.add('character_selector');
     overlays.add('money_display');
+    overlays.add('pause_button');
 
     MusicManager().playMapMusic();
 
