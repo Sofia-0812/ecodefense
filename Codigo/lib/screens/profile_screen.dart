@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 class PerfilScreen extends StatefulWidget {
   const PerfilScreen({super.key});
 
@@ -11,28 +10,24 @@ class PerfilScreen extends StatefulWidget {
 class _PerfilScreenState extends State<PerfilScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  // --- ALTERAÇÃO: Adicionados controladores para nome e email ---
   late final TextEditingController _nomeController;
   late final TextEditingController _emailController;
   final _novaSenhaController = TextEditingController();
   final _confirmarSenhaController = TextEditingController();
 
-  // --- NOVO: Método initState para inicializar os dados ---
   @override
   void initState() {
     super.initState();
-    // Dados de exemplo do usuário. Numa app real, viriam do login.
+    // Dados iniciais para demonstração
     const String nomeInicial = 'Usuário Teste';
     const String emailInicial = 'usuario@gmail.com';
 
-    // Inicializa os controladores com os dados do usuário
     _nomeController = TextEditingController(text: nomeInicial);
     _emailController = TextEditingController(text: emailInicial);
   }
 
   @override
   void dispose() {
-    // --- ALTERAÇÃO: Fazer dispose dos novos controladores ---
     _nomeController.dispose();
     _emailController.dispose();
     _novaSenhaController.dispose();
@@ -40,27 +35,22 @@ class _PerfilScreenState extends State<PerfilScreen> {
     super.dispose();
   }
 
-  // --- ALTERAÇÃO: Função renomeada e com lógica atualizada ---
   void _onSaveChangesPressed() {
-    // Verifica se o formulário é válido (nome, email e senhas, se preenchidas)
     if (_formKey.currentState!.validate()) {
-      // Lógica para salvar os dados
       final novoNome = _nomeController.text;
       final novoEmail = _emailController.text;
-      
+
       debugPrint('Salvando alterações...');
       debugPrint('Novo Nome: $novoNome');
       debugPrint('Novo Email: $novoEmail');
 
-      // --- ALTERAÇÃO: Lógica para senha opcional ---
-      // Só tenta alterar a senha se o campo "Nova Senha" não estiver vazio.
       if (_novaSenhaController.text.isNotEmpty) {
         final novaSenha = _novaSenhaController.text;
         debugPrint('Nova Senha: $novaSenha');
-        // TODO: Adicionar aqui a lógica para salvar a nova senha no banco de dados.
+        // TODO: salvar nova senha no banco
       }
-      
-      // TODO: Adicionar aqui a lógica para salvar o novo nome e email.
+
+      // TODO: salvar nome e email no banco
 
       _showSuccessSnackBar('Alterações salvas com sucesso!');
 
@@ -72,7 +62,6 @@ class _PerfilScreenState extends State<PerfilScreen> {
     }
   }
 
-  // --- Os métodos de SnackBar e _buildTextField permanecem os mesmos ---
   void _showSuccessSnackBar(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -87,23 +76,10 @@ class _PerfilScreenState extends State<PerfilScreen> {
     );
   }
 
-  void _showErrorSnackBar(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          message,
-          style: const TextStyle(fontFamily: 'VT323', fontSize: 18),
-        ),
-        backgroundColor: Colors.red.shade700,
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 3),
-      ),
-    );
-  }
-
   Widget _buildTextField({
     required TextEditingController controller,
     required String label,
+    String? hint, // Adicionado para consistência com LoginScreen
     bool obscureText = false,
     String? Function(String?)? validator,
     IconData? prefixIcon,
@@ -121,6 +97,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
       ),
       decoration: InputDecoration(
         labelText: label,
+        hintText: hint, // Usando o novo parâmetro
         prefixIcon: prefixIcon != null
             ? Icon(prefixIcon, color: const Color.fromARGB(255, 68, 145, 111))
             : null,
@@ -128,6 +105,11 @@ class _PerfilScreenState extends State<PerfilScreen> {
           fontFamily: 'VT323',
           fontSize: 18,
           color: Color.fromARGB(255, 68, 145, 111),
+        ),
+        hintStyle: const TextStyle( // Estilo do hint consistente
+          fontFamily: 'VT323', 
+          fontSize: 16, 
+          color: Colors.grey
         ),
         filled: true,
         fillColor: Colors.white,
@@ -165,24 +147,36 @@ class _PerfilScreenState extends State<PerfilScreen> {
     );
   }
 
-  // O método _buildInfoField não é mais necessário, pode ser removido.
-
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    final isSmallScreen = size.height < 700;
+    final double formPadding = isSmallScreen ? 20 : 24;
+    final double buttonWidth = size.width * 0.7 > 250 ? 250 : size.width * 0.7; 
+    final double buttonHeight = isSmallScreen ? 48 : 52;
+
     return Scaffold(
-      backgroundColor: Colors.black.withOpacity(0.5),
+      backgroundColor: const Color.fromARGB(255, 146, 204, 220),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20.0),
           child: Container(
+            width: size.width * 0.9,
             constraints: const BoxConstraints(maxWidth: 400),
             decoration: BoxDecoration(
-              color: const Color.fromARGB(255, 190, 227, 237),
+              color: Colors.white, 
               borderRadius: BorderRadius.circular(15),
               border: Border.all(
                 color: const Color.fromARGB(255, 68, 145, 111),
                 width: 3,
               ),
+              boxShadow: const [ 
+                BoxShadow(
+                  offset: Offset(0, 8),
+                  blurRadius: 20,
+                  color: Colors.black26,
+                ),
+              ],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -190,46 +184,70 @@ class _PerfilScreenState extends State<PerfilScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: const BoxDecoration(
-                    color: Color.fromARGB(255, 129, 193, 97),
+                    color: Colors.white,
                     borderRadius: BorderRadius.only(
                       topLeft: Radius.circular(12),
                       topRight: Radius.circular(12),
                     ),
                   ),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Perfil',
-                        style: TextStyle(
-                            fontFamily: 'VT323',
-                            fontSize: 28,
-                            color: Colors.white),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.close, color: Colors.white),
-                        onPressed: () {
-                          if (Navigator.canPop(context)) {
-                            Navigator.of(context).pop();
-                          }
-                        },
-                      ),
-                    ],
-                  ),
-                ),
+                      const SizedBox(width: 48), // espaço para balancear
+                      Expanded(
+                        child: Center(
+                          child: Text(
+                            'Perfil',
+                            style: TextStyle(
+                              fontFamily: 'VT323',
+                              fontSize: isSmallScreen ? 24 : 28,
+                              color: const Color.fromARGB(255, 129, 193, 97),
+                            ),
+                          ),
+                        ),
+                      ),                       
+                      SizedBox(
+                        width: 36.0,
+                        height: 36.0, 
+                        child: Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: const Color.fromARGB(100, 231, 100, 100), 
+                            border: Border.all(
+                              color: const Color.fromARGB(255, 231, 10, 10), 
+                              width: 1, 
+                            ),
+                          ),
+                          child: IconButton(
+                            iconSize: 20, 
+                            icon: const Icon(
+                              Icons.close,
+                              color: Color.fromARGB(255, 231, 10, 10), 
+                            ),
+                            onPressed: () {
+                              if (Navigator.canPop(context)) {
+                                Navigator.of(context).pop();
+                              }
+                            },
+                            padding: EdgeInsets.zero,
+                          ),
+                        ),
+                      )
+                ],
+              ),
+            ),
                 Padding(
-                  padding: const EdgeInsets.all(24.0),
+                  padding: EdgeInsets.all(formPadding), 
                   child: Form(
                     key: _formKey,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        // --- ALTERAÇÃO: Campo Nome agora é editável ---
                         _buildTextField(
                           controller: _nomeController,
                           label: 'Nome Completo',
                           prefixIcon: Icons.person,
+                          hint: 'Seu nome completo',
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
                               return 'Por favor, digite seu nome';
@@ -238,13 +256,12 @@ class _PerfilScreenState extends State<PerfilScreen> {
                           },
                         ),
                         const SizedBox(height: 16),
-
-                        // --- ALTERAÇÃO: Campo Email agora é editável ---
                         _buildTextField(
                           controller: _emailController,
                           label: 'Email',
                           prefixIcon: Icons.email,
                           keyboardType: TextInputType.emailAddress,
+                          hint: 'Seu email de login',
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
                               return 'Por favor, digite seu email';
@@ -257,15 +274,13 @@ class _PerfilScreenState extends State<PerfilScreen> {
                           },
                         ),
                         const SizedBox(height: 24),
-
-                        // --- ALTERAÇÃO: Validação de senha ajustada ---
                         _buildTextField(
                           controller: _novaSenhaController,
                           label: 'Nova Senha (opcional)',
                           obscureText: true,
                           prefixIcon: Icons.lock_open,
+                          hint: 'Mínimo de 6 caracteres',
                           validator: (value) {
-                            // Só valida o tamanho se algo for digitado
                             if (value != null && value.isNotEmpty && value.length < 6) {
                               return 'A senha deve ter pelo menos 6 caracteres';
                             }
@@ -273,14 +288,13 @@ class _PerfilScreenState extends State<PerfilScreen> {
                           },
                         ),
                         const SizedBox(height: 16),
-
                         _buildTextField(
                           controller: _confirmarSenhaController,
                           label: 'Confirmar Nova Senha',
                           obscureText: true,
                           prefixIcon: Icons.lock,
+                          hint: 'Repita a nova senha',
                           validator: (value) {
-                            // Só valida a confirmação se a "Nova Senha" foi preenchida
                             if (_novaSenhaController.text.isNotEmpty) {
                               if (value != _novaSenhaController.text) {
                                 return 'As senhas não coincidem';
@@ -291,13 +305,13 @@ class _PerfilScreenState extends State<PerfilScreen> {
                         ),
                         const SizedBox(height: 24),
 
-                        // --- ALTERAÇÃO: Botão atualizado ---
-                        ElevatedButton(
+                       SizedBox(
+                        width: buttonWidth, 
+                        height: buttonHeight,
+                        child: ElevatedButton(
                           onPressed: _onSaveChangesPressed,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor:
-                                const Color.fromARGB(255, 129, 193, 97),
-                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            backgroundColor: const Color.fromARGB(255, 129, 193, 97),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                               side: const BorderSide(
@@ -305,16 +319,18 @@ class _PerfilScreenState extends State<PerfilScreen> {
                                 width: 3,
                               ),
                             ),
+                            elevation: 4,
                           ),
-                          child: const Text(
-                            'Salvar Alterações', // Texto do botão alterado
+                          child: Text(
+                            'Salvar Alterações',
                             style: TextStyle(
                               fontFamily: 'VT323',
-                              fontSize: 26,
+                              fontSize: isSmallScreen ? 24 : 28,
                               color: Colors.white,
                             ),
                           ),
                         ),
+                      ),
                       ],
                     ),
                   ),
