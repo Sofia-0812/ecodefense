@@ -14,7 +14,8 @@ class MyGame extends FlameGame {
   //List<Character> availableDefenses = [];
   //List<EnemyWave> enemyWaves = [];
   //int startingMoney = 0;
-  //Por enquanto, vamos só pegar do json de simulação as imagens dos personagens para a aparecer em character_selector
+  //Por enquanto, vamos só pegar do json de simulação as imagens dos personagens para a 
+  //aparecer em character_selector
   List<Map<String, dynamic>> availableDefenses = [];
 
   MyGame({required this.levelIndex}); // Construtor recebe o levelIndex, para saber em que fase está

@@ -314,13 +314,13 @@ class _CharactersScreenState extends State<CharactersScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // TOPO: Imagem e Nome lado a lado
+          // Imagem e Nome lado a lado
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // 1. Imagem do personagem
+                // Imagem do personagem
                 Container(
                   width: 80, 
                   height: 80, 
@@ -353,7 +353,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
 
                 const SizedBox(width: 14),
                 
-                // 2. Nome e Tipo
+                // Nome e Tipo
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -392,7 +392,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
             ),
           ),
 
-          // CORPO: Detalhes e Scroll
+          // Detalhes e Scroll
           Expanded(
             child: Container(
               margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
@@ -406,7 +406,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 3. Descrição
+                    // Descrição
                     RichText(
                       textAlign: TextAlign.justify,
                       text: TextSpan(
@@ -433,7 +433,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
                     
                     const SizedBox(height: 14),
                     
-                    // 4. Main Defense ou Target
+                    // Main Defense ou Target
                     if (character['main_defense'] != null)
                       RichText(
                         text: TextSpan(

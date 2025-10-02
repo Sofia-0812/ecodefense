@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ecodefense/game/ecodefense.dart';
 
-// 1. BOTÃO DE PAUSE (Overlay)
+// BOTÃO DE PAUSE (Overlay)
 class PauseButtonOverlay extends StatelessWidget {
   final MyGame game;
   
