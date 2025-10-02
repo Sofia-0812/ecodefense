@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:scroll_snap_list/scroll_snap_list.dart';
 import 'dart:convert';
+import '../routes/routes.dart'; 
 import 'package:flutter/services.dart' show rootBundle;
 
 class LevelScreen extends StatefulWidget {
@@ -15,6 +16,7 @@ class _LevelScreenState extends State<LevelScreen> {
   List<Map<String, dynamic>> _levelsData = [];
   bool _isLoading = true;
 
+  // ValueNotifier para atualizar o botão abaixo do card
   final ValueNotifier<int> _focusedIndex = ValueNotifier<int>(0);
 
   @override
@@ -46,16 +48,15 @@ class _LevelScreenState extends State<LevelScreen> {
     super.dispose();
   }
 
-  // --- Função com a correção garantida dos parênteses ---
   Widget _buildItemList(BuildContext context, int index) {
 
     final levelData = _levelsData[index];
     final bool isUnlocked = levelData['isUnlocked'];
     
-    // Acessa o caminho da imagem do seu JSON (chave "image")
+    // Acessa o caminho da imagem 
     final String imagePath = levelData['image'] as String;
 
-    return RepaintBoundary( // ⬅️ Início do RepaintBoundary (Widget principal retornado)
+    return RepaintBoundary( 
       child: SizedBox(
         width: 180,
         child: Column(
@@ -89,7 +90,7 @@ class _LevelScreenState extends State<LevelScreen> {
                       fontSize: 26,
                     ),
                   ),
-                  Container( // Placeholder da imagem
+                  Container( 
                     width: 70,
                     height: 70,
                     decoration: BoxDecoration(
@@ -106,7 +107,7 @@ class _LevelScreenState extends State<LevelScreen> {
                               fit: BoxFit.cover,
                             ),
                           )
-                        : const Icon(
+                        : const Icon( // Se tiver bloqueado, deixar o ícone de cadeado ao invés da imagem
                             Icons.lock,
                             color: Colors.white,
                             size: 32,
@@ -117,12 +118,18 @@ class _LevelScreenState extends State<LevelScreen> {
                     height: 40,
                     child: ElevatedButton(
                       onPressed: isUnlocked
-                              ? () => debugPrint('Personagens Fase ${levelData['id']}')
-                              : null,
+                      ? () {
+                          Navigator.pushNamed(
+                            context,
+                            Routes.characters,
+                            arguments: levelData['id'] - 1, 
+                          );
+                        }
+                      : null, // null desabilita o botão
                       style: ElevatedButton.styleFrom(
                         backgroundColor: isUnlocked
                                 ? const Color.fromARGB(255, 75, 113, 57)
-                                : const Color.fromARGB(255, 146, 144, 144),
+                                : const Color.fromARGB(255, 146, 144, 144), // Cinza quando bloqueado
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -142,21 +149,21 @@ class _LevelScreenState extends State<LevelScreen> {
               ),
             ),
 
-            // Botão jogar/cadeado sobreposto
-            Transform.translate( // ⬅️ Início do Transform.translate
-              offset: const Offset(0, -12),
+            // Botão jogar (liberado) ou cadeado (bloqueado) sobreposto na parte inferior do card
+            Transform.translate( 
+              offset: const Offset(0, -12), // Move o botão para cima, sobrepondos o card
               child: ValueListenableBuilder<int>(
                 valueListenable: _focusedIndex,
                 builder: (context, focusedIndex, child) {
                   final bool isFocused = focusedIndex == index;
                   return AnimatedOpacity(
-                    duration: const Duration(milliseconds: 120),
-                    opacity: isFocused ? 1.0 : 0.0,
+                    duration: const Duration(milliseconds: 120), // Animação para aparecer o botão
+                    opacity: isFocused ? 1.0 : 0.0, // Aparece quando o card está no foco
                     child: SizedBox(
                       height: 35,
                       width: 82,
                       child: isUnlocked 
-                              ? ElevatedButton(
+                              ? ElevatedButton( // Se a fase estiver desbloqueada é um botão verde para jogar
                                   onPressed: isFocused 
                                   ? () => debugPrint('Jogar Fase ${levelData['id']}')
                                   : null,
@@ -176,7 +183,7 @@ class _LevelScreenState extends State<LevelScreen> {
                                     ),
                                   ),
                                 )
-                              : Container(
+                              : Container( // Se a fase estiver bloqueada é um ícone de cadeado
                                   decoration: BoxDecoration(
                                     color: const Color.fromARGB(255, 201, 60, 60),
                                     borderRadius: BorderRadius.circular(5),
@@ -199,15 +206,14 @@ class _LevelScreenState extends State<LevelScreen> {
                     ),
                   );
                 },
-              ), // ⬅️ Fechamento de ValueListenableBuilder
-            ), // ⬅️ Fechamento de Transform.translate
-            const SizedBox(height: 5),
+              ), 
+            ), 
+            const SizedBox(height: 5), // Espaço extra para o botão sobreposto
           ],
-        ), // ⬅️ Fechamento do Column
-      ), // ⬅️ Fechamento do SizedBox
-    ); // ⬅️ Fechamento do RepaintBoundary (e retorno final)
+        ), 
+      ), 
+    ); 
   }
-  // --- Fim da função _buildItemList ---
 
   @override
   Widget build(BuildContext context) {
@@ -217,6 +223,7 @@ class _LevelScreenState extends State<LevelScreen> {
           ? const Center(child: CircularProgressIndicator())
           : Stack(
               children: [
+                // Conteúdo principal de Cards com ScrollSnapList
                 Column(
                   children: [
                     Expanded(
@@ -233,6 +240,7 @@ class _LevelScreenState extends State<LevelScreen> {
                   ],
                 ),
 
+                // Botão voltar
                 Positioned(
                   top: 8,
                   left: 8,

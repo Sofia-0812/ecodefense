@@ -79,8 +79,8 @@ class _CharactersScreenState extends State<CharactersScreen> {
   Widget buildCharacterListItem(Map<String, dynamic> character) {
     bool isSelected = _selectedCharacterId == character['id'];
     
-    // 💡 Pegando o caminho da imagem usando a chave 'foto'
-    final String imagePath = character['foto'] as String;
+    // Pegando o caminho da imagem 
+    final String imagePath = character['image'] as String;
 
     return GestureDetector(
       onTap: () {
@@ -134,7 +134,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
             // Nome do personagem
             Expanded(
               child: Text(
-                character['nome'],
+                character['name'],
                 style: const TextStyle(
                   fontFamily: 'VT323',
                   color: Colors.white,
@@ -153,10 +153,6 @@ class _CharactersScreenState extends State<CharactersScreen> {
   Widget buildLevelPage(int levelId) {
     List<Map<String, dynamic>> personagens = getCharactersByLevel(levelId);
     
-    // --- CORES DA NAVEGAÇÃO ---
-    const Color buttonBgColor = Color.fromARGB(255, 184, 129, 88);
-    const Color buttonBorderColor = Color.fromARGB(255, 137, 83, 41);
-    
     return Column(
       children: [
         // Cabeçalho com número da fase e setas
@@ -165,7 +161,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Seta Esquerda - AGORA QUADRADA
+              // Seta Esquerda 
               Opacity( 
                 opacity: _currentPage > 0 ? 1.0 : 0.0,
                 child: GestureDetector(
@@ -177,35 +173,29 @@ class _CharactersScreenState extends State<CharactersScreen> {
                       );
                     }
                   },
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: buttonBgColor,
-                      // 🌟 Alterado para BorderRadius.circular(8) para ficar mais quadrado
-                      borderRadius: BorderRadius.circular(8), 
-                      border: Border.all(
-                        color: buttonBorderColor,
-                        width: 2,
-                      ),
-                    ),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    child: const Icon(Icons.arrow_back_ios_new,
-                        color: Colors.white, size: 20),
+                  child: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 25),
                   ),
                 ),
-              ),
+
               
-              // Título centralizado (Número do Level)
+              // Título centralizado 
               Text(
-                'Level $levelId', 
+                'Fase $levelId', 
                 style: const TextStyle(
                   fontFamily: 'VT323',
-                  fontSize: 28,
+                  fontSize: 32,
                   color: Colors.white,
-                  fontWeight: FontWeight.bold,
+                  shadows: [
+                      Shadow(
+                        offset: Offset(0, 4),
+                        blurRadius: 12,
+                        color: Colors.black45,
+                      ),
+                    ],
                 ),
               ),
               
-              // Seta Direita - AGORA QUADRADA
+              // Seta Direita 
               Opacity(
                 opacity: _currentPage < unlockedLevels.length - 1 ? 1.0 : 0.0,
                 child: GestureDetector(
@@ -217,22 +207,9 @@ class _CharactersScreenState extends State<CharactersScreen> {
                       );
                     }
                   },
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: buttonBgColor,
-                      // 🌟 Alterado para BorderRadius.circular(8) para ficar mais quadrado
-                      borderRadius: BorderRadius.circular(8), 
-                      border: Border.all(
-                        color: buttonBorderColor,
-                        width: 2,
-                      ),
-                    ),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    child: const Icon(Icons.arrow_forward_ios,
-                        color: Colors.white, size: 20),
+                  child: const Icon(Icons.arrow_forward_ios, color: Colors.white, size: 25),
                   ),
                 ),
-              ),
             ],
           ),
         ),
@@ -274,8 +251,12 @@ class _CharactersScreenState extends State<CharactersScreen> {
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: cardBorderColor,
-            width: 8,
+            width: 7,
           ),
+          boxShadow: const [
+          BoxShadow(
+              color: Colors.black45, blurRadius: 10, offset: Offset(5, 5))
+        ],
         ),
         child: const Center(
           child: Text(
@@ -298,8 +279,12 @@ class _CharactersScreenState extends State<CharactersScreen> {
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: cardBorderColor,
-            width: 8,
+            width: 7,
           ),
+          boxShadow: const [
+          BoxShadow(
+              color: Colors.black45, blurRadius: 10, offset: Offset(5, 5))
+        ],
         ),
         child: const Center(
           child: Text(
@@ -314,8 +299,8 @@ class _CharactersScreenState extends State<CharactersScreen> {
       );
     }
     
-    // 💡 Pegando o caminho da imagem usando a chave 'foto'
-    final String imagePath = character['foto'] as String;
+    // Pegando o caminho da imagem
+    final String imagePath = character['image'] as String;
 
     return Container(
       decoration: BoxDecoration(
@@ -323,7 +308,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: cardBorderColor,
-          width: 8, 
+          width: 7, 
         ),
         boxShadow: const [
           BoxShadow(
@@ -333,10 +318,11 @@ class _CharactersScreenState extends State<CharactersScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // TOPO: Imagem e Nome 
+          // TOPO: Imagem e Nome lado a lado
           Padding(
-            padding: const EdgeInsets.only(top: 16.0, bottom: 8.0, left: 16.0, right: 16.0),
-            child: Column(
+            padding: const EdgeInsets.all(16.0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 // 1. Imagem do personagem
                 Container(
@@ -344,7 +330,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
                   height: 80, 
                   decoration: BoxDecoration(
                     color: descriptionBgColor,
-                    borderRadius: BorderRadius.circular(15),
+                    borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: cardBorderColor, width: 3), 
                     boxShadow: const [
                       BoxShadow(
@@ -352,9 +338,9 @@ class _CharactersScreenState extends State<CharactersScreen> {
                     ],
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(9),
                     child: Image.asset(
-                      imagePath, // Usando o caminho do JSON
+                      imagePath,
                       width: 80,
                       height: 80,
                       errorBuilder: (context, error, stackTrace) {
@@ -362,40 +348,50 @@ class _CharactersScreenState extends State<CharactersScreen> {
                         return const Icon(
                           Icons.warning_amber,
                           color: Color.fromARGB(255, 0, 0, 0),
-                          size: 40,
+                          size: 35,
                         );
                       },
                     ),
                   ),
                 ),
 
-                const SizedBox(height: 10),
+                const SizedBox(width: 14),
                 
-                // 2. Título (Nome do Personagem)
-                Text(
-                  character['nome'],
-                  style: const TextStyle(
-                    fontFamily: 'VT323',
-                    fontSize: 22,
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
+                // 2. Nome e Tipo
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          character['name'],
+                          style: const TextStyle(
+                            fontFamily: 'VT323',
+                            fontSize: 28,
+                            color: Colors.white,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          maxLines: 1,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        character['type'],
+                        style: TextStyle(
+                          fontFamily: 'VT323',
+                          fontSize: 20,
+                          color: character['type'] == 'Inimigo' 
+                            ? const Color(0xFFFF6B6B) 
+                            : const Color(0xFF4ADE80),
+                          fontWeight: FontWeight.normal,
+                        ),
+                      ),
+                    ],
                   ),
-                  textAlign: TextAlign.center,
                 ),
-                
-                if (character['categoria'] != null)
-                  Text(
-                    character['categoria'],
-                    style: const TextStyle(
-                      fontFamily: 'VT323',
-                      fontSize: 20,
-                      color: Colors.white,
-                      fontWeight: FontWeight.normal,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                
-                const Divider(height: 24, thickness: 2, color: Color.fromARGB(255, 220, 200, 170)),
               ],
             ),
           ),
@@ -403,88 +399,97 @@ class _CharactersScreenState extends State<CharactersScreen> {
           // CORPO: Detalhes e Scroll
           Expanded(
             child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
+              margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
               decoration: BoxDecoration(
                 color: descriptionBgColor,
                 borderRadius: BorderRadius.circular(10), 
                 border: Border.all(color: cardBorderColor, width: 2),
               ),
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16.0),
+                padding: const EdgeInsets.all(14.0),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // 3. Descrição
-                    const Text(
-                      'Descrição:',
-                      style: TextStyle(
-                        fontFamily: 'VT323',
-                        fontSize: 24,
-                        color: descriptionTextColor,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      character['descricao'],
-                      style: const TextStyle(
-                        fontFamily: 'VT323',
-                        fontSize: 18,
-                        color: descriptionTextColor,
-                        height: 1.3,
-                      ),
-                    ),
-                    
-                    const SizedBox(height: 20),
-                    
-                    // 4. Ataque
-                    const Text(
-                      'Ataque:',
-                      style: TextStyle(
-                        fontFamily: 'VT323',
-                        fontSize: 24,
-                        color: descriptionTextColor,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      character['ataque'],
-                      style: const TextStyle(
-                        fontFamily: 'VT323',
-                        fontSize: 18,
-                        color: descriptionTextColor,
+                    RichText(
+                      textAlign: TextAlign.justify,
+                      text: TextSpan(
+                        style: const TextStyle(
+                          fontFamily: 'VT323',
+                          fontSize: 16,
+                          color: descriptionTextColor,
+                          height: 1.3,
+                        ),
+                        children: [
+                          const TextSpan(
+                            text: 'Descrição: ',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 18,
+                            ),
+                          ),
+                          TextSpan(
+                            text: character['description'],
+                          ),
+                        ],
                       ),
                     ),
                     
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 14),
                     
-                    // 5. Defesa
-                    const Text(
-                      'Defesa:',
-                      style: TextStyle(
-                        fontFamily: 'VT323',
-                        fontSize: 24,
-                        color: descriptionTextColor,
-                        fontWeight: FontWeight.bold,
+                    // 4. Main Defense ou Target
+                    if (character['main_defense'] != null)
+                      RichText(
+                        text: TextSpan(
+                          style: const TextStyle(
+                            fontFamily: 'VT323',
+                            fontSize: 16,
+                            color: descriptionTextColor,
+                            height: 1.3,
+                          ),
+                          children: [
+                            const TextSpan(
+                              text: 'Defesa Principal: ',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18,
+                              ),
+                            ),
+                            TextSpan(
+                              text: character['main_defense'],
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      character['defesa'],
-                      style: const TextStyle(
-                        fontFamily: 'VT323',
-                        fontSize: 18,
-                        color: descriptionTextColor,
+                    
+                    if (character['target'] != null)
+                      RichText(
+                        text: TextSpan(
+                          style: const TextStyle(
+                            fontFamily: 'VT323',
+                            fontSize: 16,
+                            color: descriptionTextColor,
+                            height: 1.3,
+                          ),
+                          children: [
+                            const TextSpan(
+                              text: 'Alvo: ',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18,
+                              ),
+                            ),
+                            TextSpan(
+                              text: character['target'],
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
                   ],
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 10),
         ],
       ),
     );
@@ -544,7 +549,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
             child: Row(
               children: [
                 Expanded(
-                  flex: 1,
+                  flex: 8,
                   child: Container(
                     margin: const EdgeInsets.fromLTRB(8, 50, 8, 8), 
                     child: PageView.builder(
@@ -569,7 +574,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
                 ),
                 
                 Expanded(
-                  flex: 1,
+                  flex: 7,
                   child: Container(
                     margin: const EdgeInsets.all(8),
                     child: buildCharacterDetailCard(),
@@ -579,6 +584,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
             ),
           ),
           
+          // Botão voltar
           Positioned(
             top: 8,
             left: 8,
@@ -587,15 +593,21 @@ class _CharactersScreenState extends State<CharactersScreen> {
               child: Container(
                 decoration: BoxDecoration(
                   color: const Color.fromARGB(255, 184, 129, 88),
-                  // 🌟 Alterado para circular: Botão Redondo
-                  borderRadius: BorderRadius.circular(50), 
+                  shape: BoxShape.circle,
                   border: Border.all(
                     color: const Color.fromARGB(255, 137, 83, 41),
                     width: 2,
                   ),
+                  boxShadow: const [
+                    BoxShadow(
+                        color: Colors.black26,
+                        blurRadius: 6,
+                        offset: Offset(2, 2))
+                  ],
                 ),
                 padding: const EdgeInsets.all(8),
-                child: const Icon(Icons.arrow_back, color: Colors.white, size: 28),
+                child: const Icon(Icons.arrow_back,
+                    color: Colors.white, size: 28),
               ),
             ),
           ),

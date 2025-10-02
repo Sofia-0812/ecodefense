@@ -4,13 +4,13 @@
       "id": 1,
       "isUnlocked": true,
       "image": "assets/images/levels/HeliceEolica.png",
-      "characterIds": [1, 2, 3, 4]
+      "characterIds": [1, 2, 3]
     },
     {
       "id": 2,
       "isUnlocked": true,
       "image": "assets/images/levels/Arvore.png",
-      "characterIds": [5, 6]
+      "characterIds": [4, 5, 6]
     },
     {
       "id": 3,
@@ -34,75 +34,67 @@
   "characters":[
   {
     "id": 1,
-    "nome": "Eco Patrulha",
-    "categoria": "(Defensores Ambientais)",
-    "foto": "assets/images/characters/EcoPatrulha.png",
-    "descricao": "Um grupo de heróis que luta pela preservação do planeta. Representa a conscientização coletiva em prol do meio ambiente e o combate às ameaças ecológicas.",
-    "ataque": "Golpe Devastador",
-    "defesa": "Escudo de Ferro"
+    "name": "Chaminé Poluente",
+    "type": "Inimigo",
+    "image": "assets/images/characters/Chamine.png",
+    "description": "Esta chaminé solta fumaça que vem da queima de combustíveis fósseis, como carvão e petróleo, para fazer energia. Essa fumaça tem gases, como o CO2, que prendem o calor na Terra, deixando nosso planeta mais quente e mudando o clima. É uma das grandes causas do problema!",
+    "main_defense": "Hélice Eólica"
   },
   {
     "id": 2,
-    "nome": "Hélice Eólica",
-    "categoria": "(Energia Renovável)",
-    "foto": "assets/images/characters/HeliceEolica.png",
-    "descricao": "Símbolo da energia limpa, representa a força dos ventos transformada em eletricidade sustentável, reduzindo a dependência de combustíveis fósseis.",
-    "ataque": "Rajada de Fogo",
-    "defesa": "Barreira Mágica"
+    "name": "Hélice Eólica",
+    "type": "Defesa",
+    "image": "assets/images/characters/HeliceEolica.png",
+    "description": "Esta hélice gigante usa a força do vento para criar energia elétrica, sem soltar fumaça! Ela representa todas as energias limpas, como a solar (vem do sol) e a hidrelétrica (vem da água), que são boas para o planeta porque ajudam a combater a poluição gerada pelas Chaminés Poluentes com a queima de combustíveis fósseis.",
+    "target": "Chaminé Poluente"
   },
   {
     "id": 3,
-    "nome": "Chaminé",
-    "categoria": "(Poluição Industrial)",
-    "foto": "assets/images/characters/Chamine.png",
-    "descricao": "Retrata as indústrias que liberam poluentes na atmosfera, contribuindo para o aquecimento global e a degradação da qualidade do ar.",
-    "ataque": "Ataque Sombrio",
-    "defesa": "Reflexos Ágeis"
+    "name": "Painel Solar",
+    "type": "Defesa",
+    "image": "assets/images/characters/PainelSolarAcordado.png",
+    "description": "Este painel solar capta a energia do sol para nos dar solzinhos especiais. Esses 'solzinhos' são como moedas que você usa para comprar suas defesas e proteger o planeta. Ele não causa dano, mas é essencial para ter mais defesas!",
+    "target": "Produção de solzinhos"
   },
   {
     "id": 4,
-    "nome": "Painel Solar",
-    "categoria": "(Energia Sustentável)",
-    "foto": "assets/images/characters/PainelSolarAcordado.png",
-    "descricao": "Representa a energia limpa e abundante proveniente do sol, sendo a fonte essencial para liberar os personagens durante a batalha.",
-    "ataque": "Tornado Cortante",
-    "defesa": "Armadura de Vento"
+    "name": "Machado Desmatador",
+    "type": "Inimigo",
+    "image": "assets/images/characters/Machado.png",
+    "description": "Este machado representa o desmatamento das florestas. As árvores são importantes porque absorvem o gás que esquenta o planeta. Quando elas são cortadas, esse gás fica no ar, piorando as mudanças climáticas.",
+    "main_defense": "Árvore Protetora"
   },
   {
     "id": 5,
-    "nome": "Árvore",
-    "categoria": "(Natureza e Reflorestamento)",
-    "foto": "assets/images/characters/Arvore.png",
-    "descricao": "Fonte de oxigênio e equilíbrio ambiental, a árvore simboliza o poder da natureza e a importância do reflorestamento para o planeta.",
-    "ataque": "Chuva de Meteoros",
-    "defesa": "Campo de Força"
+    "name": "Árvore Protetora",
+    "type": "Defesa",
+    "image": "assets/images/characters/Arvore.png",
+    "description": "Esta árvore ajuda a manter o ar limpo e a natureza protegida. Ela representa o plantio de novas árvores e a conservação das florestas, que são casas para muitos animais e importantes para o equilíbrio do clima.",
+    "target": "Machado Desmatador"
   },
   {
     "id": 6,
-    "nome": "Machado",
-    "categoria": "(Desmatamento Ilegal)",
-    "foto": "assets/images/characters/Machado.png",
-    "descricao": "Ferramenta que simboliza o desmatamento, uma das maiores ameaças às florestas e à biodiversidade do planeta.",
-    "ataque": "Lâmina Congelante",
-    "defesa": "Muralha de Gelo"
+    "name": "EcoPatrulha",
+    "type": "Defesa",
+    "image": "assets/images/characters/EcoPatrulha.png",
+    "description": "A EcoPatrulha é um grupo de pessoas que ensina a todos sobre como cuidar do planeta. Eles representam a conscientização e a união para combater as mudanças climáticas, agindo contra todos os inimigos, mas com menos força.",
+    "target": "Todos os inimigos, mas com menos força"
   },
   {
     "id": 7,
-    "nome": "Carro Elétrico",
-    "categoria": "(Mobilidade Sustentável)",
-    "foto": "assets/images/characters/CarroEletrico.png",
-    "descricao": "Símbolo da inovação no transporte, o carro elétrico reduz emissões de carbono e representa uma alternativa limpa e eficiente.",
-    "ataque": "Punho Trovejante",
-    "defesa": "Pele de Diamante"
+    "name": "Carro Poluente",
+    "type": "Inimigo",
+    "image": "assets/images/characters/CarroGasolina.png",
+    "description": "Este carro, assim como outros meios de transporte movidos pela queima de combustíveis fósseis, solta gases que poluem o ar. Usar muitos carros assim faz com que mais gases que prendem o calor na Terra sejam liberados, contribuindo para o aquecimento global. É um transporte que não ajuda o planeta.",
+    "main_defense": "Ônibus Elétrico"
   },
   {
     "id": 8,
-    "nome": "Carro a Combustão",
-    "categoria": "(Poluição Veicular)",
-    "foto": "assets/images/characters/CarroGasolina.png",
-    "descricao": "Representa o uso de combustíveis fósseis no transporte, responsável pela emissão de gases poluentes e pelo agravamento do aquecimento global.",
-    "ataque": "Flecha Perfurante",
-    "defesa": "Capa da Invisibilidade"
+    "name": "Ônibus Elétrico",
+    "type": "Defesa",
+    "image": "assets/images/characters/CarroEletrico.png",
+    "description": "Este ônibus moderno não usa gasolina e não solta fumaça! Ele é um exemplo de transporte sustentável, que ajuda a diminuir a poluição do ar e a proteger o planeta. Outras formas de transporte sustentável são andar a pé, bicicletas, e qualquer outro modo que não libere gases poluentes!",
+    "target": "Carro Poluente"
   }
 ]
 }
