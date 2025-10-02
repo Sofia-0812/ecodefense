@@ -31,7 +31,7 @@ flutter:
   assets:
    - assets/images/basic_tileset_and_assets_standard/
    - assets/audio/music/immigrantsong.mp3
-   - assets/audio/sfx/
+   # - assets/audio/sfx/
    - assets/tiles/
    - assets/json/
    - assets/images/characters/

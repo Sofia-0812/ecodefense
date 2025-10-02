@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'cadastro_screen.dart';
 import 'login_screen.dart';
 import 'profile_screen.dart';
-import '../routes/routes.dart';
+//import '../routes/routes.dart';
 
 class StartScreen extends StatefulWidget {
   const StartScreen({super.key});
@@ -72,17 +71,6 @@ class _StartScreenState extends State<StartScreen>
       // Após cadastro bem-sucedido, pode fazer login automático ou mostrar mensagem
       _showSuccessSnackBar('Cadastro realizado com sucesso!');
     }
-  }
-
-  Future<Map<String, String>?> _showCadastroModal() async {
-    return await showDialog<Map<String, String>>(
-      context: context,
-      barrierDismissible: false,
-      barrierColor: Colors.transparent,
-      builder: (BuildContext context) {
-        return const CadastroModal();
-      },
-    );
   }
 
   void _showSuccessSnackBar(String message) {
