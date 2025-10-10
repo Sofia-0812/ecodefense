@@ -50,10 +50,9 @@ class _PerfilScreenState extends State<PerfilScreen> {
 
       _showSuccessSnackBar('Alterações salvas com sucesso!');
 
-     // Fecha a tela após mostrar o SnackBar
       Future.delayed(const Duration(milliseconds: 500), () {
-        if (mounted && Navigator.canPop(context)) {
-          Navigator.of(context).pop();
+        if (mounted) {
+          Navigator.pop(context);
         }
       });
     }
@@ -83,7 +82,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
     TextInputType keyboardType = TextInputType.text,
   }) {
     final isSmallScreen = MediaQuery.of(context).size.height < 700;
-    
+
     return Container(
       margin: EdgeInsets.only(bottom: isSmallScreen ? 12 : 16),
       child: TextFormField(
@@ -100,7 +99,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
           labelText: label,
           hintText: hint,
           prefixIcon: prefixIcon != null
-              ? Icon(prefixIcon, 
+              ? Icon(prefixIcon,
                   color: const Color.fromARGB(255, 68, 145, 111),
                   size: isSmallScreen ? 20 : 24)
               : null,
@@ -160,7 +159,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
     final isSmallScreen = screenHeight < 700;
 
     return Material(
-      color: Colors.black54, // Fundo escurecido opaco
+      color: Colors.black54,
       child: Center(
         child: Container(
           width: screenWidth * 0.9,
@@ -187,7 +186,6 @@ class _PerfilScreenState extends State<PerfilScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Header com botão fechar
               Container(
                 padding: EdgeInsets.all(isSmallScreen ? 12 : 16),
                 decoration: const BoxDecoration(
@@ -217,9 +215,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
                     ),
                     GestureDetector(
                       onTap: () {
-                        if (Navigator.canPop(context)) {
-                          Navigator.of(context).pop();
-                        }
+                        Navigator.pop(context);
                       },
                       child: Container(
                         width: 32,
@@ -242,8 +238,6 @@ class _PerfilScreenState extends State<PerfilScreen> {
                   ],
                 ),
               ),
-
-              // Formulário com scroll dentro
               Flexible(
                 child: SingleChildScrollView(
                   padding: EdgeInsets.all(isSmallScreen ? 16 : 20),
@@ -267,7 +261,6 @@ class _PerfilScreenState extends State<PerfilScreen> {
                             return null;
                           },
                         ),
-                        
                         _buildTextField(
                           controller: _emailController,
                           label: 'Email',
@@ -285,7 +278,6 @@ class _PerfilScreenState extends State<PerfilScreen> {
                             return null;
                           },
                         ),
-                        
                         _buildTextField(
                           controller: _novaSenhaController,
                           label: 'Nova Senha (opcional)',
@@ -293,13 +285,14 @@ class _PerfilScreenState extends State<PerfilScreen> {
                           prefixIcon: Icons.lock,
                           obscureText: true,
                           validator: (value) {
-                            if (value != null && value.isNotEmpty && value.length < 6) {
+                            if (value != null &&
+                                value.isNotEmpty &&
+                                value.length < 6) {
                               return 'Senha deve ter pelo menos 6 caracteres';
                             }
                             return null;
                           },
                         ),
-
                         _buildTextField(
                           controller: _confirmarSenhaController,
                           label: 'Confirmar Nova Senha',
@@ -315,17 +308,15 @@ class _PerfilScreenState extends State<PerfilScreen> {
                             return null;
                           },
                         ),
-                        
                         SizedBox(height: isSmallScreen ? 16 : 20),
-                        
-                        // Botão salvar
                         SizedBox(
                           width: double.infinity,
                           height: isSmallScreen ? 45 : 50,
                           child: ElevatedButton(
                             onPressed: _onSaveChangesPressed,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color.fromARGB(255, 129, 193, 97),
+                              backgroundColor:
+                                  const Color.fromARGB(255, 129, 193, 97),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                                 side: const BorderSide(

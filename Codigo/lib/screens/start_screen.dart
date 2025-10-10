@@ -1,7 +1,8 @@
+import 'package:ecodefense/screens/login_screen.dart';
+import 'package:ecodefense/screens/level_screen.dart';
+import 'package:ecodefense/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
-import 'login_screen.dart';
-import 'profile_screen.dart';
-//import '../routes/routes.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class StartScreen extends StatefulWidget {
   const StartScreen({super.key});
@@ -26,7 +27,6 @@ class _StartScreenState extends State<StartScreen>
       duration: const Duration(milliseconds: 6000),
     );
 
-    // Diminui o tamanho do título
     _scaleAnim = Tween<double>(begin: 1.5, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
@@ -34,7 +34,6 @@ class _StartScreenState extends State<StartScreen>
       ),
     );
 
-    // Move o título para cima
     _moveUpAnim = Tween<double>(begin: 0.0, end: -90.0).animate(
       CurvedAnimation(
         parent: _controller,
@@ -42,7 +41,6 @@ class _StartScreenState extends State<StartScreen>
       ),
     );
 
-    // Opacidade dos botões (aparecem depois do movimento)
     _buttonsOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
@@ -50,8 +48,17 @@ class _StartScreenState extends State<StartScreen>
       ),
     );
 
-    // inicia a animação automaticamente
     _controller.forward();
+
+    // Se já estiver logado, vai direto para LevelScreen
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user != null) {
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const LevelScreen()),
+        );
+      }
+    });
   }
 
   @override
@@ -61,65 +68,43 @@ class _StartScreenState extends State<StartScreen>
   }
 
   void _onPlayPressed() async {
-    // Abre o modal de cadastro
-    final userData = await _showLoginModal();
+    final user = FirebaseAuth.instance.currentUser;
 
-    if (userData != null) {
-      debugPrint('Usuário cadastrado: $userData');
-      // TODO: Salvar dados no Firebase
-      // Após cadastro bem-sucedido, pode fazer login automático ou mostrar mensagem
-      _showSuccessSnackBar('Cadastro realizado com sucesso!');
+    if (user != null) {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const LevelScreen()),
+      );
+      return;
+    }
+
+    final result = await _showLoginModal();
+    if (result == true) {
+      if (!mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const LevelScreen()),
+      );
     }
   }
 
-  void _showSuccessSnackBar(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          message,
-          style: const TextStyle(fontFamily: 'VT323', fontSize: 18),
-        ),
-        backgroundColor: const Color.fromARGB(255, 129, 193, 97),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
   void _onProfilePressed() {
-    debugPrint('Botão de Perfil pressionado. Navegando para a tela...');
-
     Navigator.of(context).push(
-      PageRouteBuilder(
-        opaque: false,
-
-        pageBuilder: (BuildContext context, _, __) {
-          return const PerfilScreen();
-        },
-
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(opacity: animation, child: child);
-        },
-      ),
+      MaterialPageRoute(builder: (_) => const PerfilScreen()),
     );
   }
 
-  Future<Map<String, String>?> _showLoginModal() async {
-    return await showDialog<Map<String, String>>(
+  Future<bool?> _showLoginModal() {
+    return showDialog<bool>(
       context: context,
-      barrierDismissible: false, // Impede fechar clicando fora
-      barrierColor: Colors.transparent, // Remove o overlay padrão
-      builder: (BuildContext context) {
-        return const LoginScreen();
-      },
+      barrierDismissible: false,
+      barrierColor: Colors.black54,
+      builder: (_) => const LoginScreen(),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    // largura fixa dos botões
     const double buttonWidth = 220;
     const double buttonHeight = 52;
-    // espaço entre título e botões
     const double spacing = 18;
 
     return Scaffold(
@@ -127,7 +112,6 @@ class _StartScreenState extends State<StartScreen>
       body: SafeArea(
         child: Stack(
           children: [
-            // título — colocado no Center puro para iniciar exatamente no meio da tela
             Center(
               child: AnimatedBuilder(
                 animation: _controller,
@@ -158,8 +142,6 @@ class _StartScreenState extends State<StartScreen>
                 ),
               ),
             ),
-
-            // botões — alinhados abaixo do centro
             Align(
               alignment: const Alignment(0, 0.35),
               child: FadeTransition(
@@ -173,12 +155,7 @@ class _StartScreenState extends State<StartScreen>
                       child: ElevatedButton(
                         onPressed: _onPlayPressed,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color.fromARGB(
-                            255,
-                            129,
-                            193,
-                            97,
-                          ),
+                          backgroundColor: const Color.fromARGB(255, 129, 193, 97),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                             side: const BorderSide(
@@ -204,12 +181,7 @@ class _StartScreenState extends State<StartScreen>
                       child: ElevatedButton(
                         onPressed: _onProfilePressed,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color.fromARGB(
-                            255,
-                            184,
-                            129,
-                            88,
-                          ),
+                          backgroundColor: const Color.fromARGB(255, 184, 129, 88),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                             side: const BorderSide(
