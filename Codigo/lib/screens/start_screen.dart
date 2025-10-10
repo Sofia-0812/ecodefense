@@ -54,9 +54,9 @@ class _StartScreenState extends State<StartScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final user = FirebaseAuth.instance.currentUser;
       if (user != null) {
-        Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const LevelScreen()),
-        );
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => const LevelScreen()));
       }
     });
   }
@@ -71,25 +71,25 @@ class _StartScreenState extends State<StartScreen>
     final user = FirebaseAuth.instance.currentUser;
 
     if (user != null) {
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const LevelScreen()),
-      );
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const LevelScreen()));
       return;
     }
 
     final result = await _showLoginModal();
     if (result == true) {
       if (!mounted) return;
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const LevelScreen()),
-      );
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const LevelScreen()));
     }
   }
 
   void _onProfilePressed() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const PerfilScreen()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const PerfilScreen()));
   }
 
   Future<bool?> _showLoginModal() {
@@ -149,13 +149,19 @@ class _StartScreenState extends State<StartScreen>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    // Botão Jogar
                     SizedBox(
                       width: buttonWidth,
                       height: buttonHeight,
                       child: ElevatedButton(
                         onPressed: _onPlayPressed,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color.fromARGB(255, 129, 193, 97),
+                          backgroundColor: const Color.fromARGB(
+                            255,
+                            129,
+                            193,
+                            97,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                             side: const BorderSide(
@@ -175,13 +181,20 @@ class _StartScreenState extends State<StartScreen>
                       ),
                     ),
                     SizedBox(height: spacing),
+
+                    // Botão Perfil
                     SizedBox(
                       width: buttonWidth,
                       height: buttonHeight,
                       child: ElevatedButton(
                         onPressed: _onProfilePressed,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color.fromARGB(255, 184, 129, 88),
+                          backgroundColor: const Color.fromARGB(
+                            255,
+                            184,
+                            129,
+                            88,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                             side: const BorderSide(
@@ -192,6 +205,48 @@ class _StartScreenState extends State<StartScreen>
                         ),
                         child: const Text(
                           'Perfil',
+                          style: TextStyle(
+                            fontFamily: 'VT323',
+                            fontSize: 30,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: spacing),
+
+                    // Botão Sair
+                    SizedBox(
+                      width: buttonWidth,
+                      height: buttonHeight,
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          await FirebaseAuth.instance.signOut();
+                          // Opcional: volta para a tela de login ou reinicia StartScreen
+                          if (!mounted) return;
+                          Navigator.of(context).pushReplacement(
+                            MaterialPageRoute(
+                              builder: (_) => const StartScreen(),
+                            ),
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color.fromARGB(
+                            255,
+                            200,
+                            50,
+                            50,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            side: const BorderSide(
+                              color: Color.fromARGB(255, 150, 20, 20),
+                              width: 3,
+                            ),
+                          ),
+                        ),
+                        child: const Text(
+                          'Sair',
                           style: TextStyle(
                             fontFamily: 'VT323',
                             fontSize: 30,
