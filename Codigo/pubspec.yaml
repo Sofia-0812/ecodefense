@@ -10,6 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   scroll_snap_list: ^0.9.1
+  flutter_tts: ^3.8.0
 
   cupertino_icons: ^1.0.8
   flame: ^1.32.0
