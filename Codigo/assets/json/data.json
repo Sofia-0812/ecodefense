@@ -3,31 +3,31 @@
     {
       "id": 1,
       "isUnlocked": true,
-      "image": "assets/images/levels/HeliceEolica.png",
+      "image": "assets/images/characters/HeliceEolica.png",
       "characterIds": [1, 2, 3]
     },
     {
       "id": 2,
       "isUnlocked": true,
-      "image": "assets/images/levels/Arvore.png",
+      "image": "assets/images/characters/Arvore.png",
       "characterIds": [4, 5, 6]
     },
     {
       "id": 3,
       "isUnlocked": true,
-      "image": "assets/images/levels/CarroEletrico.png",
+      "image": "assets/images/characters/CarroEletrico.png",
       "characterIds": [7, 8]
     },
     {
       "id": 4,
       "isUnlocked": false,
-      "image": "assets/images/levels/CarroEletrico.png",
+      "image": "",
       "characterIds": []
     },
     {
       "id": 5,
       "isUnlocked": false,
-      "image": "assets/images/levels/placeholder.png",
+      "image": "",
       "characterIds": []
     }
   ],
