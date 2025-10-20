@@ -1,4 +1,5 @@
 //import 'package:ecodefense/game/managers/music_manager.dart';
+import 'package:ecodefense/game/managers/music_manager.dart';
 import 'package:flame/game.dart';
 import 'package:flame_tiled/flame_tiled.dart';
 import 'dart:convert';
@@ -9,6 +10,7 @@ class MyGame extends FlameGame {
   
   late final TiledComponent mapa;
   final int levelIndex;
+  MusicManager musica = MusicManager();
 
   //É bom os dados da fase serem carregados todos de uma vez aqui
   //List<Character> availableDefenses = [];
@@ -22,10 +24,12 @@ class MyGame extends FlameGame {
   
   @override
   Future<void> onLoad() async {
+
     await super.onLoad();
     mapa = await TiledComponent.load('mapaEcodefense.tmx', Vector2.all(32));
     add(mapa);
   
+    musica.init();
 
     // Por enquanto só carregar as defesas disponíveis
     await _loadLevelData();
@@ -36,7 +40,7 @@ class MyGame extends FlameGame {
     overlays.add('money_display');
     overlays.add('pause_button');
 
-    //MusicManager().playMapMusic();
+    musica.playMapMusic();
 
   }
 
