@@ -1,0 +1,24 @@
+import 'package:ecodefense/game/actors/defense_actors.dart';
+import 'package:flame/components.dart';
+import 'package:flutter/material.dart';
+
+class PainelSolar extends DefenseActor {
+  PainelSolar({
+    required super.data,
+    required super.gridPosition,
+  });
+
+  @override
+  Future<void> loadSprite() async {
+    try {
+      sprite = await Sprite.load('$spriteFolder/idle.png');
+      debugPrint('Sprite carregado: $spriteFolder/idle.png');
+    } catch (e) {
+      debugPrint('Erro ao carregar sprite do Painel Solar: $e');
+    }
+  }
+
+  @override
+  void updateBehavior(double dt) {
+  }
+}
