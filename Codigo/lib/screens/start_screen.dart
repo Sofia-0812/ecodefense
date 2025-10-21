@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'login_screen.dart';
 import 'profile_screen.dart';
 //import '../routes/routes.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class StartScreen extends StatefulWidget {
   const StartScreen({super.key});
@@ -61,15 +62,30 @@ class _StartScreenState extends State<StartScreen>
   }
 
   void _onPlayPressed() async {
-    // Abre o modal de cadastro
-    final userData = await _showLoginModal();
 
-    if (userData != null) {
-      debugPrint('Usuário cadastrado: $userData');
-      // TODO: Salvar dados no Firebase
-      // Após cadastro bem-sucedido, pode fazer login automático ou mostrar mensagem
-      _showSuccessSnackBar('Cadastro realizado com sucesso!');
+    if(await _logado()){
+
+      Navigator.of(context).pushNamed('/fases');
+      _showSuccessSnackBar('Login realizado com sucesso!');
+
+    }else{
+      // Abre o modal de cadastro
+      final userData = await _showLoginModal();
+
+      if (userData != null) {
+        debugPrint('Usuário cadastrado: $userData');
+        // TODO: Salvar dados no Firebase
+        // Após cadastro bem-sucedido, pode fazer login automático ou mostrar mensagem
+        _showSuccessSnackBar('Cadastro realizado com sucesso!');
+      }
     }
+
+  }
+
+  Future<bool> _logado() async{
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    var _estaLogado = prefs.getBool("logado") ?? false;
+    return _estaLogado;
   }
 
   void _showSuccessSnackBar(String message) {

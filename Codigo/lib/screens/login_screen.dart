@@ -1,6 +1,7 @@
 import 'package:ecodefense/screens/level_screen.dart';
 import 'package:flutter/material.dart';
 import 'cadastro_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -60,6 +61,7 @@ class _LoginScreenState extends State<LoginScreen>
       if (email == _fakeEmail && senha == _fakeSenha) {
         debugPrint('Login realizado com sucesso!');
         _showSuccessSnackBar('Login realizado com sucesso!');
+        _marcarLogin();
 
         // Aguarda um pouco para o usuário ver a mensagem
         await Future.delayed(const Duration(milliseconds: 500));
@@ -75,6 +77,11 @@ class _LoginScreenState extends State<LoginScreen>
         _showErrorSnackBar('Email ou senha incorretos!');
       }
     }
+  }
+
+  Future<void> _marcarLogin() async{
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    prefs.setBool("logado", true);
   }
 
   void _onCadastroPressed() async {
