@@ -1,5 +1,6 @@
-//import 'package:ecodefense/game/managers/music_manager.dart';
 import 'package:ecodefense/game/managers/music_manager.dart';
+import 'package:ecodefense/game/models/enemy_data.dart';
+import 'package:ecodefense/game/models/hero_data.dart';
 import 'package:flame/game.dart';
 import 'package:flame_tiled/flame_tiled.dart';
 import 'dart:convert';
@@ -13,8 +14,8 @@ class MyGame extends FlameGame {
   MusicManager musica = MusicManager();
 
   //É bom os dados da fase serem carregados todos de uma vez aqui
-  //List<Character> availableDefenses = [];
-  //List<EnemyWave> enemyWaves = [];
+  List<HeroData> heroesData = [];
+  List<EnemyData> enemiesData = [];
   //int startingMoney = 0;
   //Por enquanto, vamos só pegar do json de simulação as imagens dos personagens para a 
   //aparecer em character_selector
@@ -29,6 +30,9 @@ class MyGame extends FlameGame {
     mapa = await TiledComponent.load('mapaEcodefense.tmx', Vector2.all(32));
     add(mapa);
   
+    heroesData = await _loadHeroes();
+    enemiesData = await _loadEnemies();
+
     musica.init();
 
     // Por enquanto só carregar as defesas disponíveis
@@ -83,4 +87,17 @@ class MyGame extends FlameGame {
       debugPrint('Erro ao carregar dados da fase: $e');
     }
   }
+
+  Future<List<HeroData>> _loadHeroes() async{
+    final String jsonString = await rootBundle.loadString('assets/json/heroes.json');
+    final List<dynamic> data = json.decode(jsonString);
+    return data.map((json) => HeroData.fromJson(json)).toList();
+  }
+
+  Future<List<EnemyData>> _loadEnemies() async{
+    final String jsonString = await rootBundle.loadString('assets/json/enemies.json');
+    final List<dynamic> data = json.decode(jsonString);
+    return data.map((json) => EnemyData.fromJson(json)).toList();
+  }
+
 }
