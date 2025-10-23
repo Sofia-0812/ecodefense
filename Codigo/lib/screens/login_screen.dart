@@ -1,7 +1,7 @@
 import 'package:ecodefense/screens/level_screen.dart';
 import 'package:flutter/material.dart';
 import 'cadastro_screen.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -19,9 +19,7 @@ class _LoginScreenState extends State<LoginScreen>
   final _emailController = TextEditingController();
   final _senhaController = TextEditingController();
 
-  // Credenciais fake para teste
-  static const String _fakeEmail = 'admin@admin.com';
-  static const String _fakeSenha = '123456';
+  final FirebaseAuth _auth = FirebaseAuth.instance;
 
   @override
   void initState() {
@@ -32,7 +30,6 @@ class _LoginScreenState extends State<LoginScreen>
       duration: const Duration(milliseconds: 1500),
     );
 
-    // Opacidade do formulário
     _formOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
@@ -40,7 +37,6 @@ class _LoginScreenState extends State<LoginScreen>
       ),
     );
 
-    // Inicia a animação automaticamente
     _controller.forward();
   }
 
@@ -52,47 +48,82 @@ class _LoginScreenState extends State<LoginScreen>
     super.dispose();
   }
 
+  // LOGIN COM FIREBASE AUTH
   void _onLoginPressed() async {
     if (_formKey.currentState!.validate()) {
       final email = _emailController.text.trim();
       final senha = _senhaController.text;
 
-      // Validação com credenciais fake
-      if (email == _fakeEmail && senha == _fakeSenha) {
-        debugPrint('Login realizado com sucesso!');
+      try {
+        // Faz login no Firebase
+        await _auth.signInWithEmailAndPassword(
+          email: email,
+          password: senha,
+        );
+
         _showSuccessSnackBar('Login realizado com sucesso!');
-        _marcarLogin();
+        await Future.delayed(const Duration(milliseconds: 800));
 
-        // Aguarda um pouco para o usuário ver a mensagem
-        await Future.delayed(const Duration(milliseconds: 500));
-
-        // Navega para StartScreen
         if (mounted) {
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(builder: (context) => const LevelScreen()),
           );
         }
-      } else {
-        // Credenciais inválidas
-        _showErrorSnackBar('Email ou senha incorretos!');
+      } on FirebaseAuthException catch (e) {
+        String mensagemErro;
+        if (e.code == 'user-not-found') {
+          mensagemErro = 'Usuário não encontrado.';
+        } else if (e.code == 'wrong-password') {
+          mensagemErro = 'Senha incorreta.';
+        } else if (e.code == 'invalid-email') {
+          mensagemErro = 'Email inválido.';
+        } else {
+          mensagemErro = 'Erro ao fazer login. Tente novamente.';
+        }
+        _showErrorSnackBar(mensagemErro);
+      } catch (e) {
+        _showErrorSnackBar('Erro inesperado: $e');
       }
     }
   }
 
-  Future<void> _marcarLogin() async{
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    prefs.setBool("logado", true);
-  }
-
+  // ABRIR MODAL DE CADASTRO E CRIAR USUÁRIO NO FIREBASE
   void _onCadastroPressed() async {
-    // Abre o modal de cadastro
     final userData = await _showCadastroModal();
 
     if (userData != null) {
-      debugPrint('Usuário cadastrado: $userData');
-      // TODO: Salvar dados no Firebase
-      // Após cadastro bem-sucedido, pode fazer login automático ou mostrar mensagem
-      _showSuccessSnackBar('Cadastro realizado com sucesso!');
+      final email = userData['email']!;
+      final senha = userData['senha']!;
+
+      try {
+        await _auth.createUserWithEmailAndPassword(
+          email: email,
+          password: senha,
+        );
+
+        _showSuccessSnackBar('Cadastro realizado com sucesso!');
+        await Future.delayed(const Duration(milliseconds: 800));
+
+        if (mounted) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (context) => const LevelScreen()),
+          );
+        }
+      } on FirebaseAuthException catch (e) {
+        String mensagemErro;
+        if (e.code == 'email-already-in-use') {
+          mensagemErro = 'Este email já está em uso.';
+        } else if (e.code == 'invalid-email') {
+          mensagemErro = 'Email inválido.';
+        } else if (e.code == 'weak-password') {
+          mensagemErro = 'A senha é muito fraca.';
+        } else {
+          mensagemErro = 'Erro ao cadastrar. Tente novamente.';
+        }
+        _showErrorSnackBar(mensagemErro);
+      } catch (e) {
+        _showErrorSnackBar('Erro inesperado: $e');
+      }
     }
   }
 
@@ -224,9 +255,7 @@ class _LoginScreenState extends State<LoginScreen>
     final size = MediaQuery.of(context).size;
     final isSmallScreen = size.height < 700;
 
-    // Ajusta dimensões baseado no tamanho da tela
-    final double buttonWidth =
-        size.width * 0.7 > 250 ? 250 : size.width * 0.7;
+    final double buttonWidth = size.width * 0.7 > 250 ? 250 : size.width * 0.7;
     final double buttonHeight = isSmallScreen ? 48 : 52;
     final double formPadding = isSmallScreen ? 20 : 24;
 
@@ -263,9 +292,6 @@ class _LoginScreenState extends State<LoginScreen>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // Logo ou título do formulário
-
-                      // Subtítulo
                       Text(
                         'Entrar',
                         style: TextStyle(
@@ -276,7 +302,6 @@ class _LoginScreenState extends State<LoginScreen>
                       ),
                       SizedBox(height: isSmallScreen ? 20 : 24),
 
-                      // Campo Email
                       _buildTextField(
                         controller: _emailController,
                         label: 'Email',
@@ -295,7 +320,6 @@ class _LoginScreenState extends State<LoginScreen>
                         },
                       ),
 
-                      // Campo Senha
                       _buildTextField(
                         controller: _senhaController,
                         label: 'Senha',
@@ -315,7 +339,6 @@ class _LoginScreenState extends State<LoginScreen>
 
                       SizedBox(height: isSmallScreen ? 8 : 12),
 
-                      // Botão Entrar
                       SizedBox(
                         width: buttonWidth,
                         height: buttonHeight,
@@ -346,7 +369,6 @@ class _LoginScreenState extends State<LoginScreen>
 
                       SizedBox(height: isSmallScreen ? 12 : 16),
 
-                      // Divisor
                       const Row(
                         children: [
                           Expanded(child: Divider(color: Colors.grey)),
@@ -367,7 +389,6 @@ class _LoginScreenState extends State<LoginScreen>
 
                       SizedBox(height: isSmallScreen ? 12 : 16),
 
-                      // Botão Cadastrar
                       SizedBox(
                         width: buttonWidth,
                         height: buttonHeight,

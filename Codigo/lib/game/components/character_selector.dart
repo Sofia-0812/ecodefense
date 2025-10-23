@@ -61,7 +61,15 @@ class _CharacterSelectorOverlayState extends State<CharacterSelectorOverlay> {
     return GestureDetector(
       onTap: () {
         setState(() {
-          selectedSlot = isSelected ? null : index;
+          if (isSelected) {
+            // Deseleciona
+            selectedSlot = null;
+            widget.game.deselectDefense();
+          } else {
+            // Seleciona
+            selectedSlot = index;
+            widget.game.selectDefense(index);
+          }
         });
       },
       child: AnimatedContainer(

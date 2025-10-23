@@ -480,7 +480,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
                     child: PageView.builder(
                       controller: _pageController,
                       onPageChanged: (index) async {
-                        // 🔇 para fala ao mudar de fase
+                        // para fala ao mudar de fase
                         await pararFala();
 
                         setState(() {
