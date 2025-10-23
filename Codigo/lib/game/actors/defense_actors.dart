@@ -41,8 +41,6 @@ abstract class DefenseActor extends SpriteComponent {
     // Carrega o sprite do personagem
     await loadSprite();
     
-    // Define tamanho e posição
-    size = Vector2.all(cellSize);
     position = Vector2(
       (gridOffsetTiles.x + gridPosition.x * 3 + 1.5) * (cellSize / 3),
       (gridOffsetTiles.y + gridPosition.y * 3 + 1.5) * (cellSize / 3),

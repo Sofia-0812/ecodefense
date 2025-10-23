@@ -1,8 +1,6 @@
 import 'package:ecodefense/game/managers/music_manager.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:ecodefense/game/managers/music_manager.dart';
 import 'routes/routes.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
