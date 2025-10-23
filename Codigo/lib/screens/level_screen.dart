@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:scroll_snap_list/scroll_snap_list.dart';
 import 'dart:convert';
-import '../routes/routes.dart'; 
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../routes/routes.dart';
 
 class LevelScreen extends StatefulWidget {
   const LevelScreen({super.key});
@@ -12,12 +14,14 @@ class LevelScreen extends StatefulWidget {
 }
 
 class _LevelScreenState extends State<LevelScreen> {
-  
   List<Map<String, dynamic>> _levelsData = [];
   bool _isLoading = true;
 
-  // ValueNotifier para atualizar o botão abaixo do card
   final ValueNotifier<int> _focusedIndex = ValueNotifier<int>(0);
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  int _lastLevelReached = 1;
 
   @override
   void initState() {
@@ -27,17 +31,50 @@ class _LevelScreenState extends State<LevelScreen> {
 
   Future<void> _loadData() async {
     try {
-      final String jsonString = await rootBundle.loadString('assets/json/data.json');
+      final String jsonString =
+          await rootBundle.loadString('assets/json/data.json');
       final Map<String, dynamic> jsonData = json.decode(jsonString);
-      
+
+      await _loadUserProgress();
+
       setState(() {
         _levelsData = List<Map<String, dynamic>>.from(jsonData['levels']);
+        for (var level in _levelsData) {
+          level['isUnlocked'] = level['id'] <= _lastLevelReached;
+        }
         _isLoading = false;
       });
     } catch (e) {
       debugPrint('Erro ao carregar JSON: $e');
+      setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _loadUserProgress() async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+
+    final doc = await _firestore.collection('users').doc(user.uid).get();
+    if (doc.exists && doc.data()!.containsKey('lastLevelReached')) {
+      _lastLevelReached = doc['lastLevelReached'] as int;
+    }
+  }
+
+  Future<void> _updateUserProgress(int levelId) async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+
+    if (levelId > _lastLevelReached) {
+      _lastLevelReached = levelId;
+      await _firestore.collection('users').doc(user.uid).set({
+        'lastLevelReached': _lastLevelReached,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
       setState(() {
-        _isLoading = false;
+        for (var level in _levelsData) {
+          level['isUnlocked'] = level['id'] <= _lastLevelReached;
+        }
       });
     }
   }
@@ -49,14 +86,11 @@ class _LevelScreenState extends State<LevelScreen> {
   }
 
   Widget _buildItemList(BuildContext context, int index) {
-
     final levelData = _levelsData[index];
     final bool isUnlocked = levelData['isUnlocked'];
-    
-    // Acessa o caminho da imagem 
     final String imagePath = levelData['image'] as String;
 
-    return RepaintBoundary( 
+    return RepaintBoundary(
       child: SizedBox(
         width: 180,
         child: Column(
@@ -73,7 +107,10 @@ class _LevelScreenState extends State<LevelScreen> {
                 ),
                 boxShadow: const [
                   BoxShadow(
-                      color: Colors.black26, blurRadius: 6, offset: Offset(2, 2))
+                    color: Colors.black26,
+                    blurRadius: 6,
+                    offset: Offset(2, 2),
+                  )
                 ],
               ),
               width: 150,
@@ -81,7 +118,7 @@ class _LevelScreenState extends State<LevelScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const SizedBox(height: 3, width: 40),
+                  const SizedBox(height: 8),
                   Text(
                     'Fase ${levelData['id']}',
                     style: TextStyle(
@@ -90,24 +127,24 @@ class _LevelScreenState extends State<LevelScreen> {
                       fontSize: 26,
                     ),
                   ),
-                  Container( 
+                  Container(
                     width: 70,
                     height: 70,
                     decoration: BoxDecoration(
-                      color: Colors.white24, 
-                      borderRadius: BorderRadius.circular(12), 
+                      color: Colors.white24,
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: isUnlocked
                         ? ClipRRect(
                             borderRadius: BorderRadius.circular(12),
                             child: Image.asset(
-                              imagePath, 
+                              imagePath,
                               width: 70,
                               height: 70,
                               fit: BoxFit.cover,
                             ),
                           )
-                        : const Icon( // Se tiver bloqueado, deixar o ícone de cadeado ao invés da imagem
+                        : const Icon(
                             Icons.lock,
                             color: Colors.white,
                             size: 32,
@@ -118,107 +155,113 @@ class _LevelScreenState extends State<LevelScreen> {
                     height: 40,
                     child: ElevatedButton(
                       onPressed: isUnlocked
-                      ? () {
-                          Navigator.pushNamed(
-                            context,
-                            Routes.characters,
-                            arguments: levelData['id'] - 1, 
-                          );
-                        }
-                      : null, // null desabilita o botão
+                          ? () {
+                              Navigator.pushNamed(
+                                context,
+                                Routes.characters,
+                                arguments: levelData['id'] - 1,
+                              );
+                            }
+                          : null,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: isUnlocked
-                                ? const Color.fromARGB(255, 75, 113, 57)
-                                : const Color.fromARGB(255, 146, 144, 144), // Cinza quando bloqueado
+                            ? const Color.fromARGB(255, 75, 113, 57)
+                            : const Color.fromARGB(255, 146, 144, 144),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text('Personagens',
-                            style: TextStyle(
-                                fontFamily: 'VT323',
-                                color: isUnlocked ? Colors.white : Colors.white54,
-                                fontSize: 15)),
+                        child: Text(
+                          'Personagens',
+                          style: TextStyle(
+                            fontFamily: 'VT323',
+                            color: isUnlocked ? Colors.white : Colors.white54,
+                            fontSize: 15,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8, width: 40),
+                  const SizedBox(height: 8),
                 ],
               ),
             ),
 
-            // Botão jogar (liberado) ou cadeado (bloqueado) sobreposto na parte inferior do card
-            Transform.translate( 
-              offset: const Offset(0, -12), // Move o botão para cima, sobrepondos o card
+            // Botão jogar sobreposto
+            Transform.translate(
+              offset: const Offset(0, -12),
               child: ValueListenableBuilder<int>(
                 valueListenable: _focusedIndex,
                 builder: (context, focusedIndex, child) {
                   final bool isFocused = focusedIndex == index;
                   return AnimatedOpacity(
-                    duration: const Duration(milliseconds: 120), // Animação para aparecer o botão
-                    opacity: isFocused ? 1.0 : 0.0, // Aparece quando o card está no foco
+                    duration: const Duration(milliseconds: 120),
+                    opacity: isFocused ? 1.0 : 0.0,
                     child: SizedBox(
                       height: 35,
                       width: 82,
-                      child: isUnlocked 
-                              ? ElevatedButton( // Se a fase estiver desbloqueada é um botão verde para jogar
-                                  onPressed: isFocused 
-                                  ? () {
+                      child: isUnlocked
+                          ? ElevatedButton(
+                              onPressed: isFocused
+                                  ? () async {
+                                      await _updateUserProgress(
+                                          levelData['id']);
                                       Navigator.pushNamed(
                                         context,
                                         Routes.jogo,
-                                        arguments: levelData['id'], 
+                                        arguments: levelData['id'],
                                       );
                                     }
                                   : null,
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color.fromARGB(255, 129, 193, 97),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    elevation: 4,
-                                  ),
-                                  child: const Text(
-                                    'Jogar',
-                                    style: TextStyle(
-                                      fontFamily: 'VT323',
-                                      fontSize: 16,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                )
-                              : Container( // Se a fase estiver bloqueada é um ícone de cadeado
-                                  decoration: BoxDecoration(
-                                    color: const Color.fromARGB(255, 201, 60, 60),
-                                    borderRadius: BorderRadius.circular(5),
-                                    boxShadow: const [
-                                      BoxShadow(
-                                        color: Colors.black26,
-                                        blurRadius: 4,
-                                        offset: Offset(2, 2),
-                                      )
-                                    ],
-                                  ),
-                                  child: const Center(
-                                    child: Icon(
-                                      Icons.lock,
-                                      color: Colors.white,
-                                      size: 20,
-                                    ),
-                                  ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor:
+                                    const Color.fromARGB(255, 129, 193, 97),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(5),
                                 ),
+                                elevation: 4,
+                              ),
+                              child: const Text(
+                                'Jogar',
+                                style: TextStyle(
+                                  fontFamily: 'VT323',
+                                  fontSize: 16,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            )
+                          : Container(
+                              decoration: BoxDecoration(
+                                color: const Color.fromARGB(255, 201, 60, 60),
+                                borderRadius: BorderRadius.circular(5),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Colors.black26,
+                                    blurRadius: 4,
+                                    offset: Offset(2, 2),
+                                  )
+                                ],
+                              ),
+                              child: const Center(
+                                child: Icon(
+                                  Icons.lock,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                              ),
+                            ),
                     ),
                   );
                 },
-              ), 
-            ), 
-            const SizedBox(height: 5), // Espaço extra para o botão sobreposto
+              ),
+            ),
+            const SizedBox(height: 5),
           ],
-        ), 
-      ), 
-    ); 
+        ),
+      ),
+    );
   }
 
   @override
@@ -229,7 +272,7 @@ class _LevelScreenState extends State<LevelScreen> {
           ? const Center(child: CircularProgressIndicator())
           : Stack(
               children: [
-                // Conteúdo principal de Cards com ScrollSnapList
+                // Lista principal
                 Column(
                   children: [
                     Expanded(
@@ -262,14 +305,18 @@ class _LevelScreenState extends State<LevelScreen> {
                         ),
                         boxShadow: const [
                           BoxShadow(
-                              color: Colors.black26,
-                              blurRadius: 6,
-                              offset: Offset(2, 2))
+                            color: Colors.black26,
+                            blurRadius: 6,
+                            offset: Offset(2, 2),
+                          )
                         ],
                       ),
                       padding: const EdgeInsets.all(8),
-                      child: const Icon(Icons.arrow_back,
-                          color: Colors.white, size: 28),
+                      child: const Icon(
+                        Icons.arrow_back,
+                        color: Colors.white,
+                        size: 28,
+                      ),
                     ),
                   ),
                 ),
