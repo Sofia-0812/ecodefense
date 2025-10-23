@@ -6,104 +6,164 @@ import 'package:flutter_tts/flutter_tts.dart';
 class CharactersScreen extends StatefulWidget {
   const CharactersScreen({Key? key}) : super(key: key);
 
-  // Lista de personagens por nível
-    final List<List<Personagem>> personagensPorNivel = [
-    [
-      Personagem(
-        nome: 'Personagem 1',
-        foto: '', // placeholder
-        descricao: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        ataque: 'Lorem ipsum',
-        defesa: 'Lorem ipsum',
-      ),
-      Personagem(
-        nome: 'Personagem 2',
-        foto: '',
-        descricao: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        ataque: 'Lorem ipsum',
-        defesa: 'Lorem ipsum',
-      ),
-      Personagem(
-        nome: 'Personagem 3',
-        foto: '',
-        descricao: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        ataque: 'Lorem ipsum',
-        defesa: 'Lorem ipsum',
-      ),
-      Personagem(
-        nome: 'Personagem 4',
-        foto: '',
-        descricao: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        ataque: 'Lorem ipsum',
-        defesa: 'Lorem ipsum',
-      ),
-    ],
-    [
-      Personagem(
-        nome: 'Personagem 5',
-        foto: '',
-        descricao: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        ataque: 'Lorem ipsum',
-        defesa: 'Lorem ipsum',
-      ),
-      Personagem(
-        nome: 'Personagem 6',
-        foto: '',
-        descricao: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        ataque: 'Lorem ipsum',
-        defesa: 'Lorem ipsum',
-      ),
-    ],
-    [
-      Personagem(
-        nome: 'Personagem 7',
-        foto: '',
-        descricao: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        ataque: 'Lorem ipsum',
-        defesa: 'Lorem ipsum',
-      ),
-      Personagem(
-        nome: 'Personagem 8',
-        foto: '',
-        descricao: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        ataque: 'Lorem ipsum',
-        defesa: 'Lorem ipsum',
-      ),
-    ],
-  ];
+  @override
+  _CharactersScreenState createState() => _CharactersScreenState();
+}
 
-  Widget buildCharacterCard(BuildContext context, Personagem personagem, Color color) {
-    final double cardWidth = MediaQuery.of(context).size.width * 0.20;
+class _CharactersScreenState extends State<CharactersScreen> {
+  PageController? _pageController;
+  int _currentPage = 0;
+  int? _selectedCharacterId;
+  bool _isInitialized = false;
+
+  List<Map<String, dynamic>> _levels = [];
+  List<Map<String, dynamic>> _characters = [];
+  bool _isLoading = true;
+
+  final FlutterTts flutterTts = FlutterTts();
+  bool _isSpeaking = false;
+  int? _currentSpeakingCharacterId;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadData();
+  }
+
+  Future<void> _loadData() async {
+    try {
+      final String jsonString = await rootBundle.loadString('assets/json/data.json');
+      final Map<String, dynamic> jsonData = json.decode(jsonString);
+
+      setState(() {
+        _levels = List<Map<String, dynamic>>.from(jsonData['levels']);
+        _characters = List<Map<String, dynamic>>.from(jsonData['characters']);
+        _isLoading = false;
+      });
+    } catch (e) {
+      debugPrint('Erro ao carregar JSON: $e');
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
+  Future<void> falarTexto(String texto, int characterId) async {
+    if (_currentSpeakingCharacterId != characterId) {
+      await flutterTts.stop();
+      _currentSpeakingCharacterId = characterId;
+    }
+
+    await flutterTts.setLanguage("pt-BR");
+    await flutterTts.setPitch(1.0);
+    await flutterTts.setSpeechRate(1.2); // AJUSTAR VELOCIDADE DA FALA
+
+    await flutterTts.speak(texto);
+    setState(() {
+      _isSpeaking = true;
+    });
+
+    flutterTts.setCompletionHandler(() {
+      setState(() {
+        _isSpeaking = false;
+        _currentSpeakingCharacterId = null;
+      });
+    });
+  }
+
+  Future<void> pararFala() async {
+    await flutterTts.stop();
+    setState(() {
+      _isSpeaking = false;
+      _currentSpeakingCharacterId = null;
+    });
+  }
+
+  List<Map<String, dynamic>> get unlockedLevels {
+    return _levels.where((level) => level['isUnlocked'] == true).toList();
+  }
+
+  List<Map<String, dynamic>> getCharactersByLevel(int levelId) {
+    try {
+      final level = _levels.firstWhere((l) => l['id'] == levelId);
+      final List<dynamic> characterIds = level['characterIds'];
+      return _characters.where((char) => characterIds.contains(char['id'])).toList();
+    } catch (e) {
+      return [];
+    }
+  }
+
+  Map<String, dynamic>? getCharacterById(int id) {
+    try {
+      return _characters.firstWhere((character) => character['id'] == id);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _pageController?.dispose();
+    flutterTts.stop();
+    super.dispose();
+  }
+
+  Widget buildCharacterListItem(Map<String, dynamic> character) {
+    bool isSelected = _selectedCharacterId == character['id'];
+    final String imagePath = character['image'] as String;
+
     return GestureDetector(
-      onTap: () {
-        // Ação ao clicar no card
+      onTap: () async {
+        // 🔇 Para a fala ao trocar de personagem
+        if (_selectedCharacterId != character['id']) {
+          await pararFala();
+        }
+
+        setState(() {
+          _selectedCharacterId = character['id'];
+        });
       },
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: const Color.fromARGB(255, 137, 83, 41), width: 3),
+          color: const Color.fromARGB(255, 190, 135, 93),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? Colors.yellow : const Color.fromARGB(255, 137, 83, 41),
+            width: isSelected ? 3 : 2,
+          ),
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: cardWidth * 0.6,
-                height: cardWidth * 0.6,
-                decoration: BoxDecoration(
-                  color: Colors.white24,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: const Icon(Icons.image, size: 32, color: Colors.white), // placeholder
+        child: Row(
+          children: [
+            Container(
+              width: 50,
+              height: 50,
+              decoration: BoxDecoration(
+                color: Colors.white24,
+                borderRadius: BorderRadius.circular(8),
               ),
-              const SizedBox(height: 8),
-              Text(
-                personagem.nome,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.asset(
+                  imagePath,
+                  width: 50,
+                  height: 50,
+                  errorBuilder: (context, error, stackTrace) {
+                    debugPrint('Erro ao carregar imagem do personagem na lista: $imagePath');
+                    return const Icon(
+                      Icons.warning_amber,
+                      color: Colors.white,
+                      size: 30,
+                    );
+                  },
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                character['name'],
                 style: const TextStyle(
                   fontFamily: 'VT323',
                   color: Colors.white,
@@ -112,174 +172,364 @@ class CharactersScreen extends StatefulWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 8),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green[700],
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget buildLevelPage(int levelId) {
+    List<Map<String, dynamic>> personagens = getCharactersByLevel(levelId);
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 16.0, left: 16.0, right: 16.0, bottom: 8.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Opacity(
+                opacity: _currentPage > 0 ? 1.0 : 0.0,
+                child: GestureDetector(
+                  onTap: () {
+                    if (_currentPage > 0) {
+                      _pageController?.previousPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                      );
+                    }
+                  },
+                  child: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 25),
                 ),
-                onPressed: () {
-                  showDialog(
-                    context: context,
-                    builder: (_) => AlertDialog(
-                      title: Text(personagem.nome, 
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontFamily: 'VT323', fontSize: 30)),
-                      
-                      content: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            width: 80,
-                            height: 80,
-                            decoration: BoxDecoration(
-                              color: Colors.white24,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: const Icon(Icons.image, size: 40, color: Colors.white),
-                          ),
-                          const SizedBox(width: 16),
-                          Flexible(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text.rich(
-                                  TextSpan(
-                                    children: [
-                                      const TextSpan(
-                                        text: 'Descrição: ',
-                                        style: TextStyle(fontFamily: 'VT323', fontSize: 18, fontWeight: FontWeight.bold),
-                                      ),
-                                      TextSpan(
-                                        text: personagem.descricao,
-                                        style: const TextStyle(fontFamily: 'VT323', fontSize: 18),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text.rich(
-                                  TextSpan(
-                                    children: [
-                                      const TextSpan(
-                                        text: 'Ataque: ',
-                                        style: TextStyle(fontFamily: 'VT323', fontSize: 18, fontWeight: FontWeight.bold),
-                                      ),
-                                      TextSpan(
-                                        text: personagem.ataque,
-                                        style: const TextStyle(fontFamily: 'VT323', fontSize: 18),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text.rich(
-                                  TextSpan(
-                                    children: [
-                                      const TextSpan(
-                                        text: 'Defesa: ',
-                                        style: TextStyle(fontFamily: 'VT323', fontSize: 18, fontWeight: FontWeight.bold),
-                                      ),
-                                      TextSpan(
-                                        text: personagem.defesa,
-                                        style: const TextStyle(fontFamily: 'VT323', fontSize: 18),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          child: const Text('Fechar'),
-                        ),
-                      ],
+              ),
+              Text(
+                'Fase $levelId',
+                style: const TextStyle(
+                  fontFamily: 'VT323',
+                  fontSize: 32,
+                  color: Colors.white,
+                  shadows: [
+                    Shadow(
+                      offset: Offset(0, 4),
+                      blurRadius: 12,
+                      color: Colors.black45,
                     ),
-                  );
-                },
-                child: const Text(
-                  'Saiba mais',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontFamily: 'VT323',
-                    fontSize: 16,
-                  ),
+                  ],
+                ),
+              ),
+              Opacity(
+                opacity: _currentPage < unlockedLevels.length - 1 ? 1.0 : 0.0,
+                child: GestureDetector(
+                  onTap: () {
+                    if (_currentPage < unlockedLevels.length - 1) {
+                      _pageController?.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                      );
+                    }
+                  },
+                  child: const Icon(Icons.arrow_forward_ios, color: Colors.white, size: 25),
                 ),
               ),
             ],
           ),
         ),
+        Expanded(
+          child: personagens.isEmpty
+              ? const Center(
+                  child: Text(
+                    'Nenhum personagem nesta fase',
+                    style: TextStyle(
+                      fontFamily: 'VT323',
+                      fontSize: 20,
+                      color: Colors.white,
+                    ),
+                  ),
+                )
+              : ListView.builder(
+                  itemCount: personagens.length,
+                  itemBuilder: (context, index) {
+                    return buildCharacterListItem(personagens[index]);
+                  },
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget buildCharacterDetailCard() {
+    const Color cardBgColor = Color.fromARGB(255, 137, 83, 41);
+    const Color cardBorderColor = Color.fromARGB(255, 70, 42, 21);
+    const Color descriptionBgColor = Color.fromARGB(255, 220, 200, 170);
+    const Color descriptionTextColor = Color.fromARGB(255, 50, 30, 15);
+
+    if (_selectedCharacterId == null) {
+      return _buildEmptyCard(cardBgColor, cardBorderColor, 'Selecione um personagem');
+    }
+
+    final character = getCharacterById(_selectedCharacterId!);
+    if (character == null) {
+      return _buildEmptyCard(cardBgColor, cardBorderColor, 'Personagem não encontrado');
+    }
+
+    final String imagePath = character['image'] as String;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: cardBgColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: cardBorderColor, width: 7),
+        boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 10, offset: Offset(5, 5))],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Cabeçalho com imagem e nome
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: descriptionBgColor,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: cardBorderColor, width: 3),
+                    boxShadow: const [
+                      BoxShadow(color: Colors.black45, blurRadius: 4, offset: Offset(2, 2))
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(9),
+                    child: Image.asset(
+                      imagePath,
+                      width: 80,
+                      height: 80,
+                      errorBuilder: (context, error, stackTrace) {
+                        debugPrint('Erro ao carregar imagem do personagem no detalhe: $imagePath');
+                        return const Icon(Icons.warning_amber, color: Colors.black, size: 35);
+                      },
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          character['name'],
+                          style: const TextStyle(
+                            fontFamily: 'VT323',
+                            fontSize: 28,
+                            color: Colors.white,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        character['type'],
+                        style: TextStyle(
+                          fontFamily: 'VT323',
+                          fontSize: 20,
+                          color: character['type'] == 'Inimigo'
+                              ? const Color(0xFFFF6B6B)
+                              : const Color(0xFF4ADE80),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Descrição + botão de fala
+          Expanded(
+            child: Container(
+              margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+              decoration: BoxDecoration(
+                color: descriptionBgColor,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: cardBorderColor, width: 2),
+              ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(14.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Descrição:',
+                          style: TextStyle(
+                            fontFamily: 'VT323',
+                            fontWeight: FontWeight.bold,
+                            fontSize: 20,
+                            color: descriptionTextColor,
+                          ),
+                        ),
+                        IconButton(
+                          icon: Icon(
+                            _isSpeaking ? Icons.volume_off : Icons.volume_up,
+                            color: const Color.fromARGB(255, 70, 42, 21),
+                          ),
+                          onPressed: () {
+                            if (_isSpeaking) {
+                              pararFala();
+                            } else {
+                              falarTexto(character['description'], character['id']);
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+
+                    Text(
+                      character['description'],
+                      textAlign: TextAlign.justify,
+                      style: const TextStyle(
+                        fontFamily: 'VT323',
+                        fontSize: 16,
+                        color: descriptionTextColor,
+                        height: 1.3,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget buildLevelRow(BuildContext context, String level, List<Personagem> personagens) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          level,
+  Widget _buildEmptyCard(Color bg, Color border, String text) {
+    return Container(
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: border, width: 7),
+        boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 10, offset: Offset(5, 5))],
+      ),
+      child: Center(
+        child: Text(
+          text,
           style: const TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
             fontFamily: 'VT323',
+            fontSize: 24,
             color: Colors.white,
           ),
         ),
-        const SizedBox(height: 8),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: personagens
-                .map((personagem) => buildCharacterCard(
-                      context,
-                      personagem,
-                      const Color.fromARGB(255, 184, 129, 88),
-                    ))
-                .toList(),
-          ),
-        ),
-        const SizedBox(height: 24),
-      ],
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('PERSONAGENS', style: TextStyle(fontFamily: 'VT323', fontSize: 38)),
-        centerTitle: true,
-        backgroundColor: Colors.green[700],
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            Navigator.pushReplacementNamed(context, '/fases');
-          },
-        ),
-      ),
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        color: const Color(0xFF97D3E6),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: ListView(
-            children: [
-              buildLevelRow(context, 'LEVEL 1', personagensPorNivel[0]),
-              buildLevelRow(context, 'LEVEL 2', personagensPorNivel[1]),
-              buildLevelRow(context, 'LEVEL 3', personagensPorNivel[2]),
-            ],
+    if (_isLoading) {
+      return const Scaffold(
+        backgroundColor: Color.fromARGB(255, 146, 204, 220),
+        body: Center(child: CircularProgressIndicator(color: Colors.white)),
+      );
+    }
+
+    if (unlockedLevels.isEmpty) {
+      return const Scaffold(
+        backgroundColor: Color.fromARGB(255, 146, 204, 220),
+        body: Center(
+          child: Text(
+            'Nenhum level desbloqueado',
+            style: TextStyle(fontFamily: 'VT323', fontSize: 24, color: Colors.white),
           ),
         ),
+      );
+    }
+
+    final initialLevelIndex = ModalRoute.of(context)?.settings.arguments as int? ?? 0;
+
+    if (!_isInitialized) {
+      _currentPage = initialLevelIndex.clamp(0, unlockedLevels.length - 1);
+      _pageController = PageController(initialPage: _currentPage);
+      final initialCharacters = getCharactersByLevel(unlockedLevels[_currentPage]['id']);
+      if (initialCharacters.isNotEmpty) {
+        _selectedCharacterId = initialCharacters.first['id'];
+      }
+      _isInitialized = true;
+    }
+
+    return Scaffold(
+      backgroundColor: const Color.fromARGB(255, 146, 204, 220),
+      body: Stack(
+        children: [
+          SafeArea(
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 8,
+                  child: Container(
+                    margin: const EdgeInsets.fromLTRB(8, 50, 8, 8),
+                    child: PageView.builder(
+                      controller: _pageController,
+                      onPageChanged: (index) async {
+                        // para fala ao mudar de fase
+                        await pararFala();
+
+                        setState(() {
+                          _currentPage = index;
+                          final newLevelCharacters = getCharactersByLevel(unlockedLevels[index]['id']);
+                          if (newLevelCharacters.isNotEmpty) {
+                            _selectedCharacterId = newLevelCharacters.first['id'];
+                          } else {
+                            _selectedCharacterId = null;
+                          }
+                        });
+                      },
+                      itemCount: unlockedLevels.length,
+                      itemBuilder: (context, index) {
+                        return buildLevelPage(unlockedLevels[index]['id']);
+                      },
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 7,
+                  child: Container(
+                    margin: const EdgeInsets.all(8),
+                    child: buildCharacterDetailCard(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            top: 8,
+            left: 8,
+            child: GestureDetector(
+              onTap: () => Navigator.pop(context),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: const Color.fromARGB(255, 184, 129, 88),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color.fromARGB(255, 137, 83, 41), width: 2),
+                  boxShadow: const [
+                    BoxShadow(color: Colors.black26, blurRadius: 6, offset: Offset(2, 2))
+                  ],
+                ),
+                padding: const EdgeInsets.all(8),
+                child: const Icon(Icons.arrow_back, color: Colors.white, size: 28),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
