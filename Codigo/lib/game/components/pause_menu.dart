@@ -1,17 +1,19 @@
+import 'package:ecodefense/game/managers/music_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:ecodefense/game/ecodefense.dart';
 
 class PauseMenuOverlay extends StatefulWidget {
   final MyGame game;
 
-  const PauseMenuOverlay({super.key, required this.game});
+  PauseMenuOverlay({super.key, required this.game});
 
   @override
   State<PauseMenuOverlay> createState() => _PauseMenuOverlayState();
 }
 
 class _PauseMenuOverlayState extends State<PauseMenuOverlay> {
-  double _musicVolume = 0.5; // Volume inicial (0.0 a 1.0)
+  double _musicVolume = 0.5;
+  final MusicManager musica = MusicManager();
 
   @override
   Widget build(BuildContext context) {
@@ -83,6 +85,7 @@ class _PauseMenuOverlayState extends State<PauseMenuOverlay> {
                     widget.game.resumeEngine();
                     widget.game.overlays.remove('pause_menu');
                     widget.game.overlays.add('pause_button');
+                    musica.resume();
                   },
                 ),
 
@@ -98,6 +101,7 @@ class _PauseMenuOverlayState extends State<PauseMenuOverlay> {
                     widget.game.resumeEngine();
                     widget.game.overlays.remove('pause_menu');
                     widget.game.overlays.add('pause_button');
+                    musica.stop();
                     print('Reiniciar jogo');
                   },
                 ),
@@ -112,6 +116,7 @@ class _PauseMenuOverlayState extends State<PauseMenuOverlay> {
                   borderColor: Color.fromARGB(255, 137, 83, 41),
                   onTap: () {
                     widget.game.resumeEngine();
+                    musica.stop();
                     Navigator.of(context).pop();
                   },
                 ),
@@ -124,6 +129,11 @@ class _PauseMenuOverlayState extends State<PauseMenuOverlay> {
   }
 
   Widget _buildVolumeControl() {
+
+    setState(() {
+      _musicVolume = musica.getVolume();
+    });
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -181,7 +191,7 @@ class _PauseMenuOverlayState extends State<PauseMenuOverlay> {
               onChanged: (value) {
                 setState(() {
                   _musicVolume = value;
-                  //widget.game.setMusicVolume(_musicVolume);
+                  musica.setVolume(value);
                 });
               },
             ),
