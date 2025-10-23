@@ -15,10 +15,11 @@ class MyGame extends FlameGame {
   late final GridManager gridManager;
   final int levelIndex;
   MusicManager musica = MusicManager();
+  final ValueNotifier<int?> selectedDefenseNotifier = ValueNotifier<int?>(null);
 
   //É bom os dados da fase serem carregados todos de uma vez aqui
-  List<HeroData> heroesData = [];
-  List<EnemyData> enemiesData = [];
+  //List<Character> availableDefenses = [];
+  //List<EnemyWave> enemyWaves = [];
   //int startingMoney = 0;
   //Por enquanto, vamos só pegar do json de simulação as imagens dos personagens para a 
   //aparecer em character_selector
@@ -34,9 +35,6 @@ class MyGame extends FlameGame {
     await super.onLoad();
     mapa = await TiledComponent.load('mapaEcodefense.tmx', Vector2.all(32));
     add(mapa);
-  
-    heroesData = await _loadHeroes();
-    enemiesData = await _loadEnemies();
 
     musica.init();
 
@@ -77,6 +75,7 @@ class MyGame extends FlameGame {
       
       if (!hasDefenseAtPosition) {
         _placeDefense(gridPosition);
+        deselectDefense();
       } else {
         debugPrint('Já existe um personagem nessa posição!');
       }
@@ -101,8 +100,7 @@ class MyGame extends FlameGame {
       placedDefenses.add(defense);
     
       debugPrint('Personagem ${defenseData['name']} colocado em $gridPosition');
-    
-      selectedDefenseIndex = null;
+
     } catch (e) {
       debugPrint('Erro ao criar personagem: $e');
     }
@@ -110,12 +108,13 @@ class MyGame extends FlameGame {
 
   void selectDefense(int index) {
     selectedDefenseIndex = index;
-    final defenseName = availableDefenses[index]['name'];
-    debugPrint('Personagem selecionado: $defenseName');
+    selectedDefenseNotifier.value = index; 
+    debugPrint('Personagem selecionado: ${availableDefenses[index]['name']}');
   }
 
   void deselectDefense() {
     selectedDefenseIndex = null;
+    selectedDefenseNotifier.value = null; 
     debugPrint('Personagem deselecionado');
   }
 
@@ -158,17 +157,4 @@ class MyGame extends FlameGame {
       debugPrint('Erro ao carregar dados da fase: $e');
     }
   }
-
-  Future<List<HeroData>> _loadHeroes() async{
-    final String jsonString = await rootBundle.loadString('assets/json/heroes.json');
-    final List<dynamic> data = json.decode(jsonString);
-    return data.map((json) => HeroData.fromJson(json)).toList();
-  }
-
-  Future<List<EnemyData>> _loadEnemies() async{
-    final String jsonString = await rootBundle.loadString('assets/json/enemies.json');
-    final List<dynamic> data = json.decode(jsonString);
-    return data.map((json) => EnemyData.fromJson(json)).toList();
-  }
-
 }
