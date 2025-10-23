@@ -9,7 +9,8 @@ import 'package:ecodefense/game/actors/ecopatrulha.dart';
 abstract class DefenseActor extends SpriteComponent {
   final Vector2 gridPosition;
   final Map<String, dynamic> data;
-  final double tileSize;
+  final double cellSize;
+  final Vector2 gridOffsetTiles;
 
   // Atributos comuns
   late final String name;
@@ -26,10 +27,10 @@ abstract class DefenseActor extends SpriteComponent {
   DefenseActor({
     required this.gridPosition,
     required this.data,
-    this.tileSize = 32,
+    required this.gridOffsetTiles,
+    this.cellSize = 32 * 3, // Cada célula tem 3 tiles
   }) {
     name = data['name'] ?? 'Defesa';
-    // cost = data['cost'] ?? 0;
     spriteFolder = data['spriteFolder'] ?? '';
   }
 
@@ -41,18 +42,18 @@ abstract class DefenseActor extends SpriteComponent {
     await loadSprite();
     
     // Define tamanho e posição
-    size = Vector2.all(tileSize);
+    size = Vector2.all(cellSize);
     position = Vector2(
-      gridPosition.x * tileSize + (tileSize / 2),
-      gridPosition.y * tileSize + (tileSize / 2),
+      (gridOffsetTiles.x + gridPosition.x * 3 + 1.5) * (cellSize / 3),
+      (gridOffsetTiles.y + gridPosition.y * 3 + 1.5) * (cellSize / 3),
     );
     anchor = Anchor.center;
   }
 
-  /// Método abstrato - cada personagem implementa seu próprio carregamento de sprite
+  // Método abstrato - cada personagem implementa seu próprio carregamento de sprite
   Future<void> loadSprite();
 
-  /// Método abstrato - cada personagem tem seu próprio comportamento de atualização
+  // Método abstrato - cada personagem tem seu próprio comportamento de atualização
   void updateBehavior(double dt);
 
   @override
@@ -61,29 +62,30 @@ abstract class DefenseActor extends SpriteComponent {
     updateBehavior(dt);
   }
 
-  /// Callback quando o personagem morre
+  // Callback quando o personagem morre
   void onDeath() {
     removeFromParent();
   }
 
-  /// Factory Method - Cria o personagem correto baseado no className
+  // Factory Method - Cria o personagem correto baseado no className
   static DefenseActor createFromData(
     Map<String, dynamic> data,
     Vector2 gridPosition,
+    Vector2 gridOffsetTiles,
   ) {
     final className = data['className'] as String?;
     
     switch (className) {
       case 'HeliceEolica':
-        return HeliceEolica(data: data, gridPosition: gridPosition);
+        return HeliceEolica(data: data, gridPosition: gridPosition, gridOffsetTiles: gridOffsetTiles);
       case 'PainelSolar':
-        return PainelSolar(data: data, gridPosition: gridPosition);
+        return PainelSolar(data: data, gridPosition: gridPosition, gridOffsetTiles: gridOffsetTiles);
       case 'ArvoreProtetora':
-        return ArvoreProtetora(data: data, gridPosition: gridPosition);
+        return ArvoreProtetora(data: data, gridPosition: gridPosition, gridOffsetTiles: gridOffsetTiles);
       case 'EcoPatrulha':
-        return EcoPatrulha(data: data, gridPosition: gridPosition);
+        return EcoPatrulha(data: data, gridPosition: gridPosition, gridOffsetTiles: gridOffsetTiles);
       case 'OnibusEletrico':
-        return OnibusEletrico(data: data, gridPosition: gridPosition);
+        return OnibusEletrico(data: data, gridPosition: gridPosition, gridOffsetTiles: gridOffsetTiles);
       default:
         throw Exception('Personagem desconhecido: $className');
     }

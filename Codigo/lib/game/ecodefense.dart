@@ -4,10 +4,13 @@ import 'package:flame_tiled/flame_tiled.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:ecodefense/game/managers/grid_manager.dart';
+import 'package:ecodefense/game/actors/defense_actors.dart';
 
 class MyGame extends FlameGame {
   
   late final TiledComponent mapa;
+  late final GridManager gridManager;
   final int levelIndex;
 
   //É bom os dados da fase serem carregados todos de uma vez aqui
@@ -17,6 +20,8 @@ class MyGame extends FlameGame {
   //Por enquanto, vamos só pegar do json de simulação as imagens dos personagens para a 
   //aparecer em character_selector
   List<Map<String, dynamic>> availableDefenses = [];
+  int? selectedDefenseIndex; // Índice do personagem selecionado
+  List<DefenseActor> placedDefenses = []; // Personagens já colocados no mapa
 
   MyGame({required this.levelIndex}); // Construtor recebe o levelIndex, para saber em que fase está
   
@@ -31,6 +36,19 @@ class MyGame extends FlameGame {
     await _loadLevelData();
 
     camera.viewfinder.visibleGameSize = Vector2(1280, 736);
+    
+    // Cria o GridManager para detectar cliques no grid
+    gridManager = GridManager(
+      onGridTap: _onGridCellTapped,
+      gridSize: Vector2(40, 23), 
+      tileSize: 32,
+      gridOffsetTiles: Vector2(7, 4), // o canto superior esquerdo do grid (em tiles)
+      cellTileSize: 3, // 3x3 tiles por célula
+      cols: 9,
+      rows: 5,
+    );
+    add(gridManager);
+
 
     overlays.add('character_selector');
     overlays.add('money_display');
@@ -38,6 +56,59 @@ class MyGame extends FlameGame {
 
     //MusicManager().playMapMusic();
 
+  }
+
+  void _onGridCellTapped(Vector2 gridPosition) {
+    debugPrint('Grid clicado: $gridPosition');
+    
+    if (selectedDefenseIndex != null) {
+      // Verifica se já existe um personagem nessa posição
+      final hasDefenseAtPosition = placedDefenses.any(
+        (defense) => defense.gridPosition == gridPosition,
+      );
+      
+      if (!hasDefenseAtPosition) {
+        _placeDefense(gridPosition);
+      } else {
+        debugPrint('Já existe um personagem nessa posição!');
+      }
+    }
+  }
+
+  void _placeDefense(Vector2 gridPosition) {
+    if (selectedDefenseIndex == null) return;
+    
+    final defenseData = availableDefenses[selectedDefenseIndex!];
+    
+    try {
+      // Usa o Factory Pattern para criar o personagem correto
+      final defense = DefenseActor.createFromData(
+        defenseData,
+        gridPosition,
+        Vector2(7, 4),
+      );
+    
+      // Adiciona ao jogo
+      add(defense);
+      placedDefenses.add(defense);
+    
+      debugPrint('Personagem ${defenseData['name']} colocado em $gridPosition');
+    
+      selectedDefenseIndex = null;
+    } catch (e) {
+      debugPrint('Erro ao criar personagem: $e');
+    }
+  }
+
+  void selectDefense(int index) {
+    selectedDefenseIndex = index;
+    final defenseName = availableDefenses[index]['name'];
+    debugPrint('Personagem selecionado: $defenseName');
+  }
+
+  void deselectDefense() {
+    selectedDefenseIndex = null;
+    debugPrint('Personagem deselecionado');
   }
 
   Future<void> _loadLevelData() async {

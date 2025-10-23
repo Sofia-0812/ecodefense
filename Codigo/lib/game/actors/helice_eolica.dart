@@ -6,13 +6,14 @@ class HeliceEolica extends DefenseActor {
   HeliceEolica({
     required super.data,
     required super.gridPosition,
+    required super.gridOffsetTiles,
   });
 
   @override
   Future<void> loadSprite() async {
     try {
-      sprite = await Sprite.load('$spriteFolder/idle.png');
-      debugPrint('Sprite carregado: $spriteFolder/idle.png');
+      sprite = await Sprite.load('actors/defenses/$spriteFolder/idle.png');
+      debugPrint('Sprite carregado: actors/defenses/$spriteFolder/idle.png');
     } catch (e) {
       debugPrint('Erro ao carregar sprite da Hélice Eólica: $e');
     }
