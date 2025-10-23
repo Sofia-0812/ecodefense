@@ -1,6 +1,4 @@
 import 'package:ecodefense/game/managers/music_manager.dart';
-import 'package:ecodefense/game/models/enemy_data.dart';
-import 'package:ecodefense/game/models/hero_data.dart';
 import 'package:flame/game.dart';
 import 'package:flame_tiled/flame_tiled.dart';
 import 'dart:convert';

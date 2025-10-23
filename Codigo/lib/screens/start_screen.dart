@@ -2,8 +2,6 @@ import 'package:ecodefense/screens/login_screen.dart';
 import 'package:ecodefense/screens/level_screen.dart';
 import 'package:ecodefense/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
-import 'login_screen.dart';
-import 'profile_screen.dart';
 //import '../routes/routes.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
