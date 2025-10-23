@@ -13,6 +13,24 @@ class _CharacterSelectorOverlayState extends State<CharacterSelectorOverlay> {
   int? selectedSlot;
 
   @override
+  void initState() {
+    super.initState();
+    widget.game.selectedDefenseNotifier.addListener(_onSelectionChanged);
+  }
+
+  void _onSelectionChanged() {
+    setState(() {
+      selectedSlot = widget.game.selectedDefenseNotifier.value;
+    });
+  }
+
+  @override
+  void dispose() {
+    widget.game.selectedDefenseNotifier.removeListener(_onSelectionChanged);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final availableDefenses = widget.game.availableDefenses;
     
@@ -61,12 +79,10 @@ class _CharacterSelectorOverlayState extends State<CharacterSelectorOverlay> {
     return GestureDetector(
       onTap: () {
         setState(() {
-          if (isSelected) {
-            // Deseleciona
+          if (selectedSlot == index) {
             selectedSlot = null;
             widget.game.deselectDefense();
           } else {
-            // Seleciona
             selectedSlot = index;
             widget.game.selectDefense(index);
           }
