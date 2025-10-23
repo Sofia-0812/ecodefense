@@ -1,11 +1,13 @@
+import 'package:ecodefense/game/managers/music_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:ecodefense/game/ecodefense.dart';
 
 // BOTÃO DE PAUSE (Overlay)
 class PauseButtonOverlay extends StatelessWidget {
   final MyGame game;
+  final MusicManager musica = MusicManager();
   
-  const PauseButtonOverlay({super.key, required this.game});
+  PauseButtonOverlay({super.key, required this.game});
   
   @override
   Widget build(BuildContext context) {
@@ -17,6 +19,7 @@ class PauseButtonOverlay extends StatelessWidget {
           //game.pauseEngine();
           game.overlays.add('pause_menu');
           game.overlays.remove('pause_button');
+          musica.pause();
         },
         child: SizedBox(
           width: 60,
