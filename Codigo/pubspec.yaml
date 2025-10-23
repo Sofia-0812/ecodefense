@@ -39,7 +39,11 @@ flutter:
    - assets/tiles/
    - assets/json/
    - assets/images/characters/
-   - assets/images/levels/
+   - assets/images/actors/defenses/ecopatrulha/
+   - assets/images/actors/defenses/arvore/
+   - assets/images/actors/defenses/heliceEolica/
+   - assets/images/actors/defenses/onibus/
+   - assets/images/actors/defenses/painelSolar/
 
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a
