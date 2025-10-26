@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "name": "Painel Solar",
+    "comment": "Usado apenas para acumular solzinhos.",
+    "attack": 0,
+    "health": 20,
+    "attackSpeed": 0,
+    "price": 50
+  },
+  {
+    "id": 2,
+    "name": "EcoPatrulha",
+    "comment": "Consegue atingir todos os tipos de inimigos, mas é mais fraco e dá menos dano.",
+    "attack": 5,
+    "health": 45,
+    "attackSpeed": 1.5,
+    "price": 150
+  },
+  {
+    "id": 3,
+    "name": "Hélice Eólica",
+    "comment": "Personagem normal, dano e vida equilibrados.",
+    "attack": 10,
+    "health": 70,
+    "attackSpeed": 2.0,
+    "price": 100
+  },
+  {
+    "id": 4,
+    "name": "Árvore protetora",
+    "comment": "É bem forte, mas é mais lenta e cara.",
+    "attack": 15,
+    "health": 80,
+    "attackSpeed": 3.0,
+    "price": 200
+  },
+  {
+    "id": 5,
+    "name": "Ônibus Elétrico",
+    "comment": "Personagem normal, dano e vida equilibrados.",
+    "attack": 10,
+    "health": 60,
+    "attackSpeed": 1.5,
+    "price": 100
+  }
+]
