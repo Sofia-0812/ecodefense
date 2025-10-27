@@ -1,9 +1,9 @@
 import 'package:flame/components.dart';
-import 'package:ecodefense/game/actors/helice_eolica.dart';
-import 'package:ecodefense/game/actors/arvore_protetora.dart';
-import 'package:ecodefense/game/actors/onibus_eletrico.dart';
-import 'package:ecodefense/game/actors/painel_solar.dart';
-import 'package:ecodefense/game/actors/ecopatrulha.dart';
+import 'package:ecodefense/game/actors/defense/helice_eolica.dart';
+import 'package:ecodefense/game/actors/defense/arvore_protetora.dart';
+import 'package:ecodefense/game/actors/defense/onibus_eletrico.dart';
+import 'package:ecodefense/game/actors/defense/painel_solar.dart';
+import 'package:ecodefense/game/actors/defense/ecopatrulha.dart';
 
 /// Classe base abstrata para todos os personagens de defesa
 abstract class DefenseActor extends SpriteComponent {
@@ -17,12 +17,12 @@ abstract class DefenseActor extends SpriteComponent {
   // late final int cost; tem que adicionar ainda
   late final String spriteFolder;
   
-  /* Atributos de combate (temos que definir ainda)
-  int? damage;
-  double? range;
-  double? attackSpeed;
-  int? health;
-  int? maxHealth; */ 
+  // Atributos de combate (temos que definir ainda)
+  late final int health;
+  late final int maxHealth;
+  late final int attack;
+  late final double attackSpeed;
+  late final double range;
 
   DefenseActor({
     required this.gridPosition,
@@ -32,6 +32,13 @@ abstract class DefenseActor extends SpriteComponent {
   }) {
     name = data['name'] ?? 'Defesa';
     spriteFolder = data['spriteFolder'] ?? '';
+
+    // Carrega atributos de combate
+    final attributes = data['attributes'] as Map<String, dynamic>? ?? {};
+    health = attributes['health'] ?? 100;
+    maxHealth = health;
+    attack = attributes['attack'] ?? 5;
+    attackSpeed = (attributes['attackSpeed'] ?? 1.0).toDouble();
   }
 
   @override

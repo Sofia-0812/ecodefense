@@ -1,9 +1,9 @@
-import 'package:ecodefense/game/actors/defense_actors.dart';
+import 'package:ecodefense/game/actors/defense/defense_actors.dart';
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
 
-class HeliceEolica extends DefenseActor {
-  HeliceEolica({
+class ArvoreProtetora extends DefenseActor {
+  ArvoreProtetora({
     required super.data,
     required super.gridPosition,
     required super.gridOffsetTiles,
@@ -15,7 +15,7 @@ class HeliceEolica extends DefenseActor {
       sprite = await Sprite.load('actors/defenses/$spriteFolder/idle.png');
       debugPrint('Sprite carregado: actors/defenses/$spriteFolder/idle.png');
     } catch (e) {
-      debugPrint('Erro ao carregar sprite da Hélice Eólica: $e');
+      debugPrint('Erro ao carregar sprite da Árvore Protetora: $e');
     }
   }
 

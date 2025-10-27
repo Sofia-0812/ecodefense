@@ -1,12 +1,12 @@
-import 'package:ecodefense/game/actors/defense_actors.dart';
+import 'package:ecodefense/game/actors/defense/defense_actors.dart';
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
 
-class PainelSolar extends DefenseActor {
-  PainelSolar({
+class OnibusEletrico extends DefenseActor {
+  OnibusEletrico({
     required super.data,
     required super.gridPosition,
-    required super.gridOffsetTiles
+    required super.gridOffsetTiles,
   });
 
   @override
@@ -15,7 +15,7 @@ class PainelSolar extends DefenseActor {
       sprite = await Sprite.load('actors/defenses/$spriteFolder/idle.png');
       debugPrint('Sprite carregado: actors/defenses/$spriteFolder/idle.png');
     } catch (e) {
-      debugPrint('Erro ao carregar sprite do Painel Solar: $e');
+      debugPrint('Erro ao carregar sprite do Ônibus Elétrico: $e');
     }
   }
 

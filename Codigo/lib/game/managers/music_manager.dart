@@ -11,7 +11,8 @@ class MusicManager {
 
   Future<void> init() async{
     await FlameAudio.audioCache.loadAll([
-      'music/immigrantsong.mp3',
+      'music/selectionMenuMusic.mp3',
+      'music/mapMusic.mp3'
     ]); //arquivos
 
     _music.setReleaseMode(ReleaseMode.loop);
@@ -26,7 +27,7 @@ class MusicManager {
   }
 
   Future<void> playMapMusic() async{
-    await _playMusic('immigrantsong.mp3');
+    await _playMusic('mapMusic.mp3');
   }
 
   Future<void> _playMusic(String track) async {

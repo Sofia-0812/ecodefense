@@ -5,7 +5,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:ecodefense/game/managers/grid_manager.dart';
-import 'package:ecodefense/game/actors/defense_actors.dart';
+import 'package:ecodefense/game/actors/defense/defense_actors.dart';
 
 class MyGame extends FlameGame {
   
@@ -16,7 +16,6 @@ class MyGame extends FlameGame {
   final ValueNotifier<int?> selectedDefenseNotifier = ValueNotifier<int?>(null);
 
   //É bom os dados da fase serem carregados todos de uma vez aqui
-  //List<Character> availableDefenses = [];
   //List<EnemyWave> enemyWaves = [];
   //int startingMoney = 0;
   //Por enquanto, vamos só pegar do json de simulação as imagens dos personagens para a 
