@@ -1,4 +1,4 @@
-import 'package:ecodefense/game/actors/defense_actors.dart';
+import 'package:ecodefense/game/actors/defense/defense_actors.dart';
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
 
