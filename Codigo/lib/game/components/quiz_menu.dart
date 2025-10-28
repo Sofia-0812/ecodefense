@@ -99,6 +99,7 @@ O JSON deve ter a seguinte estrutura:
       _alternativaSelecionada = letra;
       if (letra == correta) {
         _feedback = 'Correto! 🎉';
+        widget.game.increaseMoney(50);
       } else {
         _feedback = 'Errou! A resposta correta é $correta.';
       }
