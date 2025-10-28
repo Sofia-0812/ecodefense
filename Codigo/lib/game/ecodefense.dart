@@ -18,7 +18,7 @@ class MyGame extends FlameGame {
   //É bom os dados da fase serem carregados todos de uma vez aqui
   //List<Character> availableDefenses = [];
   //List<EnemyWave> enemyWaves = [];
-  //int startingMoney = 0;
+  int availableMoney = 200; //valor inicial de dinheiro
   //Por enquanto, vamos só pegar do json de simulação as imagens dos personagens para a 
   //aparecer em character_selector
   List<Map<String, dynamic>> availableDefenses = [];
@@ -164,4 +164,9 @@ class MyGame extends FlameGame {
       debugPrint('Erro ao carregar dados da fase: $e');
     }
   }
+
+  void increaseMoney(int i) {
+    availableMoney += i;
+  }
+
 }
