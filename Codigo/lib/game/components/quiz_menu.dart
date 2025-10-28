@@ -5,6 +5,87 @@ import 'package:flutter/material.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:ecodefense/game/ecodefense.dart';
 
+// --- Prefetch manager (kept in this file so quiz logic stays in quiz layer) ---
+Future<Map<String, dynamic>>? _prefetchFuture;
+bool _quizUsed = false;
+
+/// Start prefetching quiz data for the given game/level. Safe to call multiple times.
+void startPrefetchForLevel(MyGame game) {
+  _prefetchFuture ??= _generateQuestionJson(game);
+}
+
+/// Marks the quiz as used for the current level and clears any prefetched data.
+void markQuizAsUsedLocal() {
+  _quizUsed = true;
+  _prefetchFuture = null;
+}
+
+void restartQuiz() {
+  _quizUsed = false;
+}
+
+/// Public getter so other UI (e.g., the quiz button) can reflect the used state.
+bool isQuizUsed() => _quizUsed;
+
+/// Internal generator that calls Gemini and returns parsed JSON map.
+Future<Map<String, dynamic>> _generateQuestionJson(MyGame game) async {
+  // Uses same prompt generation logic previously in this file.
+  // Keep the API client/config here.
+  const String _apiKey = '***REMOVED***';
+  final GenerativeModel _model = GenerativeModel(
+    model: 'gemini-2.5-flash',
+    apiKey: _apiKey,
+  );
+
+  try {
+    // choose a theme based on defenses available in the current level
+    String info_personagens = 'sustentabilidade';
+    try {
+      final current = game.currentLevelDefenses;
+      final rnd = Random();
+      final pick = current[rnd.nextInt(current.length)];
+      info_personagens = ('Nome: ${pick['name']}, descricao: ${pick['description'] ?? 'sustentabilidade'}').toString();
+    } catch (_) {}
+
+    final String promptTexto = '''
+Crie uma pergunta de múltipla escolha sobre "Sustentabilidade Ambiental" com 4 alternativas, onde apenas uma é a correta.
+A pergunta deve ser clara e objetiva, adequada para um público de 6 a 10 anos.
+A pergunta deve ser respondida com as informacoes fornecidas a partir do personagem: "$info_personagens".
+A resposta deve ser formatada estritamente como um objeto JSON.
+O JSON deve ter a seguinte estrutura:
+{
+  "pergunta": "...",
+  "alternativas": [
+    {"letra": "A", "texto": "..."},
+    {"letra": "B", "texto": "..."},
+    {"letra": "C", "texto": "..."},
+    {"letra": "D", "texto": "..."}
+  ],
+  "resposta_correta": "..."
+}
+''';
+
+    final response = await _model.generateContent([
+      Content.text(promptTexto),
+    ]);
+
+    String jsonString = response.text!.trim();
+    if (jsonString.startsWith('```json')) {
+      final end = jsonString.lastIndexOf('```');
+      if (end > 0) {
+        jsonString = jsonString.substring('```json'.length, end);
+      }
+    }
+
+    final Map<String, dynamic> jsonMap = json.decode(jsonString) as Map<String, dynamic>;
+    return jsonMap;
+  } catch (e) {
+    debugPrint('Erro gerando questão via Gemini (prefetch): $e');
+    rethrow;
+  }
+}
+
+
 class QuizMenuOverlay extends StatefulWidget {
   final MyGame game;
   final int levelIndex;
@@ -37,58 +118,13 @@ class _QuizMenuOverlayState extends State<QuizMenuOverlay> {
   // --- CLASSE E CONFIGURAÇÃO DA API (modelo semelhante ao `main.dart`) ---
   // Atenção: a chave de API está aqui porque você tinha ela em `main.dart`.
   // Para segurança, prefira mover para variáveis de ambiente ou arquivo seguro.
-  static const String _apiKey = '***REMOVED***';
-
-  // Cliente do Gemini
-  static final GenerativeModel _model = GenerativeModel(
-    model: 'gemini-2.5-flash',
-    apiKey: _apiKey,
-  );
-
-  // NOTE: construímos o prompt dinamicamente em _fetchQuestao(), usando
-  // widget.game.escolheAlgumaDefesaAleatoriamente() para obter uma defesa da fase atual.
-
   Future<Questao> _fetchQuestao() async {
     try {
-      // Gera o prompt dinamicamente incluindo o nome de uma defesa da fase atual
-      final tema = _escolheAlgumaDefesaAleatoriamente();
-      final String promptTexto = '''
-Crie uma pergunta de múltipla escolha sobre "Sustentabilidade Ambiental" com 4 alternativas, onde apenas uma é a correta.
-A pergunta deve ser clara e objetiva, adequada para um público de 6 a 10 anos.
-A pergunta deve conter um tema relacionado a "$tema".
-A resposta deve ser formatada estritamente como um objeto JSON.
-O JSON deve ter a seguinte estrutura:
-{
-  "pergunta": "...",
-  "alternativas": [
-    {"letra": "A", "texto": "..."},
-    {"letra": "B", "texto": "..."},
-    {"letra": "C", "texto": "..."},
-    {"letra": "D", "texto": "..."}
-  ],
-  "resposta_correta": "A"
-}
-''';
-
-      final response = await _model.generateContent([
-        Content.text(promptTexto),
-      ]);
-
-      String jsonString = response.text!.trim();
-
-      // Remove blocos ```json caso o modelo inclua
-      if (jsonString.startsWith('```json')) {
-        final end = jsonString.lastIndexOf('```');
-        if (end > 0) {
-          jsonString = jsonString.substring('```json'.length, end);
-        }
-      }
-
-      final Map<String, dynamic> jsonMap = json.decode(jsonString) as Map<String, dynamic>;
+      final Map<String, dynamic> jsonMap = await _prefetchFuture!;
       return Questao.fromJson(jsonMap);
     } catch (e) {
-      debugPrint('Erro gerando questão via Gemini: $e');
-      throw Exception('Falha ao gerar questão com a API Gemini: $e');
+      debugPrint('Erro ao obter questão via prefetch/local: $e');
+      rethrow;
     }
   }
 
@@ -99,39 +135,20 @@ O JSON deve ter a seguinte estrutura:
       _alternativaSelecionada = letra;
       if (letra == correta) {
         _feedback = 'Correto! 🎉';
-        widget.game.increaseMoney(50);
+        widget.game.increaseMoney(100);
       } else {
         _feedback = 'Errou! A resposta correta é $correta.';
       }
     });
-  }
-
-  /// Escolhe o nome de uma defesa desbloqueada NA fase atual, usando os dados
-  /// já carregados em `widget.game.currentLevelDefenses`. Se não houver nenhuma
-  /// defesa na fase atual, faz fallback para `widget.game.availableDefenses` ou
-  /// retorna 'sustentabilidade' como último recurso.
-  String _escolheAlgumaDefesaAleatoriamente() {
+    // marca quiz como usado localmente (impede reuso nesta fase)
     try {
-      final current = widget.game.currentLevelDefenses;
-      if (current.isNotEmpty) {
-        final rnd = Random();
-        final pick = current[rnd.nextInt(current.length)];
-        return (pick['name'] ?? pick['nome'] ?? 'sustentabilidade').toString();
-      }
-
-      final all = widget.game.availableDefenses;
-      if (all.isNotEmpty) {
-        final rnd = Random();
-        final pick = all[rnd.nextInt(all.length)];
-        return (pick['name'] ?? pick['nome'] ?? 'sustentabilidade').toString();
-      }
-
-      return 'sustentabilidade';
+      markQuizAsUsedLocal();
     } catch (e) {
-      debugPrint('Erro ao escolher defesa aleatória no overlay: $e');
-      return 'sustentabilidade';
+      debugPrint('Erro marcando quiz como usado: $e');
     }
   }
+
+  
 
   @override
   Widget build(BuildContext context) {
@@ -239,7 +256,6 @@ O JSON deve ter a seguinte estrutura:
                                 debugPrint('Não foi possível resumir o jogo: $e');
                               }
                               widget.game.overlays.remove('quiz_menu');
-                              widget.game.overlays.add('quiz_button');
                             },
                             child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 26),
