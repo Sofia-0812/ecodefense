@@ -322,14 +322,34 @@ class _CharactersScreenState extends State<CharactersScreen> {
                     children: [
                       FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text(
-                          character['name'],
-                          style: const TextStyle(
-                            fontFamily: 'VT323',
-                            fontSize: 28,
-                            color: Colors.white,
-                            fontWeight: FontWeight.w500,
-                          ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              character['name'],
+                              style: const TextStyle(
+                                fontFamily: 'VT323',
+                                fontSize: 28,
+                                color: Colors.white,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            IconButton(
+                              icon: Icon(
+                                (_isSpeaking && _currentSpeakingCharacterId == character['id']) ? Icons.volume_off : Icons.volume_up,
+                                color: const Color.fromARGB(255, 70, 42, 21),
+                              ),
+                              onPressed: () {
+                                if (_isSpeaking && _currentSpeakingCharacterId == character['id']) {
+                                  pararFala();
+                                } else {
+                                  falarTexto(character['name'], character['id']);
+                                }
+                              },
+                              tooltip: 'Ouvir nome',
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(height: 2),
