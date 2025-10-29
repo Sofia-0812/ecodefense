@@ -2,39 +2,46 @@ import 'package:flame/components.dart';
 import 'package:ecodefense/game/actors/enemy/chamine_poluente.dart';
 import 'package:ecodefense/game/actors/enemy/machado_desmatador.dart';
 import 'package:ecodefense/game/actors/enemy/carro_poluente.dart';
+import 'package:ecodefense/game/actors/defense/defense_actors.dart';
 
 /// Classe base abstrata para todos os personagens inimigos
-abstract class EnemyActor extends SpriteComponent {
+abstract class EnemyActor extends SpriteComponent with HasGameRef {
+
   final Vector2 gridPosition;
-  final Map<String, dynamic> data;
+  final Map data;
   final double cellSize;
   final Vector2 gridOffsetTiles;
-
-  // Atributos comuns
+  final int lane; // Qual lane o inimigo está (0-4)
+  
   late final String name;
   late final String mainDefense;
   late final String spriteFolder;
+  late final int id;
   
-  // Atributos de combate
-  late final int health;
+  late int health;
   late final int maxHealth;
   late final int attack;
   late final List<int> weakAgainst;
   late final double attackSpeed;
   late final double moveSpeed;
-
+  
+  bool isMoving = true;
+  DefenseActor? targetDefense;
+  double attackCooldown = 0;
+  
   EnemyActor({
     required this.gridPosition,
     required this.data,
     required this.gridOffsetTiles,
-    this.cellSize = 32 * 3, // Cada célula tem 3 tiles
+    required this.lane,
+    this.cellSize = 32 * 3,
   }) {
     name = data['name'] ?? 'Inimigo';
     mainDefense = data['main_defense'] ?? '';
     spriteFolder = data['spriteFolder'] ?? '';
-    
-    // Carrega atributos de combate
-    final attributes = data['attributes'] as Map<String, dynamic>? ?? {};
+    id = data['id'] ?? 0;
+
+    final attributes = data['attributes'] as Map? ?? {};
     health = attributes['health'] ?? 100;
     maxHealth = health;
     attack = attributes['attack'] ?? 5;
@@ -42,69 +49,157 @@ abstract class EnemyActor extends SpriteComponent {
     attackSpeed = (attributes['attackSpeed'] ?? 1.0).toDouble();
     moveSpeed = (attributes['moveSpeed'] ?? 0.5).toDouble();
   }
-
+  
   @override
-  Future<void> onLoad() async {
+  Future<void> onLoad() async{
+
     await super.onLoad();
-    
-    // Carrega o sprite do personagem
     await loadSprite();
     
+    // Posiciona o inimigo no final da raia (direita)
     position = Vector2(
       (gridOffsetTiles.x + gridPosition.x * 3 + 1.5) * (cellSize / 3),
       (gridOffsetTiles.y + gridPosition.y * 3 + 1.5) * (cellSize / 3),
     );
     anchor = Anchor.center;
-  }
 
-  // Método abstrato - cada personagem implementa seu próprio carregamento de sprite
+  }
+  
   Future<void> loadSprite();
-
-  // Método abstrato - cada personagem tem seu próprio comportamento de atualização
+  
   void updateBehavior(double dt);
-
+  
   @override
-  void update(double dt) {
-    super.update(dt);
-    updateBehavior(dt);
-  }
+  void update(double dt){
 
-  // Método para receber dano
-  void takeDamage(int damage, int attackerId) {
-    // Verifica se o atacante é uma fraqueza
-    final damageMultiplier = weakAgainst.contains(attackerId) ? 1.5 : 1.0;
-    final finalDamage = (damage * damageMultiplier).round();
+    super.update(dt);
     
-    health -= finalDamage;
+    if(isMoving){
+
+      position.x -= moveSpeed * cellSize * dt;
+      
+      // Verifica se o inimigo chegou no fim
+      if(position.x < gridOffsetTiles.x * (cellSize / 3)){
+        onReachEnd();
+      }
+
+    }else{
+
+      attackCooldown -= dt;
+      if(attackCooldown <= 0 && targetDefense != null){
+        attackDefense();
+        attackCooldown = attackSpeed;
+      }
+
+    }
     
-    if (health <= 0) {
+    checkDefenseCollision();
+    
+    updateBehavior(dt);
+
+  }
+  
+  void checkDefenseCollision(){
+
+    if(parent == null){
+      return;
+    }
+    
+    final defenses = parent!.children.whereType<DefenseActor>();
+    
+    for(final defense in defenses){
+
+      if (defense.gridPosition.y != gridPosition.y){
+        continue;
+      }
+      
+      final distance = (position - defense.position).length;
+      if(distance < cellSize * 0.8){
+        isMoving = false;
+        targetDefense = defense;
+        return;
+      }
+
+    }
+    
+    if(!isMoving && targetDefense != null){
+      isMoving = true;
+      targetDefense = null;
+    }
+
+  }
+  
+  void attackDefense(){
+
+    if(targetDefense != null && targetDefense!.parent != null){
+
+      // targetDefense!.takeDamage(attack);
+      
+      // Se a defesa morreu, volta a andar
+      if(targetDefense!.health <= 0){
+        isMoving = true;
+        targetDefense = null;
+      }
+
+    }
+
+  }
+  
+  void takeDamage(int damage, int attackerId){
+
+    // Só recebe dano da sua fraquesa
+    if(weakAgainst.contains(attackerId)){
+      health -= damage;
+    }
+    
+    if(health <= 0){
       health = 0;
       onDeath();
     }
-  }
 
-  // Callback quando o personagem morre
-  void onDeath() {
+  }
+  
+  void onDeath(){
     removeFromParent();
   }
-
-  // Factory Method - Cria o inimigo correto baseado no className
+  
+  // lógica de perder o jogo a combinar
+  void onReachEnd(){
+    removeFromParent();
+  }
+  
   static EnemyActor createFromData(
-    Map<String, dynamic> data,
+    Map data,
     Vector2 gridPosition,
     Vector2 gridOffsetTiles,
+    int lane,
   ) {
     final className = data['className'] as String;
     
     switch (className) {
       case 'ChaminePoluente':
-        return ChaminePoluente(data: data, gridPosition: gridPosition, gridOffsetTiles: gridOffsetTiles);
+        return ChaminePoluente(
+          data: data,
+          gridPosition: gridPosition,
+          gridOffsetTiles: gridOffsetTiles,
+          lane: lane,
+        );
       case 'MachadoDesmatador':
-        return MachadoDesmatador(data: data, gridPosition: gridPosition, gridOffsetTiles: gridOffsetTiles);
+        return MachadoDesmatador(
+          data: data,
+          gridPosition: gridPosition,
+          gridOffsetTiles: gridOffsetTiles,
+          lane: lane,
+        );
       case 'CarroPoluente':
-        return CarroPoluente(data: data, gridPosition: gridPosition, gridOffsetTiles: gridOffsetTiles);
+        return CarroPoluente(
+          data: data,
+          gridPosition: gridPosition,
+          gridOffsetTiles: gridOffsetTiles,
+          lane: lane,
+        );
       default:
-        throw Exception('Inimigo desconhecido: ID $className');
+        throw Exception('Inimigo desconhecido: $className');
     }
   }
 }

@@ -1,4 +1,5 @@
 import 'package:ecodefense/game/managers/music_manager.dart';
+import 'package:ecodefense/game/managers/wave_manager.dart';
 import 'package:flame/game.dart';
 import 'package:flame_tiled/flame_tiled.dart';
 import 'dart:convert';
@@ -14,12 +15,9 @@ class MyGame extends FlameGame {
   final int levelIndex;
   MusicManager musica = MusicManager();
   final ValueNotifier<int?> selectedDefenseNotifier = ValueNotifier<int?>(null);
+  late final WaveManager waveManager;
 
-  //É bom os dados da fase serem carregados todos de uma vez aqui
-  //List<EnemyWave> enemyWaves = [];
-  //int startingMoney = 0;
-  //Por enquanto, vamos só pegar do json de simulação as imagens dos personagens para a 
-  //aparecer em character_selector
+  List<Map<String, dynamic>> availableEnemies = [];
   List<Map<String, dynamic>> availableDefenses = [];
   int? selectedDefenseIndex; // Índice do personagem selecionado
   List<DefenseActor> placedDefenses = []; // Personagens já colocados no mapa
@@ -35,7 +33,7 @@ class MyGame extends FlameGame {
 
     musica.init();
 
-    // Por enquanto só carregar as defesas disponíveis
+    // Carrega as defesas e os inimigos
     await _loadLevelData();
 
     camera.viewfinder.visibleGameSize = Vector2(1280, 736);
@@ -52,12 +50,22 @@ class MyGame extends FlameGame {
     );
     add(gridManager);
 
+    waveManager = WaveManager(
+      availableEnemies: availableEnemies,
+      gridOffsetTiles: Vector2(7, 4),
+    );
+    add(waveManager);
 
     overlays.add('character_selector');
     overlays.add('money_display');
     overlays.add('pause_button');
 
     musica.playMapMusic();
+
+    Future.delayed(const Duration(seconds: 3), () {
+      print("#####################Chamando Wave!#####################");
+      waveManager.startNextWave();
+    });
 
   }
 
@@ -148,6 +156,10 @@ class MyGame extends FlameGame {
       // Filtra apenas as defesas acumuladas até esta fase
       availableDefenses = characters.where((char) {
         return char['type'] == 'Defesa' && allCharacterIds.contains(char['id']);
+      }).toList();
+
+      availableEnemies = characters.where((char) {
+        return char['type'] == 'Inimigo';
       }).toList();
 
     } catch (e) {
