@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
-
 import 'package:flutter/material.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:ecodefense/game/ecodefense.dart';
 
@@ -100,6 +100,9 @@ class _QuizMenuOverlayState extends State<QuizMenuOverlay> {
   late Future<Questao> _questaoFuture;
   String? _feedback; // 'Correto!' ou 'Errou!'
   String? _alternativaSelecionada;
+  // TTS
+  final FlutterTts _flutterTts = FlutterTts();
+  String? _speakingId;
 
   @override
   void initState() {
@@ -112,6 +115,15 @@ class _QuizMenuOverlayState extends State<QuizMenuOverlay> {
     }
 
     _questaoFuture = _fetchQuestao();
+    // Configurações do TTS
+    _flutterTts.setLanguage('pt-BR');
+    _flutterTts.setPitch(1.0);
+    _flutterTts.setSpeechRate(0.9);
+    try {
+      _flutterTts.setCompletionHandler(() {
+        if (mounted) setState(() => _speakingId = null);
+      });
+    } catch (_) {}
   }
   
 
@@ -145,6 +157,33 @@ class _QuizMenuOverlayState extends State<QuizMenuOverlay> {
       markQuizAsUsedLocal();
     } catch (e) {
       debugPrint('Erro marcando quiz como usado: $e');
+    }
+  }
+
+  @override
+  void dispose() {
+    try {
+      _flutterTts.stop();
+    } catch (_) {}
+    super.dispose();
+  }
+
+  Future<void> _speak(String id, String text) async {
+    try {
+      if (_speakingId == id) {
+        await _flutterTts.stop();
+        setState(() => _speakingId = null);
+        return;
+      }
+      await _flutterTts.stop();
+      setState(() => _speakingId = id);
+      await _flutterTts.setLanguage('pt-BR');
+      await _flutterTts.setPitch(1.0);
+      await _flutterTts.setSpeechRate(0.9);
+      await _flutterTts.speak(text);
+    } catch (e) {
+      debugPrint('Erro TTS: $e');
+      setState(() => _speakingId = null);
     }
   }
 
@@ -209,17 +248,32 @@ class _QuizMenuOverlayState extends State<QuizMenuOverlay> {
                       ),
                       const SizedBox(height: 24),
 
-                      // Pergunta
+                      // Pergunta com ícone de megafone
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           color: const Color.fromARGB(255, 137, 83, 41),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: Text(
-                          questao.pergunta,
-                          style: const TextStyle(color: Colors.white, fontSize: 20),
-                          textAlign: TextAlign.center,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                questao.pergunta,
+                                style: const TextStyle(color: Colors.white, fontSize: 20),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            IconButton(
+                              icon: Icon(
+                                _speakingId == 'q' ? Icons.volume_off : Icons.volume_up,
+                                color: const Color.fromARGB(255, 70, 42, 21),
+                              ),
+                              onPressed: () => _speak('q', questao.pergunta),
+                              tooltip: 'Ouvir pergunta',
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(height: 26),
@@ -312,12 +366,25 @@ class _QuizMenuOverlayState extends State<QuizMenuOverlay> {
                   ),
                 ],
               ),
-              child: Center(
-                child: Text(
-                  '$letra. $texto',
-                  style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 16),
-                  textAlign: TextAlign.center,
-                ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '$letra. $texto',
+                      style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 16),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    icon: Icon(
+                      _speakingId == 'alt_$letra' ? Icons.volume_off : Icons.volume_up,
+                      color: const Color.fromARGB(255, 70, 42, 21),
+                    ),
+                    onPressed: () => _speak('alt_$letra', texto),
+                    tooltip: 'Ouvir alternativa $letra',
+                  ),
+                ],
               ),
             ),
           ),
