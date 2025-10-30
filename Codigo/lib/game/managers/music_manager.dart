@@ -26,9 +26,9 @@ class MusicManager {
 
     _music.setReleaseMode(ReleaseMode.loop);
 
-    // NOVO: Carrega o volume salvo (ou usa 1.0 como padrão)
+    // NOVO: Carrega o volume salvo (ou usa 0.5 como padrão)
     // e aplica-o imediatamente.
-    final savedVolume = _prefs.getDouble(_volumeKey) ?? 1.0;
+    final savedVolume = _prefs.getDouble(_volumeKey) ?? 0.5;
     await setVolume(savedVolume);
   }
 
