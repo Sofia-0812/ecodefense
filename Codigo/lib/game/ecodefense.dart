@@ -17,7 +17,10 @@ class MyGame extends FlameGame {
   final ValueNotifier<int?> selectedDefenseNotifier = ValueNotifier<int?>(null);
   late final WaveManager waveManager;
 
+  final ValueNotifier<int> moneyNotifier = ValueNotifier<int>(200);
+  int availableMoney = 200; //valor inicial de dinheiro
   List<Map<String, dynamic>> availableEnemies = [];
+  List<Map<String, dynamic>> currentLevelDefenses = [];
   List<Map<String, dynamic>> availableDefenses = [];
   List<dynamic> levelWavesData = [];
   int? selectedDefenseIndex; // Índice do personagem selecionado
