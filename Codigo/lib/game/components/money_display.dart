@@ -12,6 +12,27 @@ class MoneyDisplayOverlay extends StatefulWidget{
 class _MoneyDisplayOverlayState extends State<MoneyDisplayOverlay>{
 
   @override
+  void initState() {
+    super.initState();
+    // Adiciona listener para atualizar quando o dinheiro mudar
+    widget.game.moneyNotifier.addListener(_onMoneyChanged);
+  }
+
+  void _onMoneyChanged() {
+    setState(() {
+      // O setState força a reconstrução do widget com o novo valor
+    });
+  }
+
+  @override
+  void dispose() {
+    // Remove o listener quando o widget for destruído
+    widget.game.moneyNotifier.removeListener(_onMoneyChanged);
+    super.dispose();
+  }
+
+
+  @override
   Widget build(BuildContext context) {
     return Positioned(
       top: 20,
@@ -60,7 +81,7 @@ class _MoneyDisplayOverlayState extends State<MoneyDisplayOverlay>{
             
             // Valor disponível
             Text(
-              widget.game.availableMoney.toString(),
+              widget.game.moneyNotifier.value.toString(),
               style: TextStyle(
                 fontFamily: 'VT323',
                 color: Colors.white,
