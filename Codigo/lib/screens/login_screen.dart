@@ -24,19 +24,13 @@ class _LoginScreenState extends State<LoginScreen>
   @override
   void initState() {
     super.initState();
-
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1500),
     );
-
     _formOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: Curves.easeIn,
-      ),
+      CurvedAnimation(parent: _controller, curve: Curves.easeIn),
     );
-
     _controller.forward();
   }
 
@@ -48,22 +42,14 @@ class _LoginScreenState extends State<LoginScreen>
     super.dispose();
   }
 
-  // LOGIN COM FIREBASE AUTH
   void _onLoginPressed() async {
     if (_formKey.currentState!.validate()) {
       final email = _emailController.text.trim();
       final senha = _senhaController.text;
-
       try {
-        // Faz login no Firebase
-        await _auth.signInWithEmailAndPassword(
-          email: email,
-          password: senha,
-        );
-
+        await _auth.signInWithEmailAndPassword(email: email, password: senha);
         _showSuccessSnackBar('Login realizado com sucesso!');
         await Future.delayed(const Duration(milliseconds: 800));
-
         if (mounted) {
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(builder: (context) => const LevelScreen()),
@@ -87,23 +73,15 @@ class _LoginScreenState extends State<LoginScreen>
     }
   }
 
-  // ABRIR MODAL DE CADASTRO E CRIAR USUÁRIO NO FIREBASE
   void _onCadastroPressed() async {
     final userData = await _showCadastroModal();
-
     if (userData != null) {
       final email = userData['email']!;
       final senha = userData['senha']!;
-
       try {
-        await _auth.createUserWithEmailAndPassword(
-          email: email,
-          password: senha,
-        );
-
+        await _auth.createUserWithEmailAndPassword(email: email, password: senha);
         _showSuccessSnackBar('Cadastro realizado com sucesso!');
         await Future.delayed(const Duration(milliseconds: 800));
-
         if (mounted) {
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(builder: (context) => const LevelScreen()),
@@ -138,15 +116,23 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 
+  Future<void> _onForgotPasswordPressed() async {
+    await showDialog(
+      context: context,
+      barrierDismissible: true,
+      barrierColor: Colors.black38,
+      builder: (BuildContext context) {
+        return const EsqueceuSenhaModal();
+      },
+    );
+  }
+
   void _showSuccessSnackBar(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           message,
-          style: const TextStyle(
-            fontFamily: 'VT323',
-            fontSize: 18,
-          ),
+          style: const TextStyle(fontFamily: 'VT323', fontSize: 18),
         ),
         backgroundColor: const Color.fromARGB(255, 129, 193, 97),
         behavior: SnackBarBehavior.floating,
@@ -160,10 +146,7 @@ class _LoginScreenState extends State<LoginScreen>
       SnackBar(
         content: Text(
           message,
-          style: const TextStyle(
-            fontFamily: 'VT323',
-            fontSize: 18,
-          ),
+          style: const TextStyle(fontFamily: 'VT323', fontSize: 18),
         ),
         backgroundColor: Colors.red.shade700,
         behavior: SnackBarBehavior.floating,
@@ -215,35 +198,13 @@ class _LoginScreenState extends State<LoginScreen>
               const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(
-              color: Color.fromARGB(255, 68, 145, 111),
-              width: 2,
-            ),
+            borderSide:
+                const BorderSide(color: Color.fromARGB(255, 68, 145, 111), width: 2),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(
-              color: Color.fromARGB(255, 129, 193, 97),
-              width: 3,
-            ),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(
-              color: Color.fromARGB(255, 68, 145, 111),
-              width: 2,
-            ),
-          ),
-          errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(
-              color: Colors.red,
-              width: 2,
-            ),
-          ),
-          errorStyle: const TextStyle(
-            fontFamily: 'VT323',
-            fontSize: 14,
+            borderSide:
+                const BorderSide(color: Color.fromARGB(255, 129, 193, 97), width: 3),
           ),
         ),
       ),
@@ -254,7 +215,6 @@ class _LoginScreenState extends State<LoginScreen>
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     final isSmallScreen = size.height < 700;
-
     final double buttonWidth = size.width * 0.7 > 250 ? 250 : size.width * 0.7;
     final double buttonHeight = isSmallScreen ? 48 : 52;
     final double formPadding = isSmallScreen ? 20 : 24;
@@ -264,8 +224,7 @@ class _LoginScreenState extends State<LoginScreen>
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
             child: FadeTransition(
               opacity: _formOpacity,
               child: Container(
@@ -301,7 +260,6 @@ class _LoginScreenState extends State<LoginScreen>
                         ),
                       ),
                       SizedBox(height: isSmallScreen ? 20 : 24),
-
                       _buildTextField(
                         controller: _emailController,
                         label: 'Email',
@@ -319,7 +277,6 @@ class _LoginScreenState extends State<LoginScreen>
                           return null;
                         },
                       ),
-
                       _buildTextField(
                         controller: _senhaController,
                         label: 'Senha',
@@ -336,9 +293,7 @@ class _LoginScreenState extends State<LoginScreen>
                           return null;
                         },
                       ),
-
                       SizedBox(height: isSmallScreen ? 8 : 12),
-
                       SizedBox(
                         width: buttonWidth,
                         height: buttonHeight,
@@ -366,9 +321,7 @@ class _LoginScreenState extends State<LoginScreen>
                           ),
                         ),
                       ),
-
                       SizedBox(height: isSmallScreen ? 12 : 16),
-
                       const Row(
                         children: [
                           Expanded(child: Divider(color: Colors.grey)),
@@ -386,9 +339,7 @@ class _LoginScreenState extends State<LoginScreen>
                           Expanded(child: Divider(color: Colors.grey)),
                         ],
                       ),
-
                       SizedBox(height: isSmallScreen ? 12 : 16),
-
                       SizedBox(
                         width: buttonWidth,
                         height: buttonHeight,
@@ -416,11 +367,199 @@ class _LoginScreenState extends State<LoginScreen>
                           ),
                         ),
                       ),
+                      SizedBox(height: isSmallScreen ? 16 : 20),
+                      TextButton(
+                        onPressed: _onForgotPasswordPressed,
+                        child: const Text(
+                          'Esqueceu a senha?',
+                          style: TextStyle(
+                            fontFamily: 'VT323',
+                            fontSize: 18,
+                            color: Color.fromARGB(255, 68, 145, 111),
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class EsqueceuSenhaModal extends StatefulWidget {
+  const EsqueceuSenhaModal({super.key});
+
+  @override
+  State<EsqueceuSenhaModal> createState() => _EsqueceuSenhaModalState();
+}
+
+class _EsqueceuSenhaModalState extends State<EsqueceuSenhaModal> {
+  final _emailController = TextEditingController();
+  bool _isLoading = false;
+  final _auth = FirebaseAuth.instance;
+
+  Future<void> _enviarReset() async {
+    final email = _emailController.text.trim();
+    if (email.isEmpty) {
+      _showSnack('Digite um e-mail válido.', Colors.red);
+      return;
+    }
+    setState(() => _isLoading = true);
+    try {
+      await _auth.sendPasswordResetEmail(email: email);
+      _showSnack('E-mail de redefinição enviado!', Colors.green);
+      await Future.delayed(const Duration(seconds: 1));
+      Navigator.pop(context);
+    } on FirebaseAuthException catch (e) {
+      _showSnack(e.message ?? 'Erro ao enviar e-mail.', Colors.red);
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+
+  void _showSnack(String msg, Color color) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          msg,
+          style: const TextStyle(fontFamily: 'VT323', fontSize: 18),
+        ),
+        backgroundColor: color,
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
+      child: Center(
+        child: Container(
+          width: size.width * 0.9,
+          constraints: const BoxConstraints(maxWidth: 400), // 🔹 igual ao login
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.95),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: const Color.fromARGB(255, 68, 145, 111),
+              width: 3,
+            ),
+            boxShadow: const [
+              BoxShadow(
+                offset: Offset(0, 8),
+                blurRadius: 20,
+                color: Colors.black26,
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Redefinir Senha',
+                style: TextStyle(
+                  fontFamily: 'VT323',
+                  fontSize: 26,
+                  color: Color.fromARGB(255, 129, 193, 97),
+                ),
+              ),
+              const SizedBox(height: 20),
+              TextField(
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                style: const TextStyle(
+                  fontFamily: 'VT323',
+                  fontSize: 20,
+                  color: Colors.black87,
+                ),
+                decoration: InputDecoration(
+                  labelText: 'Email',
+                  hintText: 'Digite seu email',
+                  labelStyle: const TextStyle(
+                    fontFamily: 'VT323',
+                    color: Color.fromARGB(255, 68, 145, 111),
+                  ),
+                  hintStyle: const TextStyle(
+                    fontFamily: 'VT323',
+                    color: Colors.grey,
+                    fontSize: 16,
+                  ),
+                  filled: true,
+                  fillColor: Colors.white,
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: Color.fromARGB(255, 68, 145, 111),
+                      width: 2,
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: Color.fromARGB(255, 129, 193, 97),
+                      width: 3,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              _isLoading
+                  ? const CircularProgressIndicator(
+                      color: Color.fromARGB(255, 68, 145, 111))
+                  : SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: ElevatedButton(
+                        onPressed: _enviarReset,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor:
+                              const Color.fromARGB(255, 129, 193, 97),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            side: const BorderSide(
+                              color: Color.fromARGB(255, 68, 145, 111),
+                              width: 3,
+                            ),
+                          ),
+                        ),
+                        child: const Text(
+                          'Enviar link',
+                          style: TextStyle(
+                            fontFamily: 'VT323',
+                            fontSize: 22,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+              const SizedBox(height: 16),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text(
+                  'Cancelar',
+                  style: TextStyle(
+                    fontFamily: 'VT323',
+                    fontSize: 18,
+                    color: Colors.grey,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

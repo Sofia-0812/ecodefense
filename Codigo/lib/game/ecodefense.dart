@@ -62,6 +62,7 @@ class MyGame extends FlameGame {
     overlays.add('character_selector');
     overlays.add('money_display');
     overlays.add('pause_button');
+    overlays.add('quiz_button');
 
     musica.playMapMusic();
 
@@ -94,6 +95,7 @@ class MyGame extends FlameGame {
     if (selectedDefenseIndex == null) return;
     
     final defenseData = availableDefenses[selectedDefenseIndex!];
+    final int price = defenseData['attributes']['price'];
     
     try {
       // Usa o Factory Pattern para criar o personagem correto
@@ -106,6 +108,7 @@ class MyGame extends FlameGame {
       // Adiciona ao jogo
       add(defense);
       placedDefenses.add(defense);
+      decreaseMoney(price);
     
       debugPrint('Personagem ${defenseData['name']} colocado em $gridPosition');
 
@@ -156,8 +159,8 @@ class MyGame extends FlameGame {
           allCharacterIds.addAll(ids);
         }
       }
-    
-      // Filtra apenas as defesas acumuladas até esta fase
+
+      // Filtra apenas as defesas acumuladas até esta fase (para o widget de seleção)
       availableDefenses = characters.where((char) {
         return char['type'] == 'Defesa' && allCharacterIds.contains(char['id']);
       }).toList();
@@ -170,4 +173,16 @@ class MyGame extends FlameGame {
       debugPrint('Erro ao carregar dados da fase: $e');
     }
   }
+
+  void increaseMoney(int i) {
+    availableMoney += i;
+    moneyNotifier.value = availableMoney; 
+  }
+
+  void decreaseMoney(int i) {
+    availableMoney -= i;
+    moneyNotifier.value = availableMoney; 
+  }
+
+
 }

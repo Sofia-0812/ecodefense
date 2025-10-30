@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:ecodefense/screens/start_screen.dart';
 
 class PerfilScreen extends StatefulWidget {
   const PerfilScreen({super.key});
@@ -61,7 +62,10 @@ class _PerfilScreenState extends State<PerfilScreen> {
 
       _emailController.text = _currentUser!.email ?? '';
 
-      final doc = await _firestore.collection('users').doc(_currentUser!.uid).get();
+      final doc = await _firestore
+          .collection('users')
+          .doc(_currentUser!.uid)
+          .get();
       if (!doc.exists) {
         setState(() {
           _errorMessage = 'Dados do usuário não encontrados';
@@ -101,7 +105,10 @@ class _PerfilScreenState extends State<PerfilScreen> {
       // Reautenticação se alterar email ou senha
       if (novoEmail != user.email || novaSenha.isNotEmpty) {
         if (senhaAtual.isEmpty) {
-          _showSnackBar('Senha atual é necessária para alterar email/senha', isError: true);
+          _showSnackBar(
+            'Senha atual é necessária para alterar email/senha',
+            isError: true,
+          );
           setState(() => _isLoading = false);
           return;
         }
@@ -113,7 +120,6 @@ class _PerfilScreenState extends State<PerfilScreen> {
         await user.reauthenticateWithCredential(credential);
       }
 
-      
       if (novaSenha.isNotEmpty) await user.updatePassword(novaSenha);
 
       await _firestore.collection('users').doc(user.uid).set({
@@ -162,7 +168,10 @@ class _PerfilScreenState extends State<PerfilScreen> {
       SnackBar(
         content: Text(
           message,
-          style: TextStyle(fontFamily: 'VT323', fontSize: isSmallScreen ? 16 : 18),
+          style: TextStyle(
+            fontFamily: 'VT323',
+            fontSize: isSmallScreen ? 16 : 18,
+          ),
         ),
         backgroundColor: isError
             ? Colors.red
@@ -244,10 +253,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
           ),
           errorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(
-              color: Colors.red,
-              width: 2,
-            ),
+            borderSide: const BorderSide(color: Colors.red, width: 2),
           ),
         ),
       ),
@@ -377,8 +383,9 @@ class _PerfilScreenState extends State<PerfilScreen> {
                                   if (value == null || value.isEmpty) {
                                     return 'Por favor, digite seu email';
                                   }
-                                  if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
-                                      .hasMatch(value)) {
+                                  if (!RegExp(
+                                    r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+                                  ).hasMatch(value)) {
                                     return 'Por favor, digite um email válido';
                                   }
                                   return null;
@@ -398,7 +405,9 @@ class _PerfilScreenState extends State<PerfilScreen> {
                                 prefixIcon: Icons.lock,
                                 obscureText: true,
                                 validator: (value) {
-                                  if (value != null && value.isNotEmpty && value.length < 6) {
+                                  if (value != null &&
+                                      value.isNotEmpty &&
+                                      value.length < 6) {
                                     return 'Senha deve ter pelo menos 6 caracteres';
                                   }
                                   return null;
@@ -419,24 +428,78 @@ class _PerfilScreenState extends State<PerfilScreen> {
                                 },
                               ),
                               SizedBox(height: isSmallScreen ? 16 : 20),
+                              
+                              // Botão Salvar Alterações
                               SizedBox(
                                 width: double.infinity,
                                 height: isSmallScreen ? 45 : 50,
                                 child: ElevatedButton(
                                   onPressed: _onSaveChangesPressed,
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor:
-                                        const Color.fromARGB(255, 129, 193, 97),
+                                    backgroundColor: const Color.fromARGB(
+                                      255,
+                                      129,
+                                      193,
+                                      97,
+                                    ),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(12),
                                       side: const BorderSide(
-                                        color: Color.fromARGB(255, 68, 145, 111),
+                                        color: Color.fromARGB(
+                                          255,
+                                          68,
+                                          145,
+                                          111,
+                                        ),
                                         width: 3,
                                       ),
                                     ),
                                   ),
                                   child: Text(
                                     'Salvar Alterações',
+                                    style: TextStyle(
+                                      fontFamily: 'VT323',
+                                      fontSize: isSmallScreen ? 22 : 24,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              
+                              SizedBox(height: isSmallScreen ? 12 : 16),
+                              
+                              // Botão Sair
+                              SizedBox(
+                                width: double.infinity,
+                                height: isSmallScreen ? 45 : 50,
+                                child: ElevatedButton(
+                                  onPressed: () async {
+                                    await FirebaseAuth.instance.signOut();
+                                    if (!mounted) return;
+                                    Navigator.of(context).pushAndRemoveUntil(
+                                      MaterialPageRoute(
+                                        builder: (_) => const StartScreen(),
+                                      ),
+                                      (route) => false,
+                                    );
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color.fromARGB(
+                                      255,
+                                      200,
+                                      50,
+                                      50,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      side: const BorderSide(
+                                        color: Color.fromARGB(255, 150, 20, 20),
+                                        width: 3,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    'Sair',
                                     style: TextStyle(
                                       fontFamily: 'VT323',
                                       fontSize: isSmallScreen ? 22 : 24,
