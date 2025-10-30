@@ -17,6 +17,7 @@ class MyGame extends FlameGame {
 
   //É bom os dados da fase serem carregados todos de uma vez aqui
   //List<EnemyWave> enemyWaves = [];
+  final ValueNotifier<int> moneyNotifier = ValueNotifier<int>(200);
   int availableMoney = 200; //valor inicial de dinheiro
   //Por enquanto, vamos só pegar do json de simulação as imagens dos personagens para a 
   //aparecer em character_selector
@@ -86,6 +87,7 @@ class MyGame extends FlameGame {
     if (selectedDefenseIndex == null) return;
     
     final defenseData = availableDefenses[selectedDefenseIndex!];
+    final int price = defenseData['attributes']['price'];
     
     try {
       // Usa o Factory Pattern para criar o personagem correto
@@ -98,6 +100,7 @@ class MyGame extends FlameGame {
       // Adiciona ao jogo
       add(defense);
       placedDefenses.add(defense);
+      decreaseMoney(price);
     
       debugPrint('Personagem ${defenseData['name']} colocado em $gridPosition');
 
@@ -166,6 +169,13 @@ class MyGame extends FlameGame {
 
   void increaseMoney(int i) {
     availableMoney += i;
+    moneyNotifier.value = availableMoney; 
   }
+
+  void decreaseMoney(int i) {
+    availableMoney -= i;
+    moneyNotifier.value = availableMoney; 
+  }
+
 
 }
