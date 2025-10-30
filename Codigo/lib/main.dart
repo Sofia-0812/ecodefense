@@ -14,8 +14,6 @@ void main() async {
   ]);
   await MusicManager().init();
 
-  await MusicManager().init();
-
   if (kIsWeb) {
     // Firebase Options para Web
     await Firebase.initializeApp(
