@@ -59,8 +59,8 @@ class _MoneyDisplayOverlayState extends State<MoneyDisplayOverlay>{
             const SizedBox(width: 8),
             
             // Valor disponível
-            const Text(
-              '200',
+            Text(
+              widget.game.availableMoney.toString(),
               style: TextStyle(
                 fontFamily: 'VT323',
                 color: Colors.white,

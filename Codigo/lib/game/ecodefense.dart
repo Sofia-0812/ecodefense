@@ -17,10 +17,12 @@ class MyGame extends FlameGame {
 
   //É bom os dados da fase serem carregados todos de uma vez aqui
   //List<EnemyWave> enemyWaves = [];
-  //int startingMoney = 0;
+  int availableMoney = 200; //valor inicial de dinheiro
   //Por enquanto, vamos só pegar do json de simulação as imagens dos personagens para a 
   //aparecer em character_selector
   List<Map<String, dynamic>> availableDefenses = [];
+  // Defesas desbloqueadas especificamente NA fase atual (não inclui fases anteriores)
+  List<Map<String, dynamic>> currentLevelDefenses = [];
   int? selectedDefenseIndex; // Índice do personagem selecionado
   List<DefenseActor> placedDefenses = []; // Personagens já colocados no mapa
 
@@ -56,6 +58,7 @@ class MyGame extends FlameGame {
     overlays.add('character_selector');
     overlays.add('money_display');
     overlays.add('pause_button');
+    overlays.add('quiz_button');
 
     musica.playMapMusic();
 
@@ -144,14 +147,25 @@ class MyGame extends FlameGame {
           allCharacterIds.addAll(ids);
         }
       }
-    
-      // Filtra apenas as defesas acumuladas até esta fase
+
+      // Filtra apenas as defesas acumuladas até esta fase (para o widget de seleção)
       availableDefenses = characters.where((char) {
         return char['type'] == 'Defesa' && allCharacterIds.contains(char['id']);
+      }).toList();
+
+      // Filtra apenas as defesas DESBLOQUEADAS NA FASE ATUAL (somente IDs listados na fase atual)
+      final currentLevelIds = List<int>.from(currentLevel['characterIds'] ?? <int>[]);
+      currentLevelDefenses = characters.where((char) {
+        return char['type'] == 'Defesa' && currentLevelIds.contains(char['id']);
       }).toList();
 
     } catch (e) {
       debugPrint('Erro ao carregar dados da fase: $e');
     }
   }
+
+  void increaseMoney(int i) {
+    availableMoney += i;
+  }
+
 }

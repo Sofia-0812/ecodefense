@@ -37,7 +37,7 @@
     "name": "Chaminé Poluente",
     "type": "Inimigo",
     "image": "assets/images/characters/Chamine.png",
-    "description": "Esta chaminé solta fumaça que vem da queima de combustíveis fósseis, como carvão e petróleo, para fazer energia. Essa fumaça tem gases, como o CO2, que prendem o calor na Terra, deixando nosso planeta mais quente e mudando o clima. É uma das grandes causas do problema!",
+    "description": "Esta chaminé solta fumaça que vem da queima de combustíveis fósseis, como carvão e petróleo, para fazer energia. Essa fumaça tem gases, como o gás carbônico, que prendem o calor na Terra, deixando nosso planeta mais quente e mudando o clima. É uma das grandes causas do problema!",
     "main_defense": "Hélice Eólica",
     "className": "ChaminePoluente",
     "spriteFolder": "chamine",
