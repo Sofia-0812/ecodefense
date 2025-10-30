@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ecodefense/screens/start_screen.dart';
+import 'package:ecodefense/game/components/quiz_metrics.dart';
 
 class PerfilScreen extends StatefulWidget {
   const PerfilScreen({super.key});
@@ -25,6 +26,11 @@ class _PerfilScreenState extends State<PerfilScreen> {
   bool _isLoading = true;
   String _errorMessage = '';
   User? _currentUser;
+  // Quiz metrics (local)
+  int _quizAnswered = 0;
+  int _quizCorrect = 0;
+  // int _quizIncorrect = 0; // not used for the compact view (we show percentage instead)
+  bool _showMetrics = false;
 
   @override
   void initState() {
@@ -32,6 +38,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
     _nomeController = TextEditingController();
     _emailController = TextEditingController();
     _loadUserData();
+    _loadQuizMetrics();
   }
 
   @override
@@ -85,6 +92,19 @@ class _PerfilScreenState extends State<PerfilScreen> {
         _errorMessage = 'Erro ao carregar dados: $e';
         _isLoading = false;
       });
+    }
+  }
+
+  Future<void> _loadQuizMetrics() async {
+    try {
+      final m = QuizMetrics.getMetrics();
+      if (!mounted) return;
+      setState(() {
+        _quizAnswered = m['answered'] ?? 0;
+        _quizCorrect = m['correct'] ?? 0;
+      });
+    } catch (e) {
+      debugPrint('Erro carregando métricas do quiz: $e');
     }
   }
 
@@ -358,6 +378,21 @@ class _PerfilScreenState extends State<PerfilScreen> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
+                              if (_errorMessage.isNotEmpty)
+                                Container(
+                                  width: double.infinity,
+                                  margin: const EdgeInsets.only(bottom: 12),
+                                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.red.shade100,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    _errorMessage,
+                                    style: const TextStyle(color: Colors.red),
+                                  ),
+                                ),
+                              // metrics removed from here — replaced by a toggle button below
                               _buildTextField(
                                 controller: _nomeController,
                                 label: 'Nome Completo',
@@ -428,6 +463,107 @@ class _PerfilScreenState extends State<PerfilScreen> {
                                 },
                               ),
                               SizedBox(height: isSmallScreen ? 16 : 20),
+
+                              // Botão para abrir as métricas
+                              SizedBox(
+                                width: double.infinity,
+                                child: OutlinedButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      _showMetrics = !_showMetrics;
+                                    });
+                                    if (_showMetrics) _loadQuizMetrics();
+                                  },
+                                  style: OutlinedButton.styleFrom(
+                                    backgroundColor: Colors.white,
+                                    side: const BorderSide(color: Color.fromARGB(255, 68, 145, 111), width: 2),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                    padding: const EdgeInsets.symmetric(vertical: 14),
+                                  ),
+                                  child: Text(
+                                    _showMetrics ? 'Fechar suas métricas' : 'Suas métricas',
+                                    style: TextStyle(
+                                      fontFamily: 'VT323',
+                                      fontSize: isSmallScreen ? 18 : 20,
+                                      color: const Color.fromARGB(255, 68, 145, 111),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              SizedBox(height: isSmallScreen ? 12 : 16),
+
+                              if (_showMetrics)
+                                Padding(
+                                  padding: EdgeInsets.only(top: 12, bottom: isSmallScreen ? 12 : 16),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Card(
+                                          elevation: 2,
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(Icons.help_outline, color: const Color.fromARGB(255, 68, 145, 111), size: isSmallScreen ? 18 : 20),
+                                                const SizedBox(height: 8),
+                                                Text('Perguntas', style: TextStyle(fontFamily: 'VT323', fontSize: isSmallScreen ? 12 : 14, color: const Color.fromARGB(255, 68, 145, 111))),
+                                                const SizedBox(height: 6),
+                                                Text('$_quizAnswered', style: TextStyle(fontFamily: 'VT323', fontSize: isSmallScreen ? 14 : 16, fontWeight: FontWeight.w700)),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(width: isSmallScreen ? 8 : 12),
+                                      Expanded(
+                                        child: Card(
+                                          elevation: 2,
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+                                            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: const Color.fromARGB(255, 129, 193, 97)),
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(Icons.check, color: Colors.white, size: isSmallScreen ? 18 : 20),
+                                                const SizedBox(height: 8),
+                                                Text('Acertos', style: TextStyle(fontFamily: 'VT323', fontSize: isSmallScreen ? 12 : 14, color: Colors.white)),
+                                                const SizedBox(height: 6),
+                                                Text('$_quizCorrect', style: TextStyle(fontFamily: 'VT323', fontSize: isSmallScreen ? 14 : 16, fontWeight: FontWeight.w700, color: Colors.white)),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(width: isSmallScreen ? 8 : 12),
+                                      Expanded(
+                                        child: Card(
+                                          elevation: 2,
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+                                            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: const Color.fromARGB(255, 68, 145, 111)),
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(Icons.percent, color: Colors.white, size: isSmallScreen ? 18 : 20),
+                                                const SizedBox(height: 8),
+                                                Text('Acerto %', style: TextStyle(fontFamily: 'VT323', fontSize: isSmallScreen ? 12 : 14, color: Colors.white)),
+                                                const SizedBox(height: 6),
+                                                Text(
+                                                  _quizAnswered > 0 ? '${((_quizCorrect * 100) / _quizAnswered).round()}%' : '—',
+                                                  style: TextStyle(fontFamily: 'VT323', fontSize: isSmallScreen ? 14 : 16, fontWeight: FontWeight.w700, color: Colors.white),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               
                               // Botão Salvar Alterações
                               SizedBox(

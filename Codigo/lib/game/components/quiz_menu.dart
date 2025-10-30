@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:ecodefense/game/ecodefense.dart';
+import 'package:ecodefense/game/components/quiz_metrics.dart';
 
 // --- Prefetch manager (kept in this file so quiz logic stays in quiz layer) ---
 Future<Map<String, dynamic>>? _prefetchFuture;
@@ -143,15 +144,34 @@ class _QuizMenuOverlayState extends State<QuizMenuOverlay> {
   void _verificarResposta(String letra, String correta) {
     if (_alternativaSelecionada != null) return; // evita múltiplas seleções
 
+    // Atualiza métricas locais (in-memory)
+    try {
+      QuizMetrics.incrementAnswered();
+    } catch (e) {
+      debugPrint('Erro incrementando contador de respondidas: $e');
+    }
+
+    final bool acertou = letra == correta;
+    try {
+      if (acertou) {
+        QuizMetrics.incrementCorrect();
+      } else {
+        QuizMetrics.incrementIncorrect();
+      }
+    } catch (e) {
+      debugPrint('Erro incrementando contador de acertos/erros: $e');
+    }
+
     setState(() {
       _alternativaSelecionada = letra;
-      if (letra == correta) {
+      if (acertou) {
         _feedback = 'Correto! 🎉';
         widget.game.increaseMoney(100);
       } else {
         _feedback = 'Errou! A resposta correta é $correta.';
       }
     });
+
     // marca quiz como usado localmente (impede reuso nesta fase)
     try {
       markQuizAsUsedLocal();
