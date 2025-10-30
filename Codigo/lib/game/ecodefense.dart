@@ -1,4 +1,5 @@
 import 'package:ecodefense/game/managers/music_manager.dart';
+import 'package:ecodefense/game/managers/wave_manager.dart';
 import 'package:flame/game.dart';
 import 'package:flame_tiled/flame_tiled.dart';
 import 'dart:convert';
@@ -14,16 +15,14 @@ class MyGame extends FlameGame {
   final int levelIndex;
   MusicManager musica = MusicManager();
   final ValueNotifier<int?> selectedDefenseNotifier = ValueNotifier<int?>(null);
+  late final WaveManager waveManager;
 
-  //É bom os dados da fase serem carregados todos de uma vez aqui
-  //List<EnemyWave> enemyWaves = [];
   final ValueNotifier<int> moneyNotifier = ValueNotifier<int>(200);
   int availableMoney = 200; //valor inicial de dinheiro
-  //Por enquanto, vamos só pegar do json de simulação as imagens dos personagens para a 
-  //aparecer em character_selector
-  List<Map<String, dynamic>> availableDefenses = [];
-  // Defesas desbloqueadas especificamente NA fase atual (não inclui fases anteriores)
+  List<Map<String, dynamic>> availableEnemies = [];
   List<Map<String, dynamic>> currentLevelDefenses = [];
+  List<Map<String, dynamic>> availableDefenses = [];
+  List<dynamic> levelWavesData = [];
   int? selectedDefenseIndex; // Índice do personagem selecionado
   List<DefenseActor> placedDefenses = []; // Personagens já colocados no mapa
 
@@ -38,7 +37,7 @@ class MyGame extends FlameGame {
 
     musica.init();
 
-    // Por enquanto só carregar as defesas disponíveis
+    // Carrega as defesas e os inimigos
     await _loadLevelData();
 
     camera.viewfinder.visibleGameSize = Vector2(1280, 736);
@@ -55,6 +54,13 @@ class MyGame extends FlameGame {
     );
     add(gridManager);
 
+    waveManager = WaveManager(
+      availableEnemies: availableEnemies,
+      gridOffsetTiles: Vector2(7, 4),
+      level: levelIndex,
+      levelWavesData: levelWavesData
+    );
+    add(waveManager);
 
     overlays.add('character_selector');
     overlays.add('money_display');
@@ -62,6 +68,11 @@ class MyGame extends FlameGame {
     overlays.add('quiz_button');
 
     musica.playMapMusic();
+
+    Future.delayed(const Duration(seconds: 5), () {
+      print("#####################Chamando Wave!#####################");
+      waveManager.startNextWave();
+    });
 
   }
 
@@ -130,6 +141,7 @@ class MyGame extends FlameGame {
       // Pega os dados das fases
       final levels = List<Map<String, dynamic>>.from(jsonData['levels']);
       final characters = List<Map<String, dynamic>>.from(jsonData['characters']);
+      levelWavesData = jsonData['levelWaves'];
       
       // Encontra a fase atual
       final currentLevel = levels.firstWhere(
@@ -156,10 +168,8 @@ class MyGame extends FlameGame {
         return char['type'] == 'Defesa' && allCharacterIds.contains(char['id']);
       }).toList();
 
-      // Filtra apenas as defesas DESBLOQUEADAS NA FASE ATUAL (somente IDs listados na fase atual)
-      final currentLevelIds = List<int>.from(currentLevel['characterIds'] ?? <int>[]);
-      currentLevelDefenses = characters.where((char) {
-        return char['type'] == 'Defesa' && currentLevelIds.contains(char['id']);
+      availableEnemies = characters.where((char) {
+        return char['type'] == 'Inimigo';
       }).toList();
 
     } catch (e) {

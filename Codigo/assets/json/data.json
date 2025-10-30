@@ -32,136 +32,422 @@
     }
   ],
   "characters":[
-  {
-    "id": 1,
-    "name": "Chaminé Poluente",
-    "type": "Inimigo",
-    "image": "assets/images/characters/Chamine.png",
-    "description": "Esta chaminé solta fumaça que vem da queima de combustíveis fósseis, como carvão e petróleo, para fazer energia. Essa fumaça tem gases, como o gás carbônico, que prendem o calor na Terra, deixando nosso planeta mais quente e mudando o clima. É uma das grandes causas do problema!",
-    "main_defense": "Hélice Eólica",
-    "className": "ChaminePoluente",
-    "spriteFolder": "chamine",
-    "attributes": {
-      "health": 70,
-      "attack": 8,
-      "weakAgainst": [6, 2],
-      "attackSpeed": 1.7,
-      "moveSpeed": 0.3
+    {
+      "id": 1,
+      "name": "Chaminé Poluente",
+      "type": "Inimigo",
+      "image": "assets/images/characters/Chamine.png",
+      "description": "Esta chaminé solta fumaça que vem da queima de combustíveis fósseis, como carvão e petróleo, para fazer energia. Essa fumaça tem gases, como o CO2, que prendem o calor na Terra, deixando nosso planeta mais quente e mudando o clima. É uma das grandes causas do problema!",
+      "main_defense": "Hélice Eólica",
+      "className": "ChaminePoluente",
+      "spriteFolder": "chamine",
+      "attributes": {
+        "health": 70,
+        "attack": 8,
+        "weakAgainst": [6, 2],
+        "attackSpeed": 1.7,
+        "moveSpeed": 0.1
+      }
+    },
+    {
+      "id": 2,
+      "name": "Hélice Eólica",
+      "type": "Defesa",
+      "image": "assets/images/characters/HeliceEolica.png",
+      "description": "Esta hélice gigante usa a força do vento para criar energia elétrica, sem soltar fumaça! Ela representa todas as energias limpas, como a solar (vem do sol) e a hidrelétrica (vem da água), que são boas para o planeta porque ajudam a combater a poluição gerada pelas Chaminés Poluentes com a queima de combustíveis fósseis.",
+      "target": "Chaminé Poluente",
+      "className": "HeliceEolica",
+      "spriteFolder": "heliceEolica",
+      "attributes": {
+        "attack": 10,
+        "health": 70,
+        "attackSpeed": 2.0,
+        "price": 100
+      }
+    },
+    {
+      "id": 3,
+      "name": "Painel Solar",
+      "type": "Defesa",
+      "image": "assets/images/characters/PainelSolarAcordado.png",
+      "description": "Este painel solar capta a energia do sol para nos dar solzinhos especiais. Esses 'solzinhos' são como moedas que você usa para comprar suas defesas e proteger o planeta. Ele não causa dano, mas é essencial para ter mais defesas!",
+      "target": "Produção de solzinhos",
+      "className": "PainelSolar",
+      "spriteFolder": "painelSolar",
+      "attributes": {
+        "attack": 0,
+        "health": 20,
+        "attackSpeed": 0,
+        "price": 50
+      }
+    },
+    {
+      "id": 4,
+      "name": "Machado Desmatador",
+      "type": "Inimigo",
+      "image": "assets/images/characters/Machado.png",
+      "description": "Este machado representa o desmatamento das florestas. As árvores são importantes porque absorvem o gás que esquenta o planeta. Quando elas são cortadas, esse gás fica no ar, piorando as mudanças climáticas.",
+      "main_defense": "Árvore Protetora",
+      "className": "MachadoDesmatador",
+      "spriteFolder": "machado",
+      "attributes": {
+        "health": 50,
+        "attack": 10,
+        "weakAgainst": [6, 5],
+        "attackSpeed": 1.5,
+        "moveSpeed": 0.1
+      }
+    },
+    {
+      "id": 5,
+      "name": "Árvore Protetora",
+      "type": "Defesa",
+      "image": "assets/images/characters/Arvore.png",
+      "description": "Esta árvore ajuda a manter o ar limpo e a natureza protegida. Ela representa o plantio de novas árvores e a conservação das florestas, que são casas para muitos animais e importantes para o equilíbrio do clima.",
+      "target": "Machado Desmatador",
+      "className": "ArvoreProtetora",
+      "spriteFolder": "arvore",
+      "attributes": {
+        "attack": 15,
+        "health": 80,
+        "attackSpeed": 3.0,
+        "price": 200
+      }
+    },
+    {
+      "id": 6,
+      "name": "EcoPatrulha",
+      "type": "Defesa",
+      "image": "assets/images/characters/EcoPatrulha.png",
+      "description": "A EcoPatrulha é um grupo de pessoas que ensina a todos sobre como cuidar do planeta. Eles representam a conscientização e a união para combater as mudanças climáticas, agindo contra todos os inimigos, mas com menos força.",
+      "target": "Todos os inimigos, mas com menos força",
+      "className": "EcoPatrulha",
+      "spriteFolder": "ecopatrulha",
+      "attributes": {
+        "attack": 5,
+        "health": 45,
+        "attackSpeed": 1.5,
+        "price": 150
+      }
+    },
+    {
+      "id": 7,
+      "name": "Carro Poluente",
+      "type": "Inimigo",
+      "image": "assets/images/characters/CarroGasolina.png",
+      "description": "Este carro, assim como outros meios de transporte movidos pela queima de combustíveis fósseis, solta gases que poluem o ar. Usar muitos carros assim faz com que mais gases que prendem o calor na Terra sejam liberados, contribuindo para o aquecimento global. É um transporte que não ajuda o planeta.",
+      "main_defense": "Ônibus Elétrico",
+      "className": "CarroPoluente",
+      "spriteFolder": "carro",
+      "attributes": {
+        "health": 65,
+        "attack": 12,
+        "weakAgainst": [6, 8],
+        "attackSpeed": 1.5,
+        "moveSpeed": 0.1
+      }
+    },
+    {
+      "id": 8,
+      "name": "Ônibus Elétrico",
+      "type": "Defesa",
+      "image": "assets/images/characters/CarroEletrico.png",
+      "description": "Este ônibus moderno não usa gasolina e não solta fumaça! Ele é um exemplo de transporte sustentável, que ajuda a diminuir a poluição do ar e a proteger o planeta. Outras formas de transporte sustentável são andar a pé, bicicletas, e qualquer outro modo que não libere gases poluentes!",
+      "target": "Carro Poluente",
+      "className": "OnibusEletrico",
+      "spriteFolder": "onibus",
+      "attributes": {
+        "attack": 10,
+        "health": 60,
+        "attackSpeed": 1.5,
+        "price": 100
+      }
     }
-  },
-  {
-    "id": 2,
-    "name": "Hélice Eólica",
-    "type": "Defesa",
-    "image": "assets/images/characters/HeliceEolica.png",
-    "description": "Esta hélice gigante usa a força do vento para criar energia elétrica, sem soltar fumaça! Ela representa todas as energias limpas, como a solar (vem do sol) e a hidrelétrica (vem da água), que são boas para o planeta porque ajudam a combater a poluição gerada pelas Chaminés Poluentes com a queima de combustíveis fósseis.",
-    "target": "Chaminé Poluente",
-    "className": "HeliceEolica",
-    "spriteFolder": "heliceEolica",
-    "attributes": {
-      "attack": 10,
-      "health": 70,
-      "attackSpeed": 2.0,
-      "price": 100
+  ],
+  "levelWaves": [
+    {
+      "level": 1,
+      "waves": [
+        {
+          "waveNumber": 1,
+          "enemies": [
+            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 0},
+            {"type": "ChaminePoluente", "lane": 4, "spawnTime": 4.0},
+            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 7.0},
+            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 10.0},
+            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 12.0},
+            {"type": "ChaminePoluente", "lane": 3, "spawnTime": 16.0}
+          ]
+        },
+        {
+          "waveNumber": 2,
+          "enemies": [
+            {"type": "ChaminePoluente", "lane": 3, "spawnTime": 0},
+            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 4.0},
+            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 7.0},
+            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 10.0},
+            {"type": "ChaminePoluente", "lane": 4, "spawnTime": 12.0},
+            {"type": "ChaminePoluente", "lane": 4, "spawnTime": 16.0}
+          ]
+        },
+        {
+          "waveNumber": 3,
+          "enemies": [
+            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 0},
+            {"type": "ChaminePoluente", "lane": 4, "spawnTime": 4.0},
+            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 7.0},
+            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 10.0},
+            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 12.0},
+            {"type": "ChaminePoluente", "lane": 3, "spawnTime": 16.0}
+          ]
+        },
+        {
+          "waveNumber": 4,
+          "enemies": [
+            {"type": "ChaminePoluente", "lane": 3, "spawnTime": 0},
+            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 4.0},
+            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 7.0},
+            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 10.0},
+            {"type": "ChaminePoluente", "lane": 4, "spawnTime": 12.0},
+            {"type": "ChaminePoluente", "lane": 4, "spawnTime": 16.0}
+          ]
+        },
+        {
+          "waveNumber": 5,
+          "enemies": [
+            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 0},
+            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 4.0},
+            {"type": "ChaminePoluente", "lane": 4, "spawnTime": 7.0},
+            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 10.0},
+            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 12.0},
+            {"type": "ChaminePoluente", "lane": 3, "spawnTime": 16.0}
+          ]
+        },
+        {
+          "waveNumber": 6,
+          "enemies": [
+            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 0},
+            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 4.0},
+            {"type": "ChaminePoluente", "lane": 4, "spawnTime": 7.0},
+            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 10.0},
+            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 12.0},
+            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 16.0}
+          ]
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "waves": [
+        {
+          "waveNumber": 1,
+          "enemies": [
+            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 0},
+            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 4.0},
+            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 7.0},
+            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 10.0},
+            {"type": "MachadoDesmatador", "lane": 1, "spawnTime": 12.0},
+            {"type": "MachadoDesmatador", "lane": 3, "spawnTime": 16.0}
+          ]
+        },
+        {
+          "waveNumber": 2,
+          "enemies": [
+            {"type": "MachadoDesmatador", "lane": 3, "spawnTime": 0},
+            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 4.0},
+            {"type": "MachadoDesmatador", "lane": 0, "spawnTime": 7.0},
+            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 10.0},
+            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 12.0},
+            {"type": "ChaminePoluente", "lane": 4, "spawnTime": 16.0}
+          ]
+        },
+        {
+          "waveNumber": 3,
+          "enemies": [
+            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 0},
+            {"type": "ChaminePoluente", "lane": 4, "spawnTime": 4.0},
+            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 7.0},
+            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 10.0},
+            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 12.0},
+            {"type": "ChaminePoluente", "lane": 3, "spawnTime": 16.0}
+          ]
+        },
+        {
+          "waveNumber": 4,
+          "enemies": [
+            {"type": "MachadoDesmatador", "lane": 3, "spawnTime": 0},
+            {"type": "MachadoDesmatador", "lane": 1, "spawnTime": 4.0},
+            {"type": "MachadoDesmatador", "lane": 0, "spawnTime": 7.0},
+            {"type": "MachadoDesmatador", "lane": 2, "spawnTime": 10.0},
+            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 12.0},
+            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 16.0}
+          ]
+        },
+        {
+          "waveNumber": 5,
+          "enemies": [
+            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 0},
+            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 4.0},
+            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 7.0},
+            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 10.0},
+            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 12.0},
+            {"type": "MachadoDesmatador", "lane": 3, "spawnTime": 16.0}
+          ]
+        },
+        {
+          "waveNumber": 6,
+          "enemies": [
+            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 0},
+            {"type": "MachadoDesmatador", "lane": 0, "spawnTime": 4.0},
+            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 7.0},
+            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 10.0},
+            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 12.0},
+            {"type": "MachadoDesmatador", "lane": 1, "spawnTime": 16.0}
+          ]
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "waves": [
+        {
+          "waveNumber": 1,
+          "enemies": [
+            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 0},
+            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 4.0},
+            {"type": "CarroPoluente", "lane": 2, "spawnTime": 7.0},
+            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 10.0},
+            {"type": "MachadoDesmatador", "lane": 1, "spawnTime": 12.0},
+            {"type": "MachadoDesmatador", "lane": 3, "spawnTime": 16.0}
+          ]
+        },
+        {
+          "waveNumber": 2,
+          "enemies": [
+            {"type": "MachadoDesmatador", "lane": 3, "spawnTime": 0},
+            {"type": "CarroPoluente", "lane": 1, "spawnTime": 4.0},
+            {"type": "MachadoDesmatador", "lane": 0, "spawnTime": 7.0},
+            {"type": "CarroPoluente", "lane": 2, "spawnTime": 10.0},
+            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 12.0},
+            {"type": "CarroPoluente", "lane": 4, "spawnTime": 16.0}
+          ]
+        },
+        {
+          "waveNumber": 3,
+          "enemies": [
+            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 0},
+            {"type": "ChaminePoluente", "lane": 4, "spawnTime": 4.0},
+            {"type": "CarroPoluente", "lane": 2, "spawnTime": 7.0},
+            {"type": "CarroPoluente", "lane": 0, "spawnTime": 10.0},
+            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 12.0},
+            {"type": "CarroPoluente", "lane": 3, "spawnTime": 16.0}
+          ]
+        },
+        {
+          "waveNumber": 4,
+          "enemies": [
+            {"type": "MachadoDesmatador", "lane": 3, "spawnTime": 0},
+            {"type": "CarroPoluente", "lane": 1, "spawnTime": 4.0},
+            {"type": "CarroPoluente", "lane": 0, "spawnTime": 7.0},
+            {"type": "MachadoDesmatador", "lane": 2, "spawnTime": 10.0},
+            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 12.0},
+            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 16.0}
+          ]
+        },
+        {
+          "waveNumber": 5,
+          "enemies": [
+            {"type": "CarroPoluente", "lane": 2, "spawnTime": 0},
+            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 4.0},
+            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 7.0},
+            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 10.0},
+            {"type": "CarroPoluente", "lane": 1, "spawnTime": 12.0},
+            {"type": "MachadoDesmatador", "lane": 3, "spawnTime": 16.0}
+          ]
+        },
+        {
+          "waveNumber": 6,
+          "enemies": [
+            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 0},
+            {"type": "MachadoDesmatador", "lane": 0, "spawnTime": 4.0},
+            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 7.0},
+            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 10.0},
+            {"type": "CarroPoluente", "lane": 1, "spawnTime": 12.0},
+            {"type": "MachadoDesmatador", "lane": 1, "spawnTime": 16.0}
+          ]
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "waves": [
+        {
+          "waveNumber": 1,
+          "enemies": [
+            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 0},
+            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 4.0},
+            {"type": "CarroPoluente", "lane": 2, "spawnTime": 7.0},
+            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 10.0},
+            {"type": "MachadoDesmatador", "lane": 1, "spawnTime": 12.0},
+            {"type": "MachadoDesmatador", "lane": 3, "spawnTime": 16.0}
+          ]
+        },
+        {
+          "waveNumber": 2,
+          "enemies": [
+            {"type": "MachadoDesmatador", "lane": 3, "spawnTime": 0},
+            {"type": "CarroPoluente", "lane": 1, "spawnTime": 4.0},
+            {"type": "MachadoDesmatador", "lane": 0, "spawnTime": 7.0},
+            {"type": "CarroPoluente", "lane": 2, "spawnTime": 10.0},
+            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 12.0},
+            {"type": "CarroPoluente", "lane": 4, "spawnTime": 16.0}
+          ]
+        },
+        {
+          "waveNumber": 3,
+          "enemies": [
+            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 0},
+            {"type": "ChaminePoluente", "lane": 4, "spawnTime": 4.0},
+            {"type": "CarroPoluente", "lane": 2, "spawnTime": 7.0},
+            {"type": "CarroPoluente", "lane": 0, "spawnTime": 10.0},
+            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 12.0},
+            {"type": "CarroPoluente", "lane": 3, "spawnTime": 16.0}
+          ]
+        },
+        {
+          "waveNumber": 4,
+          "enemies": [
+            {"type": "MachadoDesmatador", "lane": 3, "spawnTime": 0},
+            {"type": "CarroPoluente", "lane": 1, "spawnTime": 4.0},
+            {"type": "CarroPoluente", "lane": 0, "spawnTime": 7.0},
+            {"type": "MachadoDesmatador", "lane": 2, "spawnTime": 10.0},
+            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 12.0},
+            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 16.0}
+          ]
+        },
+        {
+          "waveNumber": 5,
+          "enemies": [
+            {"type": "CarroPoluente", "lane": 2, "spawnTime": 0},
+            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 4.0},
+            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 7.0},
+            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 10.0},
+            {"type": "CarroPoluente", "lane": 1, "spawnTime": 12.0},
+            {"type": "MachadoDesmatador", "lane": 3, "spawnTime": 16.0}
+          ]
+        },
+        {
+          "waveNumber": 6,
+          "enemies": [
+            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 0},
+            {"type": "MachadoDesmatador", "lane": 0, "spawnTime": 4.0},
+            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 7.0},
+            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 10.0},
+            {"type": "CarroPoluente", "lane": 1, "spawnTime": 12.0},
+            {"type": "MachadoDesmatador", "lane": 1, "spawnTime": 16.0}
+          ]
+        }
+      ]
     }
-  },
-  {
-    "id": 3,
-    "name": "Painel Solar",
-    "type": "Defesa",
-    "image": "assets/images/characters/PainelSolarAcordado.png",
-    "description": "Este painel solar capta a energia do sol para nos dar solzinhos especiais. Esses 'solzinhos' são como moedas que você usa para comprar suas defesas e proteger o planeta. Ele não causa dano, mas é essencial para ter mais defesas!",
-    "target": "Produção de solzinhos",
-    "className": "PainelSolar",
-    "spriteFolder": "painelSolar",
-    "attributes": {
-      "attack": 0,
-      "health": 20,
-      "attackSpeed": 0,
-      "price": 50
-    }
-  },
-  {
-    "id": 4,
-    "name": "Machado Desmatador",
-    "type": "Inimigo",
-    "image": "assets/images/characters/Machado.png",
-    "description": "Este machado representa o desmatamento das florestas. As árvores são importantes porque absorvem o gás que esquenta o planeta. Quando elas são cortadas, esse gás fica no ar, piorando as mudanças climáticas.",
-    "main_defense": "Árvore Protetora",
-    "className": "MachadoDesmatador",
-    "spriteFolder": "machado",
-    "attributes": {
-      "health": 50,
-      "attack": 10,
-      "weakAgainst": [6, 5],
-      "attackSpeed": 1.5,
-      "moveSpeed": 0.4
-    }
-  },
-  {
-    "id": 5,
-    "name": "Árvore Protetora",
-    "type": "Defesa",
-    "image": "assets/images/characters/Arvore.png",
-    "description": "Esta árvore ajuda a manter o ar limpo e a natureza protegida. Ela representa o plantio de novas árvores e a conservação das florestas, que são casas para muitos animais e importantes para o equilíbrio do clima.",
-    "target": "Machado Desmatador",
-    "className": "ArvoreProtetora",
-    "spriteFolder": "arvore",
-    "attributes": {
-      "attack": 15,
-      "health": 80,
-      "attackSpeed": 3.0,
-      "price": 200
-    }
-  },
-  {
-    "id": 6,
-    "name": "EcoPatrulha",
-    "type": "Defesa",
-    "image": "assets/images/characters/EcoPatrulha.png",
-    "description": "A EcoPatrulha é um grupo de pessoas que ensina a todos sobre como cuidar do planeta. Eles representam a conscientização e a união para combater as mudanças climáticas, agindo contra todos os inimigos, mas com menos força.",
-    "target": "Todos os inimigos, mas com menos força",
-    "className": "EcoPatrulha",
-    "spriteFolder": "ecopatrulha",
-    "attributes": {
-      "attack": 5,
-      "health": 45,
-      "attackSpeed": 1.5,
-      "price": 150
-    }
-  },
-  {
-    "id": 7,
-    "name": "Carro Poluente",
-    "type": "Inimigo",
-    "image": "assets/images/characters/CarroGasolina.png",
-    "description": "Este carro, assim como outros meios de transporte movidos pela queima de combustíveis fósseis, solta gases que poluem o ar. Usar muitos carros assim faz com que mais gases que prendem o calor na Terra sejam liberados, contribuindo para o aquecimento global. É um transporte que não ajuda o planeta.",
-    "main_defense": "Ônibus Elétrico",
-    "className": "CarroPoluente",
-    "spriteFolder": "carro",
-    "attributes": {
-      "health": 65,
-      "attack": 12,
-      "weakAgainst": [6, 8],
-      "attackSpeed": 1.5,
-      "moveSpeed": 0.4
-    }
-  },
-  {
-    "id": 8,
-    "name": "Ônibus Elétrico",
-    "type": "Defesa",
-    "image": "assets/images/characters/CarroEletrico.png",
-    "description": "Este ônibus moderno não usa gasolina e não solta fumaça! Ele é um exemplo de transporte sustentável, que ajuda a diminuir a poluição do ar e a proteger o planeta. Outras formas de transporte sustentável são andar a pé, bicicletas, e qualquer outro modo que não libere gases poluentes!",
-    "target": "Carro Poluente",
-    "className": "OnibusEletrico",
-    "spriteFolder": "onibus",
-    "attributes": {
-      "attack": 10,
-      "health": 60,
-      "attackSpeed": 1.5,
-      "price": 100
-    }
-  }
-]
+  ]
 }
