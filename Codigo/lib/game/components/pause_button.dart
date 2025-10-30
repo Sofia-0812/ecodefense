@@ -16,7 +16,7 @@ class PauseButtonOverlay extends StatelessWidget {
       right: 20,
       child: GestureDetector(
         onTap: () {
-          //game.pauseEngine();
+          game.pauseEngine();
           game.overlays.add('pause_menu');
           game.overlays.remove('pause_button');
           musica.pause();
