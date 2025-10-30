@@ -1,19 +1,25 @@
 import 'package:flame/components.dart';
 import 'package:ecodefense/game/actors/enemy/enemy_actors.dart';
-import 'dart:math';
 
-/// Representa uma onda de inimigos
-class EnemyWave {
-  final String enemyType;
-  final int count;
-  final double interval;
-  final List<int> lanes;
+class EnemySpawn {
+  final String type;
+  final int lane;
+  final double spawnTime;
   
-  EnemyWave({
-    required this.enemyType,
-    required this.count,
-    required this.interval,
-    required this.lanes,
+  EnemySpawn({
+    required this.type,
+    required this.lane,
+    required this.spawnTime,
+  });
+}
+
+class Wave {
+  final int waveNumber;
+  final List<EnemySpawn> enemies;
+  
+  Wave({
+    required this.waveNumber,
+    required this.enemies,
   });
 }
 
@@ -22,173 +28,133 @@ class WaveManager extends Component with HasGameRef {
   final List<Map<String, dynamic>> availableEnemies;
   final Vector2 gridOffsetTiles;
   final double cellSize;
+  final int level;
+  final List<dynamic> levelWavesData;
 
-  int level = 1;
-  List<EnemyWave> waves = [];
+  List<Wave> waves = [];
   int currentWaveIndex = 0;
-  int enemiesSpawned = 0;
-  double spawnTimer = 0;
+  int currentEnemyIndex = 0;
+  double waveTimer = 0;
   bool waveActive = false;
-  final Random random = Random();
   
   WaveManager({
     required this.availableEnemies,
     required this.gridOffsetTiles,
+    required this.level,
+    required this.levelWavesData,
     this.cellSize = 32 * 3,
   });
   
   @override
   Future<void> onLoad() async{
     await super.onLoad();
-    _createExampleWaves();
+    _loadWaves();
+  }
+
+  @override
+  void update(double dt){
+    super.update(dt);
+    
+    if(!waveActive || currentWaveIndex >= waves.length){
+      return;
+    }
+    
+    final currentWave = waves[currentWaveIndex];
+    waveTimer += dt;
+    
+    while(currentEnemyIndex < currentWave.enemies.length){
+      final enemySpawn = currentWave.enemies[currentEnemyIndex];
+      
+      if(waveTimer >= enemySpawn.spawnTime){
+        _spawnEnemy(enemySpawn);
+        currentEnemyIndex++;
+      }else{
+        break;
+      }
+    }
+    
+    if(currentEnemyIndex >= currentWave.enemies.length){
+      waveActive = false;
+      currentWaveIndex++;
+      currentEnemyIndex = 0;
+      waveTimer = 0;
+      
+      print('Wave ${currentWave.waveNumber} completa!');
+      
+      Future.delayed(const Duration(seconds: 7), () {
+        startNextWave();
+      });
+    }
   }
   
-  void _createExampleWaves(){
+  void _loadWaves(){
+    
+    final currentLevelWaves = levelWavesData.firstWhere(
+      (data) => data['level'] == level,
+      orElse: () => null,
+    );
 
-    if(level == 1){
-
-      double interval = 4.5;
-
-      for(int i = 0;i < 6;i++){
-
-        String nome = 'ChaminePoluente';
-        int count = Random().nextInt(8) + 2;
-
-        if(interval > 2.0){
-          interval -= 0.5;
-        }
-
-        waves.add(EnemyWave(enemyType: nome, count: count, interval: interval, lanes: [0, 1, 2, 3, 4]));
-
-      }
-
-    }else if(level == 2){
-
-      double interval = 4.5;
-      List<String> nomes = ['MachadoDesmatador', 'ChaminePoluente'];
-
-      for(int i = 0;i < 6;i++){
-
-        int aux = Random().nextInt(1);
-        String nome = nomes.removeAt(aux);
-        int count = Random().nextInt(8) + 2;
-
-        if(interval > 2.0){
-          interval -= 0.5;
-        }
-
-        waves.add(EnemyWave(enemyType: nome, count: count, interval: interval, lanes: [0, 1, 2, 3, 4]));
-
-      }
-
-    }else if(level == 3){
-
-      double interval = 4.5;
-      List<String> nomes = ['MachadoDesmatador', 'ChaminePoluente', 'CarroPoluente'];
-
-      for(int i = 0;i < 6;i++){
-
-        int aux = Random().nextInt(2);
-        String nome = nomes.removeAt(aux);
-        int count = Random().nextInt(8) + 2;
-
-        if(interval > 2.0){
-          interval -= 0.5;
-        }
-
-        waves.add(EnemyWave(enemyType: nome, count: count, interval: interval, lanes: [0, 1, 2, 3, 4]));
-
-      }
-
+    if(currentLevelWaves == null){
+      print('Waves para level $level não encontradas!');
+      return;
     }
 
-  }
-  
-  void loadWavesFromLevel(List<dynamic> wavesData){
-
-    waves.clear();
+    final wavesData = currentLevelWaves['waves'] as List;
     
     for(var waveData in wavesData){
-      waves.add(EnemyWave(
-        enemyType: waveData['enemyType'],
-        count: waveData['count'],
-        interval: waveData['interval'].toDouble(),
-        lanes: List<int>.from(waveData['lanes']),
-      ));
+      final enemiesData = waveData['enemies'] as List;
+      
+      List<EnemySpawn> enemies = enemiesData.map((enemyData){
+        return EnemySpawn(
+          type: enemyData['type'],
+          lane: enemyData['lane'],
+          spawnTime: enemyData['spawnTime'].toDouble(),
+        );
+      }).toList();
+      
+      waves.add(Wave(waveNumber: waveData['waveNumber'], enemies: enemies,));
     }
+
+    print('${waves.length} waves carregadas para o level $level');
 
   }
   
   void startNextWave(){
     if(currentWaveIndex >= waves.length){
+      print('Todas as waves completadas!');
       return;
     }
     
     waveActive = true;
-    enemiesSpawned = 0;
-    spawnTimer = 0;
-
+    waveTimer = 0;
+    currentEnemyIndex = 0;
+    print('Iniciando wave ${waves[currentWaveIndex].waveNumber}');
   }
   
-  @override
-  void update(double dt){
-
-    super.update(dt);
-    
-    if (!waveActive) return;
-    if (currentWaveIndex >= waves.length) return;
-    
-    final currentWave = waves[currentWaveIndex];
-    
-    spawnTimer += dt;
-    
-    if(spawnTimer >= currentWave.interval && enemiesSpawned < currentWave.count){
-      _spawnEnemy(currentWave);
-      enemiesSpawned++;
-      spawnTimer = 0;
-    }
-    
-    if(enemiesSpawned >= currentWave.count){
-      waveActive = false;
-      currentWaveIndex++;
-
-      Future.delayed(const Duration(seconds: 5), () {
-        if(mounted as bool){
-          startNextWave();
-        }
-      });
-
-    }
-
-  }
-  
-  void _spawnEnemy(EnemyWave wave){
-
-    final lane = wave.lanes[random.nextInt(wave.lanes.length)];
-    
+  void _spawnEnemy(EnemySpawn enemySpawn){
     final enemyData = availableEnemies.firstWhere(
-      (enemy) => enemy['className'] == wave.enemyType,
+      (enemy) => enemy['className'] == enemySpawn.type,
       orElse: () => <String, dynamic>{},
     );
     
     if(enemyData.isEmpty){
-      print('Inimigo ${wave.enemyType} não encontrado no JSON!');
+      print('Inimigo ${enemySpawn.type} não encontrado no JSON!');
       return;
     }
     
-    final gridPosition = Vector2(8, lane.toDouble());
+    final gridPosition = Vector2(9, enemySpawn.lane.toDouble());
     
-    try {
+    try{
       final enemy = EnemyActor.createFromData(
         enemyData,
         gridPosition,
         gridOffsetTiles,
-        lane,
+        enemySpawn.lane,
       );
       
       parent?.add(enemy);
-      print('Inimigo ${wave.enemyType} spawnado na raia $lane');
-    } catch (e) {
+      print('Inimigo ${enemySpawn.type} spawnado na lane ${enemySpawn.lane}');
+    }catch(e){
       print('Erro ao criar inimigo: $e');
     }
   }
@@ -199,8 +165,8 @@ class WaveManager extends Component with HasGameRef {
   
   void reset(){
     currentWaveIndex = 0;
-    enemiesSpawned = 0;
-    spawnTimer = 0;
+    currentEnemyIndex = 0;
+    waveTimer = 0;
     waveActive = false;
   }
   

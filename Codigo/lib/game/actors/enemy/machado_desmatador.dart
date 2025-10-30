@@ -15,7 +15,7 @@ class MachadoDesmatador extends EnemyActor {
   Future<void> loadSprite() async{
 
     try{
-      sprite = await Sprite.load('actors/enemies/$spriteFolder/idle.png');
+      sprite = await Sprite.load('actors/enemies/$spriteFolder/idle.PNG');
       size = Vector2.all(cellSize * 0.8);
       debugPrint('Sprite carregado: actors/enemies/$spriteFolder/idle.png');
     }catch(e){
@@ -26,7 +26,7 @@ class MachadoDesmatador extends EnemyActor {
 
   @override
   void updateBehavior(double dt){
-    // Comportamento específico do machado
+    //Comportamento específico do machado
   }
   
 }

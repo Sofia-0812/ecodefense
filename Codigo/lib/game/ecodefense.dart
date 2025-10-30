@@ -19,6 +19,7 @@ class MyGame extends FlameGame {
 
   List<Map<String, dynamic>> availableEnemies = [];
   List<Map<String, dynamic>> availableDefenses = [];
+  List<dynamic> levelWavesData = [];
   int? selectedDefenseIndex; // Índice do personagem selecionado
   List<DefenseActor> placedDefenses = []; // Personagens já colocados no mapa
 
@@ -53,6 +54,8 @@ class MyGame extends FlameGame {
     waveManager = WaveManager(
       availableEnemies: availableEnemies,
       gridOffsetTiles: Vector2(7, 4),
+      level: levelIndex,
+      levelWavesData: levelWavesData
     );
     add(waveManager);
 
@@ -62,7 +65,7 @@ class MyGame extends FlameGame {
 
     musica.playMapMusic();
 
-    Future.delayed(const Duration(seconds: 3), () {
+    Future.delayed(const Duration(seconds: 5), () {
       print("#####################Chamando Wave!#####################");
       waveManager.startNextWave();
     });
@@ -132,6 +135,7 @@ class MyGame extends FlameGame {
       // Pega os dados das fases
       final levels = List<Map<String, dynamic>>.from(jsonData['levels']);
       final characters = List<Map<String, dynamic>>.from(jsonData['characters']);
+      levelWavesData = jsonData['levelWaves'];
       
       // Encontra a fase atual
       final currentLevel = levels.firstWhere(

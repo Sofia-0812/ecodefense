@@ -26,7 +26,7 @@ class ChaminePoluente extends EnemyActor {
 
   @override
   void updateBehavior(double dt){
-    // Comportamento específico da chaminé (ex: animação de fumaça)
+    //Comportamento específico da chaminé
   }
   
 }

@@ -4,14 +4,13 @@ import 'package:ecodefense/game/actors/enemy/machado_desmatador.dart';
 import 'package:ecodefense/game/actors/enemy/carro_poluente.dart';
 import 'package:ecodefense/game/actors/defense/defense_actors.dart';
 
-/// Classe base abstrata para todos os personagens inimigos
 abstract class EnemyActor extends SpriteComponent with HasGameRef {
 
   final Vector2 gridPosition;
   final Map data;
   final double cellSize;
   final Vector2 gridOffsetTiles;
-  final int lane; // Qual lane o inimigo está (0-4)
+  final int lane;
   
   late final String name;
   late final String mainDefense;
@@ -52,17 +51,15 @@ abstract class EnemyActor extends SpriteComponent with HasGameRef {
   
   @override
   Future<void> onLoad() async{
-
     await super.onLoad();
     await loadSprite();
     
-    // Posiciona o inimigo no final da raia (direita)
+    //Posiciona o inimigo no final da raia
     position = Vector2(
       (gridOffsetTiles.x + gridPosition.x * 3 + 1.5) * (cellSize / 3),
       (gridOffsetTiles.y + gridPosition.y * 3 + 1.5) * (cellSize / 3),
     );
     anchor = Anchor.center;
-
   }
   
   Future<void> loadSprite();
@@ -75,7 +72,6 @@ abstract class EnemyActor extends SpriteComponent with HasGameRef {
     super.update(dt);
     
     if(isMoving){
-
       position.x -= moveSpeed * cellSize * dt;
       
       // Verifica se o inimigo chegou no fim
@@ -84,17 +80,14 @@ abstract class EnemyActor extends SpriteComponent with HasGameRef {
       }
 
     }else{
-
       attackCooldown -= dt;
       if(attackCooldown <= 0 && targetDefense != null){
         attackDefense();
         attackCooldown = attackSpeed;
       }
-
     }
-    
+
     checkDefenseCollision();
-    
     updateBehavior(dt);
 
   }
@@ -132,10 +125,9 @@ abstract class EnemyActor extends SpriteComponent with HasGameRef {
   void attackDefense(){
 
     if(targetDefense != null && targetDefense!.parent != null){
-
-      // targetDefense!.takeDamage(attack);
+      //targetDefense!.takeDamage(attack);
       
-      // Se a defesa morreu, volta a andar
+      //Se a defesa morreu, volta a andar
       if(targetDefense!.health <= 0){
         isMoving = true;
         targetDefense = null;
@@ -147,7 +139,7 @@ abstract class EnemyActor extends SpriteComponent with HasGameRef {
   
   void takeDamage(int damage, int attackerId){
 
-    // Só recebe dano da sua fraquesa
+    //Só recebe dano da sua fraquesa
     if(weakAgainst.contains(attackerId)){
       health -= damage;
     }
@@ -163,7 +155,7 @@ abstract class EnemyActor extends SpriteComponent with HasGameRef {
     removeFromParent();
   }
   
-  // lógica de perder o jogo a combinar
+  //Lógica de perder o jogo a combinar
   void onReachEnd(){
     removeFromParent();
   }
@@ -202,4 +194,5 @@ abstract class EnemyActor extends SpriteComponent with HasGameRef {
         throw Exception('Inimigo desconhecido: $className');
     }
   }
+  
 }
