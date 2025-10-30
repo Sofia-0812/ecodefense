@@ -4,6 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:ecodefense/game/ecodefense.dart';
+import 'package:ecodefense/game/components/quiz_metrics.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 
 // --- Prefetch manager (kept in this file so quiz logic stays in quiz layer) ---
 Future<Map<String, dynamic>>? _prefetchFuture;
@@ -140,24 +144,77 @@ class _QuizMenuOverlayState extends State<QuizMenuOverlay> {
     }
   }
 
+  //Método para salvar as métricas para mostrar no perfil do usu
+  Future<void> _salvarMetricasNoFirebase() async {
+  try {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      debugPrint('Nenhum usuário logado! Não foi possível salvar métricas.');
+      return;
+    }
+
+    debugPrint('Salvando métricas do usuário: ${user.uid}');
+
+    final metrics = QuizMetrics.getMetrics();
+
+    final firestore = FirebaseFirestore.instance;
+    final userRef = firestore.collection('users').doc(user.uid);
+
+    await userRef.set({
+      'quizMetrics': {
+        'answered': metrics['answered'],
+        'correct': metrics['correct'],
+        'incorrect': metrics['incorrect'],
+        'updatedAt': FieldValue.serverTimestamp(),
+      },
+    }, SetOptions(merge: true));
+
+    debugPrint('Métricas salvas com sucesso para UID ${user.uid}');
+  } catch (e) {
+    debugPrint('Erro ao salvar métricas no Firebase: $e');
+  }
+}
+
+
+
   void _verificarResposta(String letra, String correta) {
     if (_alternativaSelecionada != null) return; // evita múltiplas seleções
 
+    // Atualiza métricas locais (in-memory)
+    try {
+      QuizMetrics.incrementAnswered();
+    } catch (e) {
+      debugPrint('Erro incrementando contador de respondidas: $e');
+    }
+
+    final bool acertou = letra == correta;
+    try {
+      if (acertou) {
+        QuizMetrics.incrementCorrect();
+      } else {
+        QuizMetrics.incrementIncorrect();
+      }
+    } catch (e) {
+      debugPrint('Erro incrementando contador de acertos/erros: $e');
+    }
+
     setState(() {
       _alternativaSelecionada = letra;
-      if (letra == correta) {
+      if (acertou) {
         _feedback = 'Correto! 🎉';
         widget.game.increaseMoney(100);
       } else {
         _feedback = 'Errou! A resposta correta é $correta.';
       }
     });
+
     // marca quiz como usado localmente (impede reuso nesta fase)
     try {
       markQuizAsUsedLocal();
     } catch (e) {
       debugPrint('Erro marcando quiz como usado: $e');
     }
+    _salvarMetricasNoFirebase();
   }
 
   @override

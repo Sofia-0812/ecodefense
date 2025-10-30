@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ecodefense/screens/start_screen.dart';
+import 'package:ecodefense/game/components/quiz_metrics.dart';
 
 class PerfilScreen extends StatefulWidget {
   const PerfilScreen({super.key});
@@ -25,6 +26,11 @@ class _PerfilScreenState extends State<PerfilScreen> {
   bool _isLoading = true;
   String _errorMessage = '';
   User? _currentUser;
+
+  // Métricas do quiz (vindas do Firestore)
+  int _quizAnswered = 0;
+  int _quizCorrect = 0;
+  bool _showMetrics = false;
 
   @override
   void initState() {
@@ -62,10 +68,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
 
       _emailController.text = _currentUser!.email ?? '';
 
-      final doc = await _firestore
-          .collection('users')
-          .doc(_currentUser!.uid)
-          .get();
+      final doc = await _firestore.collection('users').doc(_currentUser!.uid).get();
       if (!doc.exists) {
         setState(() {
           _errorMessage = 'Dados do usuário não encontrados';
@@ -76,6 +79,18 @@ class _PerfilScreenState extends State<PerfilScreen> {
 
       final data = doc.data()!;
       _nomeController.text = data['name'] ?? '';
+
+      // Carrega métricas do Firebase se existirem
+      if (data['quizMetrics'] != null) {
+        final metrics = Map<String, dynamic>.from(data['quizMetrics']);
+        _quizAnswered = metrics['answered'] ?? 0;
+        _quizCorrect = metrics['correct'] ?? 0;
+      } else {
+        // fallback local, se ainda não estiver salvo no Firestore
+        final local = QuizMetrics.getMetrics();
+        _quizAnswered = local['answered'] ?? 0;
+        _quizCorrect = local['correct'] ?? 0;
+      }
 
       setState(() {
         _isLoading = false;
@@ -102,13 +117,10 @@ class _PerfilScreenState extends State<PerfilScreen> {
     try {
       setState(() => _isLoading = true);
 
-      // Reautenticação se alterar email ou senha
+      // Reautenticação
       if (novoEmail != user.email || novaSenha.isNotEmpty) {
         if (senhaAtual.isEmpty) {
-          _showSnackBar(
-            'Senha atual é necessária para alterar email/senha',
-            isError: true,
-          );
+          _showSnackBar('Senha atual é necessária para alterar email/senha', isError: true);
           setState(() => _isLoading = false);
           return;
         }
@@ -133,7 +145,6 @@ class _PerfilScreenState extends State<PerfilScreen> {
       _confirmarSenhaController.clear();
 
       _showSnackBar('Alterações salvas com sucesso!');
-
       await _loadUserData();
     } on FirebaseAuthException catch (e) {
       String msg;
@@ -173,9 +184,8 @@ class _PerfilScreenState extends State<PerfilScreen> {
             fontSize: isSmallScreen ? 16 : 18,
           ),
         ),
-        backgroundColor: isError
-            ? Colors.red
-            : const Color.fromARGB(255, 129, 193, 97),
+        backgroundColor:
+            isError ? Colors.red : const Color.fromARGB(255, 129, 193, 97),
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
       ),
@@ -208,11 +218,9 @@ class _PerfilScreenState extends State<PerfilScreen> {
           labelText: label,
           hintText: hint,
           prefixIcon: prefixIcon != null
-              ? Icon(
-                  prefixIcon,
+              ? Icon(prefixIcon,
                   color: const Color.fromARGB(255, 68, 145, 111),
-                  size: isSmallScreen ? 20 : 24,
-                )
+                  size: isSmallScreen ? 20 : 24)
               : null,
           labelStyle: TextStyle(
             fontFamily: 'VT323',
@@ -236,24 +244,6 @@ class _PerfilScreenState extends State<PerfilScreen> {
               color: Color.fromARGB(255, 68, 145, 111),
               width: 2,
             ),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(
-              color: Color.fromARGB(255, 129, 193, 97),
-              width: 2,
-            ),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(
-              color: Color.fromARGB(255, 68, 145, 111),
-              width: 2,
-            ),
-          ),
-          errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: Colors.red, width: 2),
           ),
         ),
       ),
@@ -285,16 +275,8 @@ class _PerfilScreenState extends State<PerfilScreen> {
                     color: const Color.fromARGB(255, 68, 145, 111),
                     width: 4,
                   ),
-                  boxShadow: const [
-                    BoxShadow(
-                      offset: Offset(0, 8),
-                      blurRadius: 20,
-                      color: Colors.black38,
-                    ),
-                  ],
                 ),
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
                       padding: EdgeInsets.all(isSmallScreen ? 12 : 16),
@@ -308,21 +290,11 @@ class _PerfilScreenState extends State<PerfilScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            'Perfil',
-                            style: TextStyle(
-                              fontFamily: 'VT323',
-                              fontSize: isSmallScreen ? 24 : 28,
-                              color: Colors.white,
-                              shadows: const [
-                                Shadow(
-                                  offset: Offset(0, 2),
-                                  blurRadius: 4,
-                                  color: Colors.black45,
-                                ),
-                              ],
-                            ),
-                          ),
+                          Text('Perfil',
+                              style: TextStyle(
+                                  fontFamily: 'VT323',
+                                  fontSize: isSmallScreen ? 24 : 28,
+                                  color: Colors.white)),
                           GestureDetector(
                             onTap: () {
                               if (Navigator.canPop(context)) {
@@ -333,18 +305,17 @@ class _PerfilScreenState extends State<PerfilScreen> {
                               width: 32,
                               height: 32,
                               decoration: BoxDecoration(
-                                color: const Color.fromARGB(255, 184, 129, 88),
+                                color:
+                                    const Color.fromARGB(255, 184, 129, 88),
                                 borderRadius: BorderRadius.circular(16),
                                 border: Border.all(
-                                  color: const Color.fromARGB(255, 137, 83, 41),
+                                  color:
+                                      const Color.fromARGB(255, 137, 83, 41),
                                   width: 2,
                                 ),
                               ),
-                              child: const Icon(
-                                Icons.close,
-                                color: Colors.white,
-                                size: 20,
-                              ),
+                              child: const Icon(Icons.close,
+                                  color: Colors.white, size: 20),
                             ),
                           ),
                         ],
@@ -356,8 +327,11 @@ class _PerfilScreenState extends State<PerfilScreen> {
                         child: Form(
                           key: _formKey,
                           child: Column(
-                            mainAxisSize: MainAxisSize.min,
                             children: [
+                              if (_errorMessage.isNotEmpty)
+                                Text(_errorMessage,
+                                    style:
+                                        const TextStyle(color: Colors.red)),
                               _buildTextField(
                                 controller: _nomeController,
                                 label: 'Nome Completo',
@@ -368,7 +342,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
                                     return 'Por favor, digite seu nome';
                                   }
                                   if (value.length < 2) {
-                                    return 'Nome deve ter pelo menos 2 caracteres';
+                                    return 'Nome muito curto';
                                   }
                                   return null;
                                 },
@@ -381,132 +355,144 @@ class _PerfilScreenState extends State<PerfilScreen> {
                                 keyboardType: TextInputType.emailAddress,
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
-                                    return 'Por favor, digite seu email';
+                                    return 'Digite seu email';
                                   }
                                   if (!RegExp(
-                                    r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
-                                  ).hasMatch(value)) {
-                                    return 'Por favor, digite um email válido';
+                                          r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
+                                      .hasMatch(value)) {
+                                    return 'Email inválido';
                                   }
                                   return null;
                                 },
                               ),
                               _buildTextField(
-                                controller: _senhaAtualController,
-                                label: 'Senha Atual',
-                                hint: 'Obrigatória para alterar email/senha',
-                                prefixIcon: Icons.lock_outline,
-                                obscureText: true,
-                              ),
+                                  controller: _senhaAtualController,
+                                  label: 'Senha Atual',
+                                  hint: 'Obrigatória se alterar email/senha',
+                                  prefixIcon: Icons.lock_outline,
+                                  obscureText: true),
                               _buildTextField(
-                                controller: _novaSenhaController,
-                                label: 'Nova Senha (opcional)',
-                                hint: 'Mínimo de 6 caracteres',
-                                prefixIcon: Icons.lock,
-                                obscureText: true,
-                                validator: (value) {
-                                  if (value != null &&
-                                      value.isNotEmpty &&
-                                      value.length < 6) {
-                                    return 'Senha deve ter pelo menos 6 caracteres';
-                                  }
-                                  return null;
-                                },
-                              ),
+                                  controller: _novaSenhaController,
+                                  label: 'Nova Senha (opcional)',
+                                  prefixIcon: Icons.lock,
+                                  obscureText: true),
                               _buildTextField(
                                 controller: _confirmarSenhaController,
                                 label: 'Confirmar Nova Senha',
-                                hint: 'Digite sua senha novamente',
                                 prefixIcon: Icons.lock_outline,
                                 obscureText: true,
                                 validator: (value) {
                                   if (_novaSenhaController.text.isNotEmpty &&
                                       value != _novaSenhaController.text) {
-                                    return 'As senhas não coincidem';
+                                    return 'Senhas não coincidem';
                                   }
                                   return null;
                                 },
                               ),
                               SizedBox(height: isSmallScreen ? 16 : 20),
-                              
-                              // Botão Salvar Alterações
+                              // Botão de métricas
                               SizedBox(
                                 width: double.infinity,
-                                height: isSmallScreen ? 45 : 50,
-                                child: ElevatedButton(
-                                  onPressed: _onSaveChangesPressed,
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color.fromARGB(
-                                      255,
-                                      129,
-                                      193,
-                                      97,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                      side: const BorderSide(
+                                child: OutlinedButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      _showMetrics = !_showMetrics;
+                                    });
+                                  },
+                                  style: OutlinedButton.styleFrom(
+                                    side: const BorderSide(
                                         color: Color.fromARGB(
-                                          255,
-                                          68,
-                                          145,
-                                          111,
-                                        ),
-                                        width: 3,
-                                      ),
-                                    ),
+                                            255, 68, 145, 111),
+                                        width: 2),
+                                    backgroundColor: Colors.white,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(12)),
                                   ),
                                   child: Text(
-                                    'Salvar Alterações',
+                                    _showMetrics
+                                        ? 'Fechar suas métricas'
+                                        : 'Suas métricas',
                                     style: TextStyle(
                                       fontFamily: 'VT323',
-                                      fontSize: isSmallScreen ? 22 : 24,
-                                      color: Colors.white,
+                                      fontSize:
+                                          isSmallScreen ? 18 : 20,
+                                      color: const Color.fromARGB(
+                                          255, 68, 145, 111),
                                     ),
                                   ),
                                 ),
                               ),
-                              
-                              SizedBox(height: isSmallScreen ? 12 : 16),
-                              
-                              // Botão Sair
-                              SizedBox(
-                                width: double.infinity,
-                                height: isSmallScreen ? 45 : 50,
-                                child: ElevatedButton(
-                                  onPressed: () async {
-                                    await FirebaseAuth.instance.signOut();
-                                    if (!mounted) return;
-                                    Navigator.of(context).pushAndRemoveUntil(
-                                      MaterialPageRoute(
-                                        builder: (_) => const StartScreen(),
+                              if (_showMetrics)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 12),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: _metricCard(
+                                            Icons.help_outline,
+                                            'Perguntas',
+                                            '$_quizAnswered',
+                                            Colors.white,
+                                            const Color.fromARGB(
+                                                255, 68, 145, 111)),
                                       ),
-                                      (route) => false,
-                                    );
-                                  },
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color.fromARGB(
-                                      255,
-                                      200,
-                                      50,
-                                      50,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                      side: const BorderSide(
-                                        color: Color.fromARGB(255, 150, 20, 20),
-                                        width: 3,
+                                      Expanded(
+                                        child: _metricCard(
+                                            Icons.check,
+                                            'Acertos',
+                                            '$_quizCorrect',
+                                            Colors.white,
+                                            const Color.fromARGB(
+                                                255, 129, 193, 97)),
                                       ),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    'Sair',
-                                    style: TextStyle(
-                                      fontFamily: 'VT323',
-                                      fontSize: isSmallScreen ? 22 : 24,
-                                      color: Colors.white,
-                                    ),
+                                      Expanded(
+                                        child: _metricCard(
+                                            Icons.percent,
+                                            'Acerto %',
+                                            _quizAnswered > 0
+                                                ? '${((_quizCorrect * 100) / _quizAnswered).round()}%'
+                                                : '—',
+                                            Colors.white,
+                                            const Color.fromARGB(
+                                                255, 68, 145, 111)),
+                                      ),
+                                    ],
                                   ),
                                 ),
+                              const SizedBox(height: 20),
+                              ElevatedButton(
+                                onPressed: _onSaveChangesPressed,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color.fromARGB(
+                                      255, 129, 193, 97),
+                                ),
+                                child: Text('Salvar Alterações',
+                                    style: TextStyle(
+                                        fontFamily: 'VT323',
+                                        fontSize: 22,
+                                        color: Colors.white)),
+                              ),
+                              const SizedBox(height: 12),
+                              ElevatedButton(
+                                onPressed: () async {
+                                  await FirebaseAuth.instance.signOut();
+                                  if (!mounted) return;
+                                  Navigator.of(context).pushAndRemoveUntil(
+                                    MaterialPageRoute(
+                                        builder: (_) => const StartScreen()),
+                                    (route) => false,
+                                  );
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor:
+                                      const Color.fromARGB(255, 200, 50, 50),
+                                ),
+                                child: Text('Sair',
+                                    style: TextStyle(
+                                        fontFamily: 'VT323',
+                                        fontSize: 22,
+                                        color: Colors.white)),
                               ),
                             ],
                           ),
@@ -516,6 +502,40 @@ class _PerfilScreenState extends State<PerfilScreen> {
                   ],
                 ),
               ),
+      ),
+    );
+  }
+
+  Widget _metricCard(IconData icon, String label, String value,
+      Color textColor, Color bgColor) {
+    final isSmallScreen = MediaQuery.of(context).size.height < 700;
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          color: bgColor,
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: textColor, size: isSmallScreen ? 18 : 20),
+            const SizedBox(height: 8),
+            Text(label,
+                style: TextStyle(
+                    fontFamily: 'VT323',
+                    fontSize: isSmallScreen ? 12 : 14,
+                    color: textColor)),
+            const SizedBox(height: 6),
+            Text(value,
+                style: TextStyle(
+                    fontFamily: 'VT323',
+                    fontSize: isSmallScreen ? 14 : 16,
+                    fontWeight: FontWeight.w700,
+                    color: textColor)),
+          ],
+        ),
       ),
     );
   }
