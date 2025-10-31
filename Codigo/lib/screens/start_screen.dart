@@ -82,7 +82,7 @@ class _StartScreenState extends State<StartScreen>
           children: [
             const Expanded(
               child: Text(
-                'Você não está logado. Entre com sua conta para salvar seus dados permanentemente.',
+                'Você não está logado.',
                 style: TextStyle(
                   fontFamily: 'VT323',
                   fontSize: 18,
