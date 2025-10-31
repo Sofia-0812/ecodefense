@@ -460,39 +460,86 @@ class _PerfilScreenState extends State<PerfilScreen> {
                                     ],
                                   ),
                                 ),
-                              const SizedBox(height: 20),
-                              ElevatedButton(
-                                onPressed: _onSaveChangesPressed,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color.fromARGB(
-                                      255, 129, 193, 97),
-                                ),
-                                child: Text('Salvar Alterações',
+                              SizedBox(height: isSmallScreen ? 16 : 20),
+                              
+                              // Botão Salvar Alterações
+                              SizedBox(
+                                width: double.infinity,
+                                height: isSmallScreen ? 45 : 50,
+                                child: ElevatedButton(
+                                  onPressed: _onSaveChangesPressed,
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color.fromARGB(
+                                      255,
+                                      129,
+                                      193,
+                                      97,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      side: const BorderSide(
+                                        color: Color.fromARGB(
+                                          255,
+                                          68,
+                                          145,
+                                          111,
+                                        ),
+                                        width: 3,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    'Salvar Alterações',
                                     style: TextStyle(
-                                        fontFamily: 'VT323',
-                                        fontSize: 22,
-                                        color: Colors.white)),
+                                      fontFamily: 'VT323',
+                                      fontSize: isSmallScreen ? 22 : 24,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
                               ),
-                              const SizedBox(height: 12),
-                              ElevatedButton(
-                                onPressed: () async {
-                                  await FirebaseAuth.instance.signOut();
-                                  if (!mounted) return;
-                                  Navigator.of(context).pushAndRemoveUntil(
-                                    MaterialPageRoute(
-                                        builder: (_) => const StartScreen()),
-                                    (route) => false,
-                                  );
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor:
-                                      const Color.fromARGB(255, 200, 50, 50),
-                                ),
-                                child: Text('Sair',
+                              
+                              SizedBox(height: isSmallScreen ? 12 : 16),
+                              
+                              // Botão Sair
+                              SizedBox(
+                                width: double.infinity,
+                                height: isSmallScreen ? 45 : 50,
+                                child: ElevatedButton(
+                                  onPressed: () async {
+                                    await FirebaseAuth.instance.signOut();
+                                    if (!mounted) return;
+                                    Navigator.of(context).pushAndRemoveUntil(
+                                      MaterialPageRoute(
+                                        builder: (_) => const StartScreen(),
+                                      ),
+                                      (route) => false,
+                                    );
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color.fromARGB(
+                                      255,
+                                      200,
+                                      50,
+                                      50,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      side: const BorderSide(
+                                        color: Color.fromARGB(255, 150, 20, 20),
+                                        width: 3,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    'Sair',
                                     style: TextStyle(
-                                        fontFamily: 'VT323',
-                                        fontSize: 22,
-                                        color: Colors.white)),
+                                      fontFamily: 'VT323',
+                                      fontSize: isSmallScreen ? 22 : 24,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ],
                           ),
