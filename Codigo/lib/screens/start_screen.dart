@@ -2,7 +2,6 @@ import 'package:ecodefense/screens/login_screen.dart';
 import 'package:ecodefense/screens/level_screen.dart';
 import 'package:ecodefense/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
-//import '../routes/routes.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class StartScreen extends StatefulWidget {
@@ -87,11 +86,27 @@ class _StartScreenState extends State<StartScreen>
     }
   }
 
-  void _onProfilePressed() {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => const PerfilScreen()));
+void _onProfilePressed() async {
+  final user = FirebaseAuth.instance.currentUser;
+
+  if (user != null) {
+    // Se já estiver logado, vai direto para o perfil
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const PerfilScreen()),
+    );
+    return;
   }
+
+  // Se não estiver logado, abre o modal de login
+  final result = await _showLoginModal();
+  if (result == true) {
+    if (!mounted) return;
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const PerfilScreen()),
+    );
+  }
+}
+
 
   Future<bool?> _showLoginModal() {
     return showDialog<bool>(
@@ -206,48 +221,6 @@ class _StartScreenState extends State<StartScreen>
                         ),
                         child: const Text(
                           'Perfil',
-                          style: TextStyle(
-                            fontFamily: 'VT323',
-                            fontSize: 30,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: spacing),
-
-                    // Botão Sair
-                    SizedBox(
-                      width: buttonWidth,
-                      height: buttonHeight,
-                      child: ElevatedButton(
-                        onPressed: () async {
-                          await FirebaseAuth.instance.signOut();
-                          // Opcional: volta para a tela de login ou reinicia StartScreen
-                          if (!mounted) return;
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(
-                              builder: (_) => const StartScreen(),
-                            ),
-                          );
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color.fromARGB(
-                            255,
-                            200,
-                            50,
-                            50,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            side: const BorderSide(
-                              color: Color.fromARGB(255, 150, 20, 20),
-                              width: 3,
-                            ),
-                          ),
-                        ),
-                        child: const Text(
-                          'Sair',
                           style: TextStyle(
                             fontFamily: 'VT323',
                             fontSize: 30,

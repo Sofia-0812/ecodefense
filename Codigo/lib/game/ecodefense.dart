@@ -1,4 +1,5 @@
 import 'package:ecodefense/game/managers/music_manager.dart';
+import 'package:ecodefense/game/managers/wave_manager.dart';
 import 'package:flame/game.dart';
 import 'package:flame_tiled/flame_tiled.dart';
 import 'dart:convert';
@@ -6,27 +7,28 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:ecodefense/game/managers/grid_manager.dart';
 import 'package:ecodefense/game/actors/defense/defense_actors.dart';
+import 'package:ecodefense/progression_graph.dart';
 
 class MyGame extends FlameGame {
   
   late final TiledComponent mapa;
   late final GridManager gridManager;
   final int levelIndex;
+  final ProgressionGraph graph;
   MusicManager musica = MusicManager();
   final ValueNotifier<int?> selectedDefenseNotifier = ValueNotifier<int?>(null);
+  late final WaveManager waveManager;
 
-  //É bom os dados da fase serem carregados todos de uma vez aqui
-  //List<EnemyWave> enemyWaves = [];
+  final ValueNotifier<int> moneyNotifier = ValueNotifier<int>(200);
   int availableMoney = 200; //valor inicial de dinheiro
-  //Por enquanto, vamos só pegar do json de simulação as imagens dos personagens para a 
-  //aparecer em character_selector
-  List<Map<String, dynamic>> availableDefenses = [];
-  // Defesas desbloqueadas especificamente NA fase atual (não inclui fases anteriores)
+  List<Map<String, dynamic>> availableEnemies = [];
   List<Map<String, dynamic>> currentLevelDefenses = [];
+  List<Map<String, dynamic>> availableDefenses = [];
+  List<dynamic> levelWavesData = [];
   int? selectedDefenseIndex; // Índice do personagem selecionado
   List<DefenseActor> placedDefenses = []; // Personagens já colocados no mapa
 
-  MyGame({required this.levelIndex}); // Construtor recebe o levelIndex, para saber em que fase está
+  MyGame({required this.levelIndex, required this.graph}); // Construtor recebe o levelIndex, para saber em que fase está
   
   @override
   Future<void> onLoad() async {
@@ -37,7 +39,7 @@ class MyGame extends FlameGame {
 
     musica.init();
 
-    // Por enquanto só carregar as defesas disponíveis
+    // Carrega as defesas e os inimigos
     await _loadLevelData();
 
     camera.viewfinder.visibleGameSize = Vector2(1280, 736);
@@ -54,6 +56,13 @@ class MyGame extends FlameGame {
     );
     add(gridManager);
 
+    waveManager = WaveManager(
+      availableEnemies: availableEnemies,
+      gridOffsetTiles: Vector2(7, 4),
+      level: levelIndex,
+      levelWavesData: levelWavesData
+    );
+    add(waveManager);
 
     overlays.add('character_selector');
     overlays.add('money_display');
@@ -61,6 +70,11 @@ class MyGame extends FlameGame {
     overlays.add('quiz_button');
 
     musica.playMapMusic();
+
+    Future.delayed(const Duration(seconds: 10), () {
+      print("#####################Chamando Wave!#####################");
+      waveManager.startNextWave();
+    });
 
   }
 
@@ -86,6 +100,7 @@ class MyGame extends FlameGame {
     if (selectedDefenseIndex == null) return;
     
     final defenseData = availableDefenses[selectedDefenseIndex!];
+    final int price = defenseData['attributes']['price'];
     
     try {
       // Usa o Factory Pattern para criar o personagem correto
@@ -98,6 +113,7 @@ class MyGame extends FlameGame {
       // Adiciona ao jogo
       add(defense);
       placedDefenses.add(defense);
+      decreaseMoney(price);
     
       debugPrint('Personagem ${defenseData['name']} colocado em $gridPosition');
 
@@ -125,38 +141,27 @@ class MyGame extends FlameGame {
       final Map<String, dynamic> jsonData = json.decode(jsonString);
       
       // Pega os dados das fases
-      final levels = List<Map<String, dynamic>>.from(jsonData['levels']);
       final characters = List<Map<String, dynamic>>.from(jsonData['characters']);
+      levelWavesData = jsonData['levels'];
+
+      // Busca o nó do nível atual no grafo
+      final levelNode = graph.findLevel(levelIndex);
       
-      // Encontra a fase atual
-      final currentLevel = levels.firstWhere(
-        (level) => level['id'] == levelIndex,
-        orElse: () => <String, dynamic>{},
-      );
-      
-      if (currentLevel.isEmpty) {
-        debugPrint('Fase $levelIndex não encontrada!');
+      if (levelNode == null) {
+        debugPrint('Fase $levelIndex não encontrada no grafo!');
         return;
       }
-      
-      // Pega os IDs de personagens de todas as fases até a atual
-      Set<int> allCharacterIds = {};
-      for (var level in levels) {
-        if (level['id'] <= levelIndex) {  // Fases anteriores + atual
-          final ids = List<int>.from(level['characterIds']);
-          allCharacterIds.addAll(ids);
-        }
-      }
+
+      // Pega todos os IDs de personagens disponíveis até este nível usando o grafo
+      Set<int> allCharacterIds = graph.getUnlockedCharacters(levelIndex);
 
       // Filtra apenas as defesas acumuladas até esta fase (para o widget de seleção)
       availableDefenses = characters.where((char) {
         return char['type'] == 'Defesa' && allCharacterIds.contains(char['id']);
       }).toList();
 
-      // Filtra apenas as defesas DESBLOQUEADAS NA FASE ATUAL (somente IDs listados na fase atual)
-      final currentLevelIds = List<int>.from(currentLevel['characterIds'] ?? <int>[]);
-      currentLevelDefenses = characters.where((char) {
-        return char['type'] == 'Defesa' && currentLevelIds.contains(char['id']);
+      availableEnemies = characters.where((char) {
+        return char['type'] == 'Inimigo';
       }).toList();
 
     } catch (e) {
@@ -166,6 +171,11 @@ class MyGame extends FlameGame {
 
   void increaseMoney(int i) {
     availableMoney += i;
+    moneyNotifier.value = availableMoney; 
   }
 
+  void decreaseMoney(int i) {
+    availableMoney -= i;
+    moneyNotifier.value = availableMoney; 
+  }
 }
