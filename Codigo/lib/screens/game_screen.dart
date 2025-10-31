@@ -7,6 +7,8 @@ import 'package:ecodefense/game/components/quiz_menu.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:ecodefense/game/ecodefense.dart';
+import 'package:ecodefense/progression_graph.dart';
+import 'package:provider/provider.dart';
 
 class GameScreen extends StatelessWidget{
 
@@ -14,6 +16,8 @@ class GameScreen extends StatelessWidget{
 
   @override
   Widget build(BuildContext context){
+
+    final graph = context.read<ProgressionGraph>();
 
     // Recupera o argumento passado na rota
     final levelIndex = ModalRoute.of(context)?.settings.arguments as int? ?? 1;
@@ -28,7 +32,7 @@ class GameScreen extends StatelessWidget{
             width: 1280, // Largura original do mapa
             height: 736,  // Altura original do mapa
             child: GameWidget<MyGame>.controlled(
-              gameFactory: () => MyGame(levelIndex: levelIndex), // Passa o levelIndex
+              gameFactory: () => MyGame(levelIndex: levelIndex, graph: graph), // Passa o levelIndex e o grafo
               overlayBuilderMap: {
                 'character_selector': (context, game) => CharacterSelectorOverlay(game: game),
                 'money_display': (context, game) => MoneyDisplayOverlay(game: game),
