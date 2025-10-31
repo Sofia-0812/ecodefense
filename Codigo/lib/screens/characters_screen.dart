@@ -28,7 +28,6 @@ class _CharactersScreenState extends State<CharactersScreen> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   int _lastLevelReached = 0;
-  bool _isUsingSharedPrefs = false;
 
   final FlutterTts flutterTts = FlutterTts();
   bool _isSpeaking = false;
@@ -96,15 +95,11 @@ class _CharactersScreenState extends State<CharactersScreen> {
     if (user == null) {
       // Usuário não logado, usa SharedPreferences
       debugPrint('Usuário não logado, usando SharedPreferences');
-      _isUsingSharedPrefs = true;
       final prefs = await SharedPreferences.getInstance();
       _lastLevelReached = prefs.getInt('lastLevelReached') ?? 1;
       debugPrint('Último nível alcançado (SharedPrefs): $_lastLevelReached');
       return;
     }
-
-    // Usuário logado, usa Firebase
-    _isUsingSharedPrefs = false;
 
     final doc = await _firestore.collection('users').doc(user.uid).get();
     if (doc.exists && doc.data()!.containsKey('lastLevelReached')) {
@@ -120,7 +115,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
 
     await flutterTts.setLanguage("pt-BR");
     await flutterTts.setPitch(1.0);
-    await flutterTts.setSpeechRate(1.2); // AJUSTAR VELOCIDADE DA FALA
+    await flutterTts.setSpeechRate(1.2); 
 
     await flutterTts.speak(texto);
     setState(() {
