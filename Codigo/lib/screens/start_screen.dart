@@ -70,43 +70,95 @@ class _StartScreenState extends State<StartScreen>
   void _onPlayPressed() async {
     final user = FirebaseAuth.instance.currentUser;
 
+    // Vai para LevelScreen independente de estar logado ou não
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const LevelScreen()),
+    );
+
+    // Se não estiver logado, mostra o alerta
+    if (user == null) {
+      await Future.delayed(const Duration(milliseconds: 300));
+      if (!mounted) return;
+      _showLoginAlert();
+    }
+  }
+
+  void _showLoginAlert() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text(
+          'Atenção',
+          style: TextStyle(
+            fontFamily: 'VT323',
+            fontSize: 32,
+          ),
+        ),
+        content: const Text(
+          'Você não está logado. Entre com sua conta para salvar seus dados de forma permanente e poder acessar em outro dispositivo.',
+          style: TextStyle(
+            fontFamily: 'VT323',
+            fontSize: 20,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+            child: const Text(
+              'Depois',
+              style: TextStyle(
+                fontFamily: 'VT323',
+                fontSize: 24,
+              ),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.of(context).pop();
+              final result = await _showLoginModal();
+              if (result == true && mounted) {
+                // Login bem-sucedido, pode mostrar uma mensagem se quiser
+              }
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color.fromARGB(255, 129, 193, 97),
+            ),
+            child: const Text(
+              'Fazer Login',
+              style: TextStyle(
+                fontFamily: 'VT323',
+                fontSize: 24,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _onProfilePressed() async {
+    final user = FirebaseAuth.instance.currentUser;
+
     if (user != null) {
-      Navigator.of(
-        context,
-      ).push(MaterialPageRoute(builder: (_) => const LevelScreen()));
+      // Se já estiver logado, vai direto para o perfil
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const PerfilScreen()),
+      );
       return;
     }
 
+    // Se não estiver logado, abre o modal de login
     final result = await _showLoginModal();
     if (result == true) {
       if (!mounted) return;
-      Navigator.of(
-        context,
-      ).push(MaterialPageRoute(builder: (_) => const LevelScreen()));
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const PerfilScreen()),
+      );
     }
   }
-
-void _onProfilePressed() async {
-  final user = FirebaseAuth.instance.currentUser;
-
-  if (user != null) {
-    // Se já estiver logado, vai direto para o perfil
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const PerfilScreen()),
-    );
-    return;
-  }
-
-  // Se não estiver logado, abre o modal de login
-  final result = await _showLoginModal();
-  if (result == true) {
-    if (!mounted) return;
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const PerfilScreen()),
-    );
-  }
-}
-
 
   Future<bool?> _showLoginModal() {
     return showDialog<bool>(
