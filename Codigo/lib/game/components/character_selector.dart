@@ -13,6 +13,24 @@ class _CharacterSelectorOverlayState extends State<CharacterSelectorOverlay> {
   int? selectedSlot;
 
   @override
+  void initState() {
+    super.initState();
+    widget.game.selectedDefenseNotifier.addListener(_onSelectionChanged);
+  }
+
+  void _onSelectionChanged() {
+    setState(() {
+      selectedSlot = widget.game.selectedDefenseNotifier.value;
+    });
+  }
+
+  @override
+  void dispose() {
+    widget.game.selectedDefenseNotifier.removeListener(_onSelectionChanged);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final availableDefenses = widget.game.availableDefenses;
     
@@ -60,72 +78,83 @@ class _CharacterSelectorOverlayState extends State<CharacterSelectorOverlay> {
 
     return GestureDetector(
       onTap: () {
-        setState(() {
-          selectedSlot = isSelected ? null : index;
-        });
+        if (widget.game.availableMoney >= defense['attributes']['price']) {
+          setState(() {
+            if (selectedSlot == index) {
+              selectedSlot = null;
+              widget.game.deselectDefense();
+            } else {
+              selectedSlot = index;
+              widget.game.selectDefense(index);
+            }
+          });
+        }
       },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeInOut,
-        margin: const EdgeInsets.only(bottom: 8),
-        width: 110,
-        height: 110,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected ? Colors.yellow : const Color.fromARGB(255, 137, 83, 41),
-            width: isSelected ? 3 : 2,
-          ),
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            // Imagem do personagem
-            Container(
-              width: 110,
-              height: 110,
-              decoration: BoxDecoration(
-                color: const Color.fromARGB(255, 137, 83, 41),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.asset(
-                  defense['image'],
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) {
-                    return const Icon(
-                      Icons.image_not_supported,
-                      size: 30,
-                      color: Colors.white,
-                    );
-                  },
-                ),
-              ),
+      child: Opacity(
+        opacity: widget.game.availableMoney >= defense['attributes']['price'] ? 1.0 : 0.4,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeInOut,
+          margin: const EdgeInsets.only(bottom: 8),
+          width: 110,
+          height: 110,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isSelected ? Colors.yellow : const Color.fromARGB(255, 137, 83, 41),
+              width: isSelected ? 3 : 2,
             ),
-
-            // Badge de custo
-            Positioned(
-              bottom: 4,
-              right: 4,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              // Imagem do personagem
+              Container(
+                width: 110,
+                height: 110,
                 decoration: BoxDecoration(
-                  color: Color.fromARGB(255, 220, 200, 170),
+                  color: const Color.fromARGB(255, 137, 83, 41),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.white, width: 1),
                 ),
-                child: const Text(
-                  "50", // custo fictício
-                  style: TextStyle(
-                    fontFamily: 'VT323',
-                    fontSize: 20,
-                    color: Color.fromARGB(255, 50, 30, 15),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.asset(
+                    defense['image'],
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) {
+                      return const Icon(
+                        Icons.image_not_supported,
+                        size: 30,
+                        color: Colors.white,
+                      );
+                    },
                   ),
                 ),
               ),
-            ),
-          ],
+
+              // Badge de custo
+              Positioned(
+                bottom: 4,
+                right: 4,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: Color.fromARGB(255, 220, 200, 170),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.white, width: 1),
+                  ),
+                  child: Text(
+                    '${defense['attributes']['price']}',
+                    style: TextStyle(
+                      fontFamily: 'VT323',
+                      fontSize: 20,
+                      color: Color.fromARGB(255, 50, 30, 15),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

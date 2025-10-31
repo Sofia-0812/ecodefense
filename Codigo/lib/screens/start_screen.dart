@@ -1,7 +1,8 @@
+import 'package:ecodefense/screens/login_screen.dart';
+import 'package:ecodefense/screens/level_screen.dart';
+import 'package:ecodefense/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
-import 'login_screen.dart';
-import 'profile_screen.dart';
-//import '../routes/routes.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class StartScreen extends StatefulWidget {
   const StartScreen({super.key});
@@ -26,7 +27,6 @@ class _StartScreenState extends State<StartScreen>
       duration: const Duration(milliseconds: 6000),
     );
 
-    // Diminui o tamanho do título
     _scaleAnim = Tween<double>(begin: 1.5, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
@@ -34,7 +34,6 @@ class _StartScreenState extends State<StartScreen>
       ),
     );
 
-    // Move o título para cima
     _moveUpAnim = Tween<double>(begin: 0.0, end: -90.0).animate(
       CurvedAnimation(
         parent: _controller,
@@ -42,7 +41,6 @@ class _StartScreenState extends State<StartScreen>
       ),
     );
 
-    // Opacidade dos botões (aparecem depois do movimento)
     _buttonsOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
@@ -50,7 +48,6 @@ class _StartScreenState extends State<StartScreen>
       ),
     );
 
-    // inicia a animação automaticamente
     _controller.forward();
   }
 
@@ -61,65 +58,130 @@ class _StartScreenState extends State<StartScreen>
   }
 
   void _onPlayPressed() async {
-    // Abre o modal de cadastro
-    final userData = await _showLoginModal();
+    final user = FirebaseAuth.instance.currentUser;
 
-    if (userData != null) {
-      debugPrint('Usuário cadastrado: $userData');
-      // TODO: Salvar dados no Firebase
-      // Após cadastro bem-sucedido, pode fazer login automático ou mostrar mensagem
-      _showSuccessSnackBar('Cadastro realizado com sucesso!');
+    // Vai para LevelScreen independente de estar logado ou não
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const LevelScreen()),
+    );
+
+    // Se não estiver logado, mostra o snackbar após um delay
+    if (user == null) {
+      await Future.delayed(const Duration(milliseconds: 300));
+      if (!mounted) return;
+      _showLoginSnackbar();
     }
   }
 
-  void _showSuccessSnackBar(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
+  void _showLoginSnackbar() {
+    final scaffoldMessenger = ScaffoldMessenger.of(context);
+    
+    scaffoldMessenger.showSnackBar(
       SnackBar(
-        content: Text(
-          message,
-          style: const TextStyle(fontFamily: 'VT323', fontSize: 18),
+        content: Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'Você não está logado.',
+                style: TextStyle(
+                  fontFamily: 'VT323',
+                  fontSize: 18,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            ElevatedButton(
+              onPressed: () async {
+                scaffoldMessenger.hideCurrentSnackBar();
+                
+                // Volta para StartScreen antes de abrir o login
+                Navigator.of(context).pop(); // Fecha a LevelScreen
+                
+                if (!mounted) return;
+                
+                // Agora abre o modal de login na StartScreen
+                final result = await _showLoginModal(goToLevelAfterLogin: true);
+                
+                if (result == true && mounted) {
+                  // Login bem-sucedido, volta para LevelScreen
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const LevelScreen()),
+                  );
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              ),
+              child: const Text(
+                'Login',
+                style: TextStyle(
+                  fontFamily: 'VT323',
+                  fontSize: 20,
+                  color: Colors.red,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            IconButton(
+              onPressed: () {
+                scaffoldMessenger.hideCurrentSnackBar();
+              },
+              icon: const Icon(Icons.close, color: Colors.white),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+            ),
+          ],
         ),
-        backgroundColor: const Color.fromARGB(255, 129, 193, 97),
+        backgroundColor: Colors.red,
+        duration: const Duration(days: 1),
         behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
       ),
     );
   }
 
-  void _onProfilePressed() {
-    debugPrint('Botão de Perfil pressionado. Navegando para a tela...');
+  void _onProfilePressed() async {
+    final user = FirebaseAuth.instance.currentUser;
 
-    Navigator.of(context).push(
-      PageRouteBuilder(
-        opaque: false,
+    if (user != null) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        barrierColor: Colors.black54, // Fundo escurecido
+        builder: (_) => const PerfilScreen(),
+      );
+      return;
+    }
 
-        pageBuilder: (BuildContext context, _, __) {
-          return const PerfilScreen();
-        },
-
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(opacity: animation, child: child);
-        },
-      ),
-    );
+    final result = await _showLoginModal(goToLevelAfterLogin: false);
+    if (result == true) {
+      if (!mounted) return;
+      showDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierColor: Colors.black54,
+        builder: (_) => const PerfilScreen(),
+      );
+    }
   }
 
-  Future<Map<String, String>?> _showLoginModal() async {
-    return await showDialog<Map<String, String>>(
+  Future<bool?> _showLoginModal({required bool goToLevelAfterLogin}) {
+    return showDialog<bool>(
       context: context,
-      barrierDismissible: false, // Impede fechar clicando fora
-      barrierColor: Colors.transparent, // Remove o overlay padrão
-      builder: (BuildContext context) {
-        return const LoginScreen();
-      },
+      barrierDismissible: false,
+      barrierColor: Colors.black54,
+      builder: (_) => LoginScreen(goToLevelAfterLogin: goToLevelAfterLogin),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    // largura fixa dos botões
     const double buttonWidth = 220;
     const double buttonHeight = 52;
-    // espaço entre título e botões
     const double spacing = 18;
 
     return Scaffold(
@@ -127,7 +189,6 @@ class _StartScreenState extends State<StartScreen>
       body: SafeArea(
         child: Stack(
           children: [
-            // título — colocado no Center puro para iniciar exatamente no meio da tela
             Center(
               child: AnimatedBuilder(
                 animation: _controller,
@@ -158,8 +219,6 @@ class _StartScreenState extends State<StartScreen>
                 ),
               ),
             ),
-
-            // botões — alinhados abaixo do centro
             Align(
               alignment: const Alignment(0, 0.35),
               child: FadeTransition(
@@ -167,6 +226,7 @@ class _StartScreenState extends State<StartScreen>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    // Botão Jogar
                     SizedBox(
                       width: buttonWidth,
                       height: buttonHeight,
@@ -198,6 +258,8 @@ class _StartScreenState extends State<StartScreen>
                       ),
                     ),
                     SizedBox(height: spacing),
+
+                    // Botão Perfil
                     SizedBox(
                       width: buttonWidth,
                       height: buttonHeight,

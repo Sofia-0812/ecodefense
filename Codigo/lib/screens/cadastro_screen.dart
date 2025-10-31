@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class CadastroModal extends StatefulWidget {
   const CadastroModal({super.key});
@@ -14,10 +16,13 @@ class _CadastroModalState extends State<CadastroModal>
   final _emailController = TextEditingController();
   final _senhaController = TextEditingController();
   final _confirmarSenhaController = TextEditingController();
-  
+
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;
   late Animation<double> _opacityAnimation;
+
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   @override
   void initState() {
@@ -26,23 +31,21 @@ class _CadastroModalState extends State<CadastroModal>
       duration: const Duration(milliseconds: 300),
       vsync: this,
     );
-    
-    _scaleAnimation = Tween<double>(
-      begin: 0.8,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeOutBack,
-    ));
-    
-    _opacityAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeOut,
-    ));
-    
+
+    _scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.easeOutBack,
+      ),
+    );
+
+    _opacityAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.easeOut,
+      ),
+    );
+
     _animationController.forward();
   }
 
@@ -54,35 +57,6 @@ class _CadastroModalState extends State<CadastroModal>
     _senhaController.dispose();
     _confirmarSenhaController.dispose();
     super.dispose();
-  }
-
-  void _onCadastrar() {
-    if (_formKey.currentState!.validate()) {
-      // Verifica se as senhas coincidem
-      if (_senhaController.text != _confirmarSenhaController.text) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'As senhas não coincidem!',
-              style: TextStyle(fontFamily: 'VT323', fontSize: 18),
-            ),
-            backgroundColor: Colors.red,
-          ),
-        );
-        return;
-      }
-
-      // TODO: Implementar cadastro no Firebase
-      debugPrint('Nome: ${_nomeController.text}');
-      debugPrint('Email: ${_emailController.text}');
-      debugPrint('Senha: ${_senhaController.text}');
-      
-      Navigator.of(context).pop({
-        'nome': _nomeController.text,
-        'email': _emailController.text,
-        'senha': _senhaController.text,
-      });
-    }
   }
 
   void _onFechar() {
@@ -101,7 +75,7 @@ class _CadastroModalState extends State<CadastroModal>
     IconData? prefixIcon,
   }) {
     final isSmallScreen = MediaQuery.of(context).size.height < 700;
-    
+
     return Container(
       margin: EdgeInsets.only(bottom: isSmallScreen ? 12 : 16),
       child: TextFormField(
@@ -118,9 +92,11 @@ class _CadastroModalState extends State<CadastroModal>
           labelText: label,
           hintText: hint,
           prefixIcon: prefixIcon != null
-              ? Icon(prefixIcon, 
+              ? Icon(
+                  prefixIcon,
                   color: const Color.fromARGB(255, 68, 145, 111),
-                  size: isSmallScreen ? 20 : 24)
+                  size: isSmallScreen ? 20 : 24,
+                )
               : null,
           labelStyle: TextStyle(
             fontFamily: 'VT323',
@@ -171,14 +147,80 @@ class _CadastroModalState extends State<CadastroModal>
     );
   }
 
+  Future<void> _onCadastrar() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    if (_senhaController.text != _confirmarSenhaController.text) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('As senhas não coincidem!'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    final nome = _nomeController.text.trim();
+    final email = _emailController.text.trim();
+    final senha = _senhaController.text.trim();
+
+    try {
+      // Criar usuário no Firebase Auth
+      UserCredential userCredential = await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: senha,
+      );
+
+      User? user = userCredential.user;
+      if (user == null) throw 'Erro ao criar usuário';
+
+      // Criar documento no Firestore
+      await _firestore.collection('users').doc(user.uid).set({
+        'name': nome,
+        'email': email,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Conta criada com sucesso!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      Navigator.of(context).pop();
+
+    } on FirebaseAuthException catch (e) {
+      String mensagem = '';
+      if (e.code == 'email-already-in-use') {
+        mensagem = 'Este email já está em uso';
+      } else if (e.code == 'weak-password') {
+        mensagem = 'Senha muito fraca';
+      } else {
+        mensagem = e.message ?? 'Erro ao criar conta';
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(mensagem), backgroundColor: Colors.red),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Erro ao criar conta: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallScreen = screenHeight < 700;
-    
+
     return Material(
-      color: Colors.black54, // Fundo opaco
+      color: Colors.black54,
       child: AnimatedBuilder(
         animation: _animationController,
         builder: (context, child) {
@@ -212,7 +254,7 @@ class _CadastroModalState extends State<CadastroModal>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // Header com botão fechar
+                      // Header
                       Container(
                         padding: EdgeInsets.all(isSmallScreen ? 12 : 16),
                         decoration: const BoxDecoration(
@@ -263,7 +305,7 @@ class _CadastroModalState extends State<CadastroModal>
                           ],
                         ),
                       ),
-                      
+
                       // Formulário
                       Flexible(
                         child: SingleChildScrollView(
@@ -288,7 +330,6 @@ class _CadastroModalState extends State<CadastroModal>
                                     return null;
                                   },
                                 ),
-                                
                                 _buildTextField(
                                   controller: _emailController,
                                   label: 'Email',
@@ -301,12 +342,11 @@ class _CadastroModalState extends State<CadastroModal>
                                     }
                                     if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
                                         .hasMatch(value)) {
-                                      return 'Por favor, digite um email válido';
+                                      return 'Digite um email válido';
                                     }
                                     return null;
                                   },
                                 ),
-                                
                                 _buildTextField(
                                   controller: _senhaController,
                                   label: 'Senha',
@@ -315,7 +355,7 @@ class _CadastroModalState extends State<CadastroModal>
                                   obscureText: true,
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
-                                      return 'Por favor, digite sua senha';
+                                      return 'Digite sua senha';
                                     }
                                     if (value.length < 6) {
                                       return 'Senha deve ter pelo menos 6 caracteres';
@@ -323,7 +363,6 @@ class _CadastroModalState extends State<CadastroModal>
                                     return null;
                                   },
                                 ),
-
                                 _buildTextField(
                                   controller: _confirmarSenhaController,
                                   label: 'Confirmar Senha',
@@ -337,17 +376,15 @@ class _CadastroModalState extends State<CadastroModal>
                                     return null;
                                   },
                                 ),
-                                
                                 SizedBox(height: isSmallScreen ? 16 : 20),
-                                
-                                // Botão cadastrar
                                 SizedBox(
                                   width: double.infinity,
                                   height: isSmallScreen ? 45 : 50,
                                   child: ElevatedButton(
                                     onPressed: _onCadastrar,
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: const Color.fromARGB(255, 129, 193, 97),
+                                      backgroundColor:
+                                          const Color.fromARGB(255, 129, 193, 97),
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(12),
                                         side: const BorderSide(
@@ -366,10 +403,7 @@ class _CadastroModalState extends State<CadastroModal>
                                     ),
                                   ),
                                 ),
-                                
                                 SizedBox(height: isSmallScreen ? 8 : 12),
-                                
-                                // Texto informativo
                                 Text(
                                   'Ao criar uma conta, você concorda com nossos\ntermos de serviço e política de privacidade.',
                                   textAlign: TextAlign.center,
