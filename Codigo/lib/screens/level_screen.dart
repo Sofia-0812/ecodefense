@@ -104,7 +104,7 @@ class _LevelScreenState extends State<LevelScreen> {
   }
 
   Future<void> _updateUserProgress(int levelId) async {
-    if (levelId > _lastLevelReached) {
+    if (levelId > _lastLevelReached && levelId <=3) {
       _lastLevelReached = levelId;
 
       if (_isUsingSharedPrefs) {

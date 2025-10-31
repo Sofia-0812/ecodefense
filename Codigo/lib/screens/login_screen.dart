@@ -4,7 +4,12 @@ import 'cadastro_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  final bool goToLevelAfterLogin; 
+  
+  const LoginScreen({
+    super.key,
+    this.goToLevelAfterLogin = false, 
+  });
 
   @override
   _LoginScreenState createState() => _LoginScreenState();
@@ -51,9 +56,15 @@ class _LoginScreenState extends State<LoginScreen>
         _showSuccessSnackBar('Login realizado com sucesso!');
         await Future.delayed(const Duration(milliseconds: 800));
         if (mounted) {
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (context) => const LevelScreen()),
-          );
+          if (widget.goToLevelAfterLogin) {
+            // Vai para LevelScreen
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(builder: (context) => const LevelScreen()),
+            );
+          } else {
+            // Apenas fecha o modal retornando true
+            Navigator.of(context).pop(true);
+          }
         }
       } on FirebaseAuthException catch (e) {
         String mensagemErro;
@@ -83,9 +94,15 @@ class _LoginScreenState extends State<LoginScreen>
         _showSuccessSnackBar('Cadastro realizado com sucesso!');
         await Future.delayed(const Duration(milliseconds: 800));
         if (mounted) {
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (context) => const LevelScreen()),
-          );
+          if (widget.goToLevelAfterLogin) {
+            // Vai para LevelScreen
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(builder: (context) => const LevelScreen()),
+            );
+          } else {
+            // Apenas fecha o modal retornando true
+            Navigator.of(context).pop(true);
+          }
         }
       } on FirebaseAuthException catch (e) {
         String mensagemErro;
@@ -447,7 +464,7 @@ class _EsqueceuSenhaModalState extends State<EsqueceuSenhaModal> {
       child: Center(
         child: Container(
           width: size.width * 0.9,
-          constraints: const BoxConstraints(maxWidth: 400), // 🔹 igual ao login
+          constraints: const BoxConstraints(maxWidth: 400),
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
             color: Colors.white.withOpacity(0.95),

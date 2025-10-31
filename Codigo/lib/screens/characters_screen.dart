@@ -5,6 +5,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../progression_graph.dart';
 
 class CharactersScreen extends StatefulWidget {
@@ -27,6 +28,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   int _lastLevelReached = 0;
+  bool _isUsingSharedPrefs = false;
 
   final FlutterTts flutterTts = FlutterTts();
   bool _isSpeaking = false;
@@ -91,7 +93,18 @@ class _CharactersScreenState extends State<CharactersScreen> {
 
   Future<void> _loadUserProgress() async {
     final user = _auth.currentUser;
-    if (user == null) return;
+    if (user == null) {
+      // Usuário não logado, usa SharedPreferences
+      debugPrint('Usuário não logado, usando SharedPreferences');
+      _isUsingSharedPrefs = true;
+      final prefs = await SharedPreferences.getInstance();
+      _lastLevelReached = prefs.getInt('lastLevelReached') ?? 1;
+      debugPrint('Último nível alcançado (SharedPrefs): $_lastLevelReached');
+      return;
+    }
+
+    // Usuário logado, usa Firebase
+    _isUsingSharedPrefs = false;
 
     final doc = await _firestore.collection('users').doc(user.uid).get();
     if (doc.exists && doc.data()!.containsKey('lastLevelReached')) {
