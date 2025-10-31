@@ -1,36 +1,4 @@
 {
-  "levels": [
-    {
-      "id": 1,
-      "isUnlocked": true,
-      "image": "assets/images/characters/HeliceEolica.png",
-      "characterIds": [1, 2, 3]
-    },
-    {
-      "id": 2,
-      "isUnlocked": true,
-      "image": "assets/images/characters/Arvore.png",
-      "characterIds": [4, 5, 6]
-    },
-    {
-      "id": 3,
-      "isUnlocked": true,
-      "image": "assets/images/characters/CarroEletrico.png",
-      "characterIds": [7, 8]
-    },
-    {
-      "id": 4,
-      "isUnlocked": false,
-      "image": "",
-      "characterIds": []
-    },
-    {
-      "id": 5,
-      "isUnlocked": false,
-      "image": "",
-      "characterIds": []
-    }
-  ],
   "characters":[
     {
       "id": 1,
@@ -164,9 +132,10 @@
       }
     }
   ],
-  "levelWaves": [
+  "levels": [
     {
       "level": 1,
+      "image": "assets/images/characters/HeliceEolica.png",
       "waves": [
         {
           "waveNumber": 1,
@@ -238,6 +207,7 @@
     },
     {
       "level": 2,
+      "image": "assets/images/characters/Arvore.png",
       "waves": [
         {
           "waveNumber": 1,
@@ -309,6 +279,7 @@
     },
     {
       "level": 3,
+      "image": "assets/images/characters/CarroEletrico.png",
       "waves": [
         {
           "waveNumber": 1,
@@ -379,75 +350,14 @@
       ]
     },
     {
-      "level": 0,
-      "waves": [
-        {
-          "waveNumber": 1,
-          "enemies": [
-            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 0},
-            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 4.0},
-            {"type": "CarroPoluente", "lane": 2, "spawnTime": 7.0},
-            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 10.0},
-            {"type": "MachadoDesmatador", "lane": 1, "spawnTime": 12.0},
-            {"type": "MachadoDesmatador", "lane": 3, "spawnTime": 16.0}
-          ]
-        },
-        {
-          "waveNumber": 2,
-          "enemies": [
-            {"type": "MachadoDesmatador", "lane": 3, "spawnTime": 0},
-            {"type": "CarroPoluente", "lane": 1, "spawnTime": 4.0},
-            {"type": "MachadoDesmatador", "lane": 0, "spawnTime": 7.0},
-            {"type": "CarroPoluente", "lane": 2, "spawnTime": 10.0},
-            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 12.0},
-            {"type": "CarroPoluente", "lane": 4, "spawnTime": 16.0}
-          ]
-        },
-        {
-          "waveNumber": 3,
-          "enemies": [
-            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 0},
-            {"type": "ChaminePoluente", "lane": 4, "spawnTime": 4.0},
-            {"type": "CarroPoluente", "lane": 2, "spawnTime": 7.0},
-            {"type": "CarroPoluente", "lane": 0, "spawnTime": 10.0},
-            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 12.0},
-            {"type": "CarroPoluente", "lane": 3, "spawnTime": 16.0}
-          ]
-        },
-        {
-          "waveNumber": 4,
-          "enemies": [
-            {"type": "MachadoDesmatador", "lane": 3, "spawnTime": 0},
-            {"type": "CarroPoluente", "lane": 1, "spawnTime": 4.0},
-            {"type": "CarroPoluente", "lane": 0, "spawnTime": 7.0},
-            {"type": "MachadoDesmatador", "lane": 2, "spawnTime": 10.0},
-            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 12.0},
-            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 16.0}
-          ]
-        },
-        {
-          "waveNumber": 5,
-          "enemies": [
-            {"type": "CarroPoluente", "lane": 2, "spawnTime": 0},
-            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 4.0},
-            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 7.0},
-            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 10.0},
-            {"type": "CarroPoluente", "lane": 1, "spawnTime": 12.0},
-            {"type": "MachadoDesmatador", "lane": 3, "spawnTime": 16.0}
-          ]
-        },
-        {
-          "waveNumber": 6,
-          "enemies": [
-            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 0},
-            {"type": "MachadoDesmatador", "lane": 0, "spawnTime": 4.0},
-            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 7.0},
-            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 10.0},
-            {"type": "CarroPoluente", "lane": 1, "spawnTime": 12.0},
-            {"type": "MachadoDesmatador", "lane": 1, "spawnTime": 16.0}
-          ]
-        }
-      ]
+      "level": 4,
+      "image": "",
+      "waves": []
+    },
+    {
+      "level": 5,
+      "image": "",
+      "waves": []
     }
   ]
 }

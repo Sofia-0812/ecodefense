@@ -7,12 +7,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:ecodefense/game/managers/grid_manager.dart';
 import 'package:ecodefense/game/actors/defense/defense_actors.dart';
+import 'package:ecodefense/progression_graph.dart';
 
 class MyGame extends FlameGame {
   
   late final TiledComponent mapa;
   late final GridManager gridManager;
   final int levelIndex;
+  final ProgressionGraph graph;
   MusicManager musica = MusicManager();
   final ValueNotifier<int?> selectedDefenseNotifier = ValueNotifier<int?>(null);
   late final WaveManager waveManager;
@@ -26,7 +28,7 @@ class MyGame extends FlameGame {
   int? selectedDefenseIndex; // Índice do personagem selecionado
   List<DefenseActor> placedDefenses = []; // Personagens já colocados no mapa
 
-  MyGame({required this.levelIndex}); // Construtor recebe o levelIndex, para saber em que fase está
+  MyGame({required this.levelIndex, required this.graph}); // Construtor recebe o levelIndex, para saber em que fase está
   
   @override
   Future<void> onLoad() async {
@@ -139,29 +141,19 @@ class MyGame extends FlameGame {
       final Map<String, dynamic> jsonData = json.decode(jsonString);
       
       // Pega os dados das fases
-      final levels = List<Map<String, dynamic>>.from(jsonData['levels']);
       final characters = List<Map<String, dynamic>>.from(jsonData['characters']);
-      levelWavesData = jsonData['levelWaves'];
+      levelWavesData = jsonData['levels'];
+
+      // Busca o nó do nível atual no grafo
+      final levelNode = graph.findLevel(levelIndex);
       
-      // Encontra a fase atual
-      final currentLevel = levels.firstWhere(
-        (level) => level['id'] == levelIndex,
-        orElse: () => <String, dynamic>{},
-      );
-      
-      if (currentLevel.isEmpty) {
-        debugPrint('Fase $levelIndex não encontrada!');
+      if (levelNode == null) {
+        debugPrint('Fase $levelIndex não encontrada no grafo!');
         return;
       }
-      
-      // Pega os IDs de personagens de todas as fases até a atual
-      Set<int> allCharacterIds = {};
-      for (var level in levels) {
-        if (level['id'] <= levelIndex) {  // Fases anteriores + atual
-          final ids = List<int>.from(level['characterIds']);
-          allCharacterIds.addAll(ids);
-        }
-      }
+
+      // Pega todos os IDs de personagens disponíveis até este nível usando o grafo
+      Set<int> allCharacterIds = graph.getUnlockedCharacters(levelIndex);
 
       // Filtra apenas as defesas acumuladas até esta fase (para o widget de seleção)
       availableDefenses = characters.where((char) {
@@ -186,6 +178,4 @@ class MyGame extends FlameGame {
     availableMoney -= i;
     moneyNotifier.value = availableMoney; 
   }
-
-
 }
