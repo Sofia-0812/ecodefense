@@ -49,16 +49,6 @@ class _StartScreenState extends State<StartScreen>
     );
 
     _controller.forward();
-
-    // Se já estiver logado, vai direto para LevelScreen
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user != null) {
-        Navigator.of(
-          context,
-        ).push(MaterialPageRoute(builder: (_) => const LevelScreen()));
-      }
-    });
   }
 
   @override
@@ -75,66 +65,81 @@ class _StartScreenState extends State<StartScreen>
       MaterialPageRoute(builder: (_) => const LevelScreen()),
     );
 
-    // Se não estiver logado, mostra o alerta
+    // Se não estiver logado, mostra o snackbar após um delay
     if (user == null) {
       await Future.delayed(const Duration(milliseconds: 300));
       if (!mounted) return;
-      _showLoginAlert();
+      _showLoginSnackbar();
     }
   }
 
-  void _showLoginAlert() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text(
-          'Atenção',
-          style: TextStyle(
-            fontFamily: 'VT323',
-            fontSize: 32,
-          ),
-        ),
-        content: const Text(
-          'Você não está logado. Entre com sua conta para salvar seus dados de forma permanente e poder acessar em outro dispositivo.',
-          style: TextStyle(
-            fontFamily: 'VT323',
-            fontSize: 20,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
-            child: const Text(
-              'Depois',
-              style: TextStyle(
-                fontFamily: 'VT323',
-                fontSize: 24,
+  void _showLoginSnackbar() {
+    final scaffoldMessenger = ScaffoldMessenger.of(context);
+    
+    scaffoldMessenger.showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'Você não está logado. Entre com sua conta para salvar seus dados permanentemente.',
+                style: TextStyle(
+                  fontFamily: 'VT323',
+                  fontSize: 18,
+                  color: Colors.white,
+                ),
               ),
             ),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              Navigator.of(context).pop();
-              final result = await _showLoginModal();
-              if (result == true && mounted) {
-                // Login bem-sucedido, pode mostrar uma mensagem se quiser
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color.fromARGB(255, 129, 193, 97),
-            ),
-            child: const Text(
-              'Fazer Login',
-              style: TextStyle(
-                fontFamily: 'VT323',
-                fontSize: 24,
-                color: Colors.white,
+            const SizedBox(width: 8),
+            ElevatedButton(
+              onPressed: () async {
+                scaffoldMessenger.hideCurrentSnackBar();
+                
+                // Volta para StartScreen antes de abrir o login
+                Navigator.of(context).pop(); // Fecha a LevelScreen
+                
+                if (!mounted) return;
+                
+                // Agora abre o modal de login na StartScreen
+                final result = await _showLoginModal(goToLevelAfterLogin: true);
+                
+                if (result == true && mounted) {
+                  // Login bem-sucedido, volta para LevelScreen
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const LevelScreen()),
+                  );
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              ),
+              child: const Text(
+                'Login',
+                style: TextStyle(
+                  fontFamily: 'VT323',
+                  fontSize: 20,
+                  color: Colors.red,
+                ),
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 8),
+            IconButton(
+              onPressed: () {
+                scaffoldMessenger.hideCurrentSnackBar();
+              },
+              icon: const Icon(Icons.close, color: Colors.white),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+            ),
+          ],
+        ),
+        backgroundColor: Colors.red,
+        duration: const Duration(days: 1),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
       ),
     );
   }
@@ -143,29 +148,33 @@ class _StartScreenState extends State<StartScreen>
     final user = FirebaseAuth.instance.currentUser;
 
     if (user != null) {
-      // Se já estiver logado, vai direto para o perfil
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const PerfilScreen()),
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        barrierColor: Colors.black54, // Fundo escurecido
+        builder: (_) => const PerfilScreen(),
       );
       return;
     }
 
-    // Se não estiver logado, abre o modal de login
-    final result = await _showLoginModal();
+    final result = await _showLoginModal(goToLevelAfterLogin: false);
     if (result == true) {
       if (!mounted) return;
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const PerfilScreen()),
+      showDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierColor: Colors.black54,
+        builder: (_) => const PerfilScreen(),
       );
     }
   }
 
-  Future<bool?> _showLoginModal() {
+  Future<bool?> _showLoginModal({required bool goToLevelAfterLogin}) {
     return showDialog<bool>(
       context: context,
       barrierDismissible: false,
       barrierColor: Colors.black54,
-      builder: (_) => const LoginScreen(),
+      builder: (_) => LoginScreen(goToLevelAfterLogin: goToLevelAfterLogin),
     );
   }
 

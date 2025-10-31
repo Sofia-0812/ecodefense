@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
+import 'package:ecodefense/game/managers/music_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
@@ -93,8 +94,10 @@ O JSON deve ter a seguinte estrutura:
 class QuizMenuOverlay extends StatefulWidget {
   final MyGame game;
   final int levelIndex;
+  final MusicManager musica = MusicManager();
 
-  const QuizMenuOverlay({super.key, required this.game, required this.levelIndex});
+  QuizMenuOverlay({super.key, required this.game, required this.levelIndex});
+  
 
   @override
   State<QuizMenuOverlay> createState() => _QuizMenuOverlayState();
@@ -114,6 +117,7 @@ class _QuizMenuOverlayState extends State<QuizMenuOverlay> {
     // Pausa o jogo quando o overlay de quiz é aberto
     try {
       widget.game.pauseEngine();
+      widget.musica.pause();
     } catch (e) {
       debugPrint('Não foi possível pausar o jogo: $e');
     }
@@ -363,6 +367,7 @@ class _QuizMenuOverlayState extends State<QuizMenuOverlay> {
                               // Resume engine e fecha o overlay, reexibindo o botão de quiz
                               try {
                                 widget.game.resumeEngine();
+                                widget.musica.resume();
                               } catch (e) {
                                 debugPrint('Não foi possível resumir o jogo: $e');
                               }

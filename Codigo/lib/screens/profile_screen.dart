@@ -256,8 +256,8 @@ class _PerfilScreenState extends State<PerfilScreen> {
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallScreen = screenHeight < 700;
 
-    return Material(
-      color: Colors.black54,
+    return Dialog(
+      backgroundColor: Colors.transparent,
       child: Center(
         child: _isLoading
             ? const CircularProgressIndicator()
