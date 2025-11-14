@@ -1,31 +1,43 @@
 cff-version: 1.0.1
 message: Please cite this software using these metadata.
-title: 
+title: EcoDefense
 authors:
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names:
+  - family-names: Pereira Mesquita Faria
+    given-names: Filipi
+  - family-names: Thurow Buzzi
+    given-names: Julio Cesar
+  - family-names: Fernandes Marinho
+    given-names: Lucas
+  - family-names: Rocha Viana
+    given-names: Matheus Filipe
+  - family-names: Grossi Vieira Santos
+    given-names: Sofia
+  - family-names: Hosken Fernandes Guimarães
+    given-names: Pedro
   - name-suffix: Professor
     affiliation: PUC Minas
-    family-names: 
-    given-names: 
+    family-names: Neri Nobre
+    given-names: Cristiane
   - name-suffix: Professor
     affiliation: PUC Minas
-    family-names: 
-    given-names: 
+    family-names: Ribeiro da Mota
+    given-names: Rosilane
+  - name-suffix: Professor
+    affiliation: PUC Minas
+    family-names: Amy Saldanha Rivero
+    given-names: Ilo
+  - name-suffix: Professor
+    affiliation: PUC Minas
+    family-names: Neves Rodrigues
+    given-names: Cristiano
+  - name-suffix: Professor
+    affiliation: PUC Minas
+    family-names: Ramos Costa
+    given-names: Pedro Henrique
 keywords:
-  - 
-  - 
-repository-code: 
+  - Sustainability
+  - Environment
+repository-code: https://github.com/ICEI-PUC-Minas-CC-TI/plmg-cc-ti4-2025-2-g05-ecodefense
 license: CC-BY-4.0
 version: 1.0.0
-date-released: 2022-07-14
+date-released: 2025-11-14
