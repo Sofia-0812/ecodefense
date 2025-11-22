@@ -33,17 +33,11 @@ class _CadastroModalState extends State<CadastroModal>
     );
 
     _scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _animationController,
-        curve: Curves.easeOutBack,
-      ),
+      CurvedAnimation(parent: _animationController, curve: Curves.easeOutBack),
     );
 
     _opacityAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _animationController,
-        curve: Curves.easeOut,
-      ),
+      CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
     );
 
     _animationController.forward();
@@ -137,10 +131,7 @@ class _CadastroModalState extends State<CadastroModal>
           ),
           errorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(
-              color: Colors.red,
-              width: 2,
-            ),
+            borderSide: const BorderSide(color: Colors.red, width: 2),
           ),
         ),
       ),
@@ -166,19 +157,24 @@ class _CadastroModalState extends State<CadastroModal>
 
     try {
       // Criar usuário no Firebase Auth
-      UserCredential userCredential = await _auth.createUserWithEmailAndPassword(
-        email: email,
-        password: senha,
-      );
+      UserCredential userCredential = await _auth
+          .createUserWithEmailAndPassword(email: email, password: senha);
 
       User? user = userCredential.user;
       if (user == null) throw 'Erro ao criar usuário';
 
-      // Criar documento no Firestore
+      // Criar documento no Firestore com dados do jogador
       await _firestore.collection('users').doc(user.uid).set({
         'name': nome,
         'email': email,
         'createdAt': FieldValue.serverTimestamp(),
+        'lastLevelReached': 1,
+        'quizMetrics': {
+          'answered': 0,
+          'correct': 0,
+          'incorrect': 0,
+          'updatedAt': FieldValue.serverTimestamp(),
+        },
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -189,7 +185,6 @@ class _CadastroModalState extends State<CadastroModal>
       );
 
       Navigator.of(context).pop();
-
     } on FirebaseAuthException catch (e) {
       String mensagem = '';
       if (e.code == 'email-already-in-use') {
@@ -288,10 +283,20 @@ class _CadastroModalState extends State<CadastroModal>
                                 width: 32,
                                 height: 32,
                                 decoration: BoxDecoration(
-                                  color: const Color.fromARGB(255, 184, 129, 88),
+                                  color: const Color.fromARGB(
+                                    255,
+                                    184,
+                                    129,
+                                    88,
+                                  ),
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
-                                    color: const Color.fromARGB(255, 137, 83, 41),
+                                    color: const Color.fromARGB(
+                                      255,
+                                      137,
+                                      83,
+                                      41,
+                                    ),
                                     width: 2,
                                   ),
                                 ),
@@ -340,8 +345,9 @@ class _CadastroModalState extends State<CadastroModal>
                                     if (value == null || value.isEmpty) {
                                       return 'Por favor, digite seu email';
                                     }
-                                    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
-                                        .hasMatch(value)) {
+                                    if (!RegExp(
+                                      r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+                                    ).hasMatch(value)) {
                                       return 'Digite um email válido';
                                     }
                                     return null;
@@ -383,12 +389,21 @@ class _CadastroModalState extends State<CadastroModal>
                                   child: ElevatedButton(
                                     onPressed: _onCadastrar,
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor:
-                                          const Color.fromARGB(255, 129, 193, 97),
+                                      backgroundColor: const Color.fromARGB(
+                                        255,
+                                        129,
+                                        193,
+                                        97,
+                                      ),
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(12),
                                         side: const BorderSide(
-                                          color: Color.fromARGB(255, 68, 145, 111),
+                                          color: Color.fromARGB(
+                                            255,
+                                            68,
+                                            145,
+                                            111,
+                                          ),
                                           width: 3,
                                         ),
                                       ),

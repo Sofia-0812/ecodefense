@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ecodefense/screens/start_screen.dart';
 import 'package:ecodefense/game/components/quiz_metrics.dart';
+import 'package:ecodefense/game/components/quiz_metrics.dart';
 
 class PerfilScreen extends StatefulWidget {
   const PerfilScreen({super.key});
@@ -30,6 +31,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
   // Métricas do quiz (vindas do Firestore)
   int _quizAnswered = 0;
   int _quizCorrect = 0;
+  int _quizIncorrect = 0;
   bool _showMetrics = false;
 
   @override
@@ -50,58 +52,70 @@ class _PerfilScreenState extends State<PerfilScreen> {
     super.dispose();
   }
 
-  Future<void> _loadUserData() async {
-    try {
+Future<void> _loadUserData() async {
+  try {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = '';
+    });
+
+    _currentUser = _auth.currentUser;
+    if (_currentUser == null) {
       setState(() {
-        _isLoading = true;
-        _errorMessage = '';
-      });
-
-      _currentUser = _auth.currentUser;
-      if (_currentUser == null) {
-        setState(() {
-          _errorMessage = 'Usuário não autenticado';
-          _isLoading = false;
-        });
-        return;
-      }
-
-      _emailController.text = _currentUser!.email ?? '';
-
-      final doc = await _firestore.collection('users').doc(_currentUser!.uid).get();
-      if (!doc.exists) {
-        setState(() {
-          _errorMessage = 'Dados do usuário não encontrados';
-          _isLoading = false;
-        });
-        return;
-      }
-
-      final data = doc.data()!;
-      _nomeController.text = data['name'] ?? '';
-
-      // Carrega métricas do Firebase se existirem
-      if (data['quizMetrics'] != null) {
-        final metrics = Map<String, dynamic>.from(data['quizMetrics']);
-        _quizAnswered = metrics['answered'] ?? 0;
-        _quizCorrect = metrics['correct'] ?? 0;
-      } else {
-        // fallback local, se ainda não estiver salvo no Firestore
-        final local = QuizMetrics.getMetrics();
-        _quizAnswered = local['answered'] ?? 0;
-        _quizCorrect = local['correct'] ?? 0;
-      }
-
-      setState(() {
+        _errorMessage = 'Usuário não autenticado';
         _isLoading = false;
       });
-    } catch (e) {
-      setState(() {
-        _errorMessage = 'Erro ao carregar dados: $e';
-        _isLoading = false;
-      });
+      return;
     }
+
+    _emailController.text = _currentUser!.email ?? '';
+
+    final doc = await _firestore.collection('users').doc(_currentUser!.uid).get();
+
+    if (!doc.exists) {
+      setState(() {
+        _errorMessage = 'Dados do usuário não encontrados';
+        _isLoading = false;
+      });
+      return;
+    }
+
+    final data = doc.data()!;
+    _nomeController.text = data['name'] ?? '';
+
+    // --------- CARREGAR MÉTRICAS DO FIREBASE ----------
+    if (data['quizMetrics'] != null) {
+      final qm = Map<String, dynamic>.from(data['quizMetrics']);
+
+      _quizAnswered  = qm['answered']  ?? 0;
+      _quizCorrect   = qm['correct']   ?? 0;
+      _quizIncorrect = qm['incorrect'] ?? 0;
+
+      QuizMetrics.setFromFirebase(
+        answered: _quizAnswered,
+        correct: _quizCorrect,
+        incorrect: _quizIncorrect,
+      );
+    } else {
+      // fallback local (pouco provável, mas seguro)
+      final local = QuizMetrics.getMetrics();
+
+      _quizAnswered  = local['answered']!;
+      _quizCorrect   = local['correct']!;
+      _quizIncorrect = local['incorrect']!;
+    }
+
+    setState(() {
+      _isLoading = false;
+    });
+
+  } catch (e) {
+    setState(() {
+      _errorMessage = 'Erro ao carregar dados: $e';
+      _isLoading = false;
+    });
   }
+}
 
   Future<void> _onSaveChangesPressed() async {
     if (!_formKey.currentState!.validate()) return;
@@ -120,7 +134,10 @@ class _PerfilScreenState extends State<PerfilScreen> {
       // Reautenticação
       if (novoEmail != user.email || novaSenha.isNotEmpty) {
         if (senhaAtual.isEmpty) {
-          _showSnackBar('Senha atual é necessária para alterar email/senha', isError: true);
+          _showSnackBar(
+            'Senha atual é necessária para alterar email/senha',
+            isError: true,
+          );
           setState(() => _isLoading = false);
           return;
         }
@@ -184,8 +201,9 @@ class _PerfilScreenState extends State<PerfilScreen> {
             fontSize: isSmallScreen ? 16 : 18,
           ),
         ),
-        backgroundColor:
-            isError ? Colors.red : const Color.fromARGB(255, 129, 193, 97),
+        backgroundColor: isError
+            ? Colors.red
+            : const Color.fromARGB(255, 129, 193, 97),
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
       ),
@@ -218,9 +236,11 @@ class _PerfilScreenState extends State<PerfilScreen> {
           labelText: label,
           hintText: hint,
           prefixIcon: prefixIcon != null
-              ? Icon(prefixIcon,
+              ? Icon(
+                  prefixIcon,
                   color: const Color.fromARGB(255, 68, 145, 111),
-                  size: isSmallScreen ? 20 : 24)
+                  size: isSmallScreen ? 20 : 24,
+                )
               : null,
           labelStyle: TextStyle(
             fontFamily: 'VT323',
@@ -290,11 +310,14 @@ class _PerfilScreenState extends State<PerfilScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Perfil',
-                              style: TextStyle(
-                                  fontFamily: 'VT323',
-                                  fontSize: isSmallScreen ? 24 : 28,
-                                  color: Colors.white)),
+                          Text(
+                            'Perfil',
+                            style: TextStyle(
+                              fontFamily: 'VT323',
+                              fontSize: isSmallScreen ? 24 : 28,
+                              color: Colors.white,
+                            ),
+                          ),
                           GestureDetector(
                             onTap: () {
                               if (Navigator.canPop(context)) {
@@ -305,17 +328,18 @@ class _PerfilScreenState extends State<PerfilScreen> {
                               width: 32,
                               height: 32,
                               decoration: BoxDecoration(
-                                color:
-                                    const Color.fromARGB(255, 184, 129, 88),
+                                color: const Color.fromARGB(255, 184, 129, 88),
                                 borderRadius: BorderRadius.circular(16),
                                 border: Border.all(
-                                  color:
-                                      const Color.fromARGB(255, 137, 83, 41),
+                                  color: const Color.fromARGB(255, 137, 83, 41),
                                   width: 2,
                                 ),
                               ),
-                              child: const Icon(Icons.close,
-                                  color: Colors.white, size: 20),
+                              child: const Icon(
+                                Icons.close,
+                                color: Colors.white,
+                                size: 20,
+                              ),
                             ),
                           ),
                         ],
@@ -329,9 +353,10 @@ class _PerfilScreenState extends State<PerfilScreen> {
                           child: Column(
                             children: [
                               if (_errorMessage.isNotEmpty)
-                                Text(_errorMessage,
-                                    style:
-                                        const TextStyle(color: Colors.red)),
+                                Text(
+                                  _errorMessage,
+                                  style: const TextStyle(color: Colors.red),
+                                ),
                               _buildTextField(
                                 controller: _nomeController,
                                 label: 'Nome Completo',
@@ -358,24 +383,26 @@ class _PerfilScreenState extends State<PerfilScreen> {
                                     return 'Digite seu email';
                                   }
                                   if (!RegExp(
-                                          r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
-                                      .hasMatch(value)) {
+                                    r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+                                  ).hasMatch(value)) {
                                     return 'Email inválido';
                                   }
                                   return null;
                                 },
                               ),
                               _buildTextField(
-                                  controller: _senhaAtualController,
-                                  label: 'Senha Atual',
-                                  hint: 'Obrigatória se alterar email/senha',
-                                  prefixIcon: Icons.lock_outline,
-                                  obscureText: true),
+                                controller: _senhaAtualController,
+                                label: 'Senha Atual',
+                                hint: 'Obrigatória se alterar email/senha',
+                                prefixIcon: Icons.lock_outline,
+                                obscureText: true,
+                              ),
                               _buildTextField(
-                                  controller: _novaSenhaController,
-                                  label: 'Nova Senha (opcional)',
-                                  prefixIcon: Icons.lock,
-                                  obscureText: true),
+                                controller: _novaSenhaController,
+                                label: 'Nova Senha (opcional)',
+                                prefixIcon: Icons.lock,
+                                obscureText: true,
+                              ),
                               _buildTextField(
                                 controller: _confirmarSenhaController,
                                 label: 'Confirmar Nova Senha',
@@ -401,13 +428,13 @@ class _PerfilScreenState extends State<PerfilScreen> {
                                   },
                                   style: OutlinedButton.styleFrom(
                                     side: const BorderSide(
-                                        color: Color.fromARGB(
-                                            255, 68, 145, 111),
-                                        width: 2),
+                                      color: Color.fromARGB(255, 68, 145, 111),
+                                      width: 2,
+                                    ),
                                     backgroundColor: Colors.white,
                                     shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(12)),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
                                   ),
                                   child: Text(
                                     _showMetrics
@@ -415,10 +442,13 @@ class _PerfilScreenState extends State<PerfilScreen> {
                                         : 'Suas métricas',
                                     style: TextStyle(
                                       fontFamily: 'VT323',
-                                      fontSize:
-                                          isSmallScreen ? 18 : 20,
+                                      fontSize: isSmallScreen ? 18 : 20,
                                       color: const Color.fromARGB(
-                                          255, 68, 145, 111),
+                                        255,
+                                        68,
+                                        145,
+                                        111,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -430,38 +460,53 @@ class _PerfilScreenState extends State<PerfilScreen> {
                                     children: [
                                       Expanded(
                                         child: _metricCard(
-                                            Icons.help_outline,
-                                            'Perguntas',
-                                            '$_quizAnswered',
-                                            Colors.white,
-                                            const Color.fromARGB(
-                                                255, 68, 145, 111)),
+                                          Icons.help_outline,
+                                          'Perguntas',
+                                          '$_quizAnswered',
+                                          Colors.white,
+                                          const Color.fromARGB(
+                                            255,
+                                            68,
+                                            145,
+                                            111,
+                                          ),
+                                        ),
                                       ),
                                       Expanded(
                                         child: _metricCard(
-                                            Icons.check,
-                                            'Acertos',
-                                            '$_quizCorrect',
-                                            Colors.white,
-                                            const Color.fromARGB(
-                                                255, 129, 193, 97)),
+                                          Icons.check,
+                                          'Acertos',
+                                          '$_quizCorrect',
+                                          Colors.white,
+                                          const Color.fromARGB(
+                                            255,
+                                            129,
+                                            193,
+                                            97,
+                                          ),
+                                        ),
                                       ),
                                       Expanded(
                                         child: _metricCard(
-                                            Icons.percent,
-                                            'Acerto %',
-                                            _quizAnswered > 0
-                                                ? '${((_quizCorrect * 100) / _quizAnswered).round()}%'
-                                                : '—',
-                                            Colors.white,
-                                            const Color.fromARGB(
-                                                255, 68, 145, 111)),
+                                          Icons.percent,
+                                          'Acerto %',
+                                          _quizAnswered > 0
+                                              ? '${((_quizCorrect * 100) / _quizAnswered).round()}%'
+                                              : '—',
+                                          Colors.white,
+                                          const Color.fromARGB(
+                                            255,
+                                            68,
+                                            145,
+                                            111,
+                                          ),
+                                        ),
                                       ),
                                     ],
                                   ),
                                 ),
                               SizedBox(height: isSmallScreen ? 16 : 20),
-                              
+
                               // Botão Salvar Alterações
                               SizedBox(
                                 width: double.infinity,
@@ -498,9 +543,9 @@ class _PerfilScreenState extends State<PerfilScreen> {
                                   ),
                                 ),
                               ),
-                              
+
                               SizedBox(height: isSmallScreen ? 12 : 16),
-                              
+
                               // Botão Sair
                               SizedBox(
                                 width: double.infinity,
@@ -553,8 +598,13 @@ class _PerfilScreenState extends State<PerfilScreen> {
     );
   }
 
-  Widget _metricCard(IconData icon, String label, String value,
-      Color textColor, Color bgColor) {
+  Widget _metricCard(
+    IconData icon,
+    String label,
+    String value,
+    Color textColor,
+    Color bgColor,
+  ) {
     final isSmallScreen = MediaQuery.of(context).size.height < 700;
     return Card(
       elevation: 2,
@@ -569,18 +619,24 @@ class _PerfilScreenState extends State<PerfilScreen> {
           children: [
             Icon(icon, color: textColor, size: isSmallScreen ? 18 : 20),
             const SizedBox(height: 8),
-            Text(label,
-                style: TextStyle(
-                    fontFamily: 'VT323',
-                    fontSize: isSmallScreen ? 12 : 14,
-                    color: textColor)),
+            Text(
+              label,
+              style: TextStyle(
+                fontFamily: 'VT323',
+                fontSize: isSmallScreen ? 12 : 14,
+                color: textColor,
+              ),
+            ),
             const SizedBox(height: 6),
-            Text(value,
-                style: TextStyle(
-                    fontFamily: 'VT323',
-                    fontSize: isSmallScreen ? 14 : 16,
-                    fontWeight: FontWeight.w700,
-                    color: textColor)),
+            Text(
+              value,
+              style: TextStyle(
+                fontFamily: 'VT323',
+                fontSize: isSmallScreen ? 14 : 16,
+                fontWeight: FontWeight.w700,
+                color: textColor,
+              ),
+            ),
           ],
         ),
       ),

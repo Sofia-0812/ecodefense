@@ -5,7 +5,7 @@ import 'routes/routes.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:ecodefense/progression_graph.dart';
-import 'package:provider/provider.dart'; // Adicione no pubspec.yaml
+import 'package:provider/provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,12 +20,12 @@ void main() async {
     await Firebase.initializeApp(
       options: const FirebaseOptions(
         apiKey: "***REMOVED***",
-        authDomain: "ecodefense-8b1f1.firebaseapp.com",
-        projectId: "ecodefense-8b1f1",
-        storageBucket: "ecodefense-8b1f1.firebasestorage.app",
-        messagingSenderId: "805812068773",
-        appId: "1:805812068773:web:08052c67f73e2a5178484c",
-        measurementId: "G-BBHPVZLP53",
+        authDomain: "ecodefense-ti4.firebaseapp.com",
+        projectId: "ecodefense-ti4",
+        storageBucket: "ecodefense-ti4.appspot.com",
+        messagingSenderId: "149908907660",
+        appId: "1:149908907660:web:605e8d569055875f0f7da9",
+        measurementId: "G-S75GNZ18SE",
       ),
     );
   } else {
@@ -36,39 +36,42 @@ void main() async {
 
   // Criar grafo de dependências
   final graph = _createProgressionGraph();
-  
+
   runApp(Main(graph: graph));
 }
 
 ProgressionGraph _createProgressionGraph() {
   final structure = [
-    {"id": 1, "newCharacters": [1, 2, 3]},
-    {"id": 2, "newCharacters": [4, 5, 6]},
-    {"id": 3, "newCharacters": [7, 8]},
+    {
+      "id": 1,
+      "newCharacters": [1, 2, 3],
+    },
+    {
+      "id": 2,
+      "newCharacters": [4, 5, 6],
+    },
+    {
+      "id": 3,
+      "newCharacters": [7, 8],
+    },
     {"id": 4, "newCharacters": []},
     {"id": 5, "newCharacters": []},
   ];
-  
+
   final graph = ProgressionGraph();
 
   // Criar nós
   for (var levelData in structure) {
     final levelId = levelData['id'] as int;
-    final levelNode = Node(
-      type: NodeType.level,
-      id: levelId,
-    );
+    final levelNode = Node(type: NodeType.level, id: levelId);
     graph.addNode(levelNode);
     final newCharacters = (levelData['newCharacters'] as List).cast<int>();
     for (var charId in newCharacters) {
-      final charNode = Node(
-        type: NodeType.character,
-        id: charId,
-      );
+      final charNode = Node(type: NodeType.character, id: charId);
       graph.addNode(charNode);
     }
   }
-  
+
   // Criar arestas
   for (var levelData in structure) {
     final levelId = levelData['id'] as int;
@@ -85,13 +88,13 @@ ProgressionGraph _createProgressionGraph() {
       }
     }
   }
-  
+
   return graph;
 }
 
 class Main extends StatelessWidget {
   final ProgressionGraph graph;
-  
+
   const Main({super.key, required this.graph});
 
   @override

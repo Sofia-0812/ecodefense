@@ -9,7 +9,6 @@ import 'package:ecodefense/game/components/quiz_metrics.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-
 // --- Prefetch manager (kept in this file so quiz logic stays in quiz layer) ---
 Future<Map<String, dynamic>>? _prefetchFuture;
 bool _quizUsed = false;
@@ -49,10 +48,13 @@ Future<Map<String, dynamic>> _generateQuestionJson(MyGame game) async {
       final current = game.currentLevelDefenses;
       final rnd = Random();
       final pick = current[rnd.nextInt(current.length)];
-      info_personagens = ('Nome: ${pick['name']}, descricao: ${pick['description'] ?? 'sustentabilidade'}').toString();
+      info_personagens =
+          ('Nome: ${pick['name']}, descricao: ${pick['description'] ?? 'sustentabilidade'}')
+              .toString();
     } catch (_) {}
 
-    final String promptTexto = '''
+    final String promptTexto =
+        '''
 Crie uma pergunta de múltipla escolha sobre "Sustentabilidade Ambiental" com 4 alternativas, onde apenas uma é a correta.
 A pergunta deve ser clara e objetiva, adequada para um público de 6 a 10 anos.
 A pergunta deve ser respondida com as informacoes fornecidas a partir do personagem: "$info_personagens".
@@ -70,9 +72,7 @@ O JSON deve ter a seguinte estrutura:
 }
 ''';
 
-    final response = await _model.generateContent([
-      Content.text(promptTexto),
-    ]);
+    final response = await _model.generateContent([Content.text(promptTexto)]);
 
     String jsonString = response.text!.trim();
     if (jsonString.startsWith('```json')) {
@@ -82,7 +82,8 @@ O JSON deve ter a seguinte estrutura:
       }
     }
 
-    final Map<String, dynamic> jsonMap = json.decode(jsonString) as Map<String, dynamic>;
+    final Map<String, dynamic> jsonMap =
+        json.decode(jsonString) as Map<String, dynamic>;
     return jsonMap;
   } catch (e) {
     debugPrint('Erro gerando questão via Gemini (prefetch): $e');
@@ -90,14 +91,12 @@ O JSON deve ter a seguinte estrutura:
   }
 }
 
-
 class QuizMenuOverlay extends StatefulWidget {
   final MyGame game;
   final int levelIndex;
   final MusicManager musica = MusicManager();
 
   QuizMenuOverlay({super.key, required this.game, required this.levelIndex});
-  
 
   @override
   State<QuizMenuOverlay> createState() => _QuizMenuOverlayState();
@@ -133,7 +132,6 @@ class _QuizMenuOverlayState extends State<QuizMenuOverlay> {
       });
     } catch (_) {}
   }
-  
 
   // --- CLASSE E CONFIGURAÇÃO DA API (modelo semelhante ao `main.dart`) ---
   // Atenção: a chave de API está aqui porque você tinha ela em `main.dart`.
@@ -148,38 +146,43 @@ class _QuizMenuOverlayState extends State<QuizMenuOverlay> {
     }
   }
 
-  //Método para salvar as métricas para mostrar no perfil do usu
   Future<void> _salvarMetricasNoFirebase() async {
-  try {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
-      debugPrint('Nenhum usuário logado! Não foi possível salvar métricas.');
-      return;
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        debugPrint('Nenhum usuário logado! Não foi possível salvar métricas.');
+        return;
+      }
+
+      final metrics = QuizMetrics.getMetrics();
+
+      // ⚠️ Proteção: evita sobrescrever métricas com zeros acidentais
+      if (metrics['answered'] == 0 &&
+          metrics['correct'] == 0 &&
+          metrics['incorrect'] == 0) {
+        debugPrint(
+          "Métricas locais estão zeradas — não sobrescrevendo Firebase.",
+        );
+        return;
+      }
+
+      final firestore = FirebaseFirestore.instance;
+      final userRef = firestore.collection('users').doc(user.uid);
+
+      await userRef.set({
+        'quizMetrics': {
+          'answered': metrics['answered'],
+          'correct': metrics['correct'],
+          'incorrect': metrics['incorrect'],
+          'updatedAt': FieldValue.serverTimestamp(),
+        },
+      }, SetOptions(merge: true));
+
+      debugPrint('Métricas salvas no Firebase para UID ${user.uid}');
+    } catch (e) {
+      debugPrint('Erro ao salvar métricas no Firebase: $e');
     }
-
-    debugPrint('Salvando métricas do usuário: ${user.uid}');
-
-    final metrics = QuizMetrics.getMetrics();
-
-    final firestore = FirebaseFirestore.instance;
-    final userRef = firestore.collection('users').doc(user.uid);
-
-    await userRef.set({
-      'quizMetrics': {
-        'answered': metrics['answered'],
-        'correct': metrics['correct'],
-        'incorrect': metrics['incorrect'],
-        'updatedAt': FieldValue.serverTimestamp(),
-      },
-    }, SetOptions(merge: true));
-
-    debugPrint('Métricas salvas com sucesso para UID ${user.uid}');
-  } catch (e) {
-    debugPrint('Erro ao salvar métricas no Firebase: $e');
   }
-}
-
-
 
   void _verificarResposta(String letra, String correta) {
     if (_alternativaSelecionada != null) return; // evita múltiplas seleções
@@ -248,19 +251,12 @@ class _QuizMenuOverlayState extends State<QuizMenuOverlay> {
     }
   }
 
-  
-
   @override
   Widget build(BuildContext context) {
-  
     return Stack(
       children: [
         // Fundo escurecido
-        Positioned.fill(
-          child: Container(
-            color: Colors.black.withOpacity(0.7),
-          ),
-        ),
+        Positioned.fill(child: Container(color: Colors.black.withOpacity(0.7))),
 
         // Menu central
         Center(
@@ -284,116 +280,146 @@ class _QuizMenuOverlayState extends State<QuizMenuOverlay> {
             ),
             child: SingleChildScrollView(
               child: FutureBuilder<Questao>(
-              future: _questaoFuture,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator(color: Colors.white));
-                } else if (snapshot.hasError) {
-                  return Text(
-                    'Erro: ${snapshot.error}',
-                    style: const TextStyle(color: Colors.red, fontSize: 16),
-                    textAlign: TextAlign.center,
-                  );
-                } else if (snapshot.hasData) {
-                  final questao = snapshot.data!;
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text(
-                        'Quiz Sustentável',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 36,
-                          fontWeight: FontWeight.bold,
+                future: _questaoFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(
+                      child: CircularProgressIndicator(color: Colors.white),
+                    );
+                  } else if (snapshot.hasError) {
+                    return Text(
+                      'Erro: ${snapshot.error}',
+                      style: const TextStyle(color: Colors.red, fontSize: 16),
+                      textAlign: TextAlign.center,
+                    );
+                  } else if (snapshot.hasData) {
+                    final questao = snapshot.data!;
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(
+                          'Quiz Sustentável',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 36,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 24),
+                        const SizedBox(height: 24),
 
-                      // Pergunta com ícone de megafone
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: const Color.fromARGB(255, 137, 83, 41),
-                          borderRadius: BorderRadius.circular(10),
+                        // Pergunta com ícone de megafone
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: const Color.fromARGB(255, 137, 83, 41),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  questao.pergunta,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 20,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              IconButton(
+                                icon: Icon(
+                                  _speakingId == 'q'
+                                      ? Icons.volume_off
+                                      : Icons.volume_up,
+                                  color: const Color.fromARGB(255, 70, 42, 21),
+                                ),
+                                onPressed: () => _speak('q', questao.pergunta),
+                                tooltip: 'Ouvir pergunta',
+                              ),
+                            ],
+                          ),
                         ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                questao.pergunta,
-                                style: const TextStyle(color: Colors.white, fontSize: 20),
-                                textAlign: TextAlign.center,
-                              ),
+                        const SizedBox(height: 26),
+
+                        // Alternativas
+                        _buildAlternativasGrid(questao),
+
+                        const SizedBox(height: 20),
+
+                        // Feedback
+                        if (_feedback != null)
+                          Text(
+                            _feedback!,
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: _feedback!.startsWith('Correto')
+                                  ? Colors.greenAccent[100]
+                                  : Colors.redAccent,
                             ),
-                            const SizedBox(width: 12),
-                            IconButton(
-                              icon: Icon(
-                                _speakingId == 'q' ? Icons.volume_off : Icons.volume_up,
-                                color: const Color.fromARGB(255, 70, 42, 21),
+                            textAlign: TextAlign.center,
+                          ),
+
+                        const SizedBox(height: 18),
+
+                        // Botões de ação
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            GestureDetector(
+                              onTap: () {
+                                // Resume engine e fecha o overlay, reexibindo o botão de quiz
+                                try {
+                                  widget.game.resumeEngine();
+                                  widget.musica.resume();
+                                } catch (e) {
+                                  debugPrint(
+                                    'Não foi possível resumir o jogo: $e',
+                                  );
+                                }
+                                widget.game.overlays.remove('quiz_menu');
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 16,
+                                  horizontal: 26,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color.fromARGB(
+                                    255,
+                                    129,
+                                    193,
+                                    97,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: const Color.fromARGB(
+                                      255,
+                                      37,
+                                      108,
+                                      40,
+                                    ),
+                                    width: 3,
+                                  ),
+                                ),
+                                child: const Text(
+                                  'Fechar',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 20,
+                                  ),
+                                ),
                               ),
-                              onPressed: () => _speak('q', questao.pergunta),
-                              tooltip: 'Ouvir pergunta',
                             ),
                           ],
                         ),
-                      ),
-                      const SizedBox(height: 26),
-
-                      // Alternativas
-                      _buildAlternativasGrid(questao),
-
-                      const SizedBox(height: 20),
-
-                      // Feedback
-                      if (_feedback != null)
-                        Text(
-                          _feedback!,
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: _feedback!.startsWith('Correto') ? Colors.greenAccent[100] : Colors.redAccent,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-
-                      const SizedBox(height: 18),
-
-                      // Botões de ação
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          GestureDetector(
-                            onTap: () {
-                              // Resume engine e fecha o overlay, reexibindo o botão de quiz
-                              try {
-                                widget.game.resumeEngine();
-                                widget.musica.resume();
-                              } catch (e) {
-                                debugPrint('Não foi possível resumir o jogo: $e');
-                              }
-                              widget.game.overlays.remove('quiz_menu');
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 26),
-                              decoration: BoxDecoration(
-                                color: const Color.fromARGB(255, 129, 193, 97),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: const Color.fromARGB(255, 37, 108, 40), width: 3),
-                              ),
-                              child: const Text(
-                                'Fechar',
-                                style: TextStyle(color: Colors.white, fontSize: 20),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  );
-                }
-                return const Center(child: Text('Nenhum dado.'));
-              },
-            ),
+                      ],
+                    );
+                  }
+                  return const Center(child: Text('Nenhum dado.'));
+                },
+              ),
             ),
           ),
         ),
@@ -424,7 +450,9 @@ class _QuizMenuOverlayState extends State<QuizMenuOverlay> {
                   BoxShadow(
                     color: Colors.black26,
                     blurRadius: 6,
-                    offset: isSelected ? const Offset(1, 1) : const Offset(4, 4),
+                    offset: isSelected
+                        ? const Offset(1, 1)
+                        : const Offset(4, 4),
                   ),
                 ],
               ),
@@ -433,14 +461,20 @@ class _QuizMenuOverlayState extends State<QuizMenuOverlay> {
                   Expanded(
                     child: Text(
                       '$letra. $texto',
-                      style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 16),
+                      style: const TextStyle(
+                        color: Colors.black,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                   ),
                   const SizedBox(width: 8),
                   IconButton(
                     icon: Icon(
-                      _speakingId == 'alt_$letra' ? Icons.volume_off : Icons.volume_up,
+                      _speakingId == 'alt_$letra'
+                          ? Icons.volume_off
+                          : Icons.volume_up,
                       color: const Color.fromARGB(255, 70, 42, 21),
                     ),
                     onPressed: () => _speak('alt_$letra', texto),
@@ -481,9 +515,9 @@ class Questao {
   });
 
   Questao.fromJson(Map<String, dynamic> json)
-      : pergunta = json['pergunta'] as String,
-        alternativas = (json['alternativas'] as List)
-            .map((item) => item as Map<String, dynamic>)
-            .toList(),
-        respostaCorreta = json['resposta_correta'] as String;
+    : pergunta = json['pergunta'] as String,
+      alternativas = (json['alternativas'] as List)
+          .map((item) => item as Map<String, dynamic>)
+          .toList(),
+      respostaCorreta = json['resposta_correta'] as String;
 }
