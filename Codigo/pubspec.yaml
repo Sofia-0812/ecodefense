@@ -50,6 +50,10 @@ flutter:
    - assets/images/actors/enemies/chamine/
    - assets/images/actors/enemies/carro/
    - assets/images/actors/enemies/machado/
+   - assets/images/actors/projectiles/ecopatrulha/
+   - assets/images/actors/projectiles/arvore/
+   - assets/images/actors/projectiles/heliceEolica/
+   - assets/images/actors/projectiles/onibus/
 
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a
