@@ -4,9 +4,10 @@ import 'package:ecodefense/game/actors/defense/arvore_protetora.dart';
 import 'package:ecodefense/game/actors/defense/onibus_eletrico.dart';
 import 'package:ecodefense/game/actors/defense/painel_solar.dart';
 import 'package:ecodefense/game/actors/defense/ecopatrulha.dart';
+import 'package:flame/game.dart';
 
 /// Classe base abstrata para todos os personagens de defesa
-abstract class DefenseActor extends SpriteComponent {
+abstract class DefenseActor extends SpriteComponent with HasGameReference<FlameGame> {
   final Vector2 gridPosition;
   final Map<String, dynamic> data;
   final double cellSize;
@@ -22,7 +23,8 @@ abstract class DefenseActor extends SpriteComponent {
   late final int maxHealth;
   late final int attack;
   late final double attackSpeed;
-  late final double range;
+
+  late Timer _shootTimer; // Temporizador para atirar
 
   DefenseActor({
     required this.gridPosition,
@@ -39,6 +41,8 @@ abstract class DefenseActor extends SpriteComponent {
     maxHealth = health;
     attack = attributes['attack'] ?? 5;
     attackSpeed = (attributes['attackSpeed'] ?? 1.0).toDouble();
+
+    _shootTimer = Timer(attackSpeed, repeat: true, onTick: fire);
   }
 
   @override
@@ -53,6 +57,8 @@ abstract class DefenseActor extends SpriteComponent {
       (gridOffsetTiles.y + gridPosition.y * 3 + 1.5) * (cellSize / 3),
     );
     anchor = Anchor.center;
+
+    _shootTimer.start();
   }
 
   // Método abstrato - cada personagem implementa seu próprio carregamento de sprite
@@ -65,12 +71,16 @@ abstract class DefenseActor extends SpriteComponent {
   void update(double dt) {
     super.update(dt);
     updateBehavior(dt);
+    _shootTimer.update(dt);
   }
 
   // Callback quando o personagem morre
   void onDeath() {
     removeFromParent();
   }
+
+  // Método abstrato
+  void fire();
 
   // Factory Method - Cria o personagem correto baseado no className
   static DefenseActor createFromData(

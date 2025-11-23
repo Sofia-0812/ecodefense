@@ -22,4 +22,9 @@ class PainelSolar extends DefenseActor {
   @override
   void updateBehavior(double dt) {
   }
+
+  // Nessa classe o fire var ser para mandar os solzinhos depois
+  @override
+  void fire() {
+  }
 }
