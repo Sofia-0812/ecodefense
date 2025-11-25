@@ -1,4 +1,5 @@
 import 'package:ecodefense/game/managers/music_manager.dart';
+import 'package:ecodefense/game/managers/sun_manager.dart';
 import 'package:ecodefense/game/managers/wave_manager.dart';
 import 'package:flame/game.dart';
 import 'package:flame_tiled/flame_tiled.dart';
@@ -70,6 +71,19 @@ class MyGame extends FlameGame {
     overlays.add('quiz_button');
 
     musica.playMapMusic();
+
+    SunManager sunManager = SunManager(
+      onSunCollected: (value) {
+        increaseMoney(value);
+      },
+      spawnInterval: 10.0,
+      sunValue: 50,
+      minX: 224,
+      maxX: 1088,
+      minY: 150,
+      maxY: 600
+    );
+    add(sunManager);
 
     Future.delayed(const Duration(seconds: 10), () {
       print("#####################Chamando Wave!#####################");
