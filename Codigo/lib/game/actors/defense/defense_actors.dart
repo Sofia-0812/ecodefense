@@ -1,3 +1,4 @@
+import 'package:ecodefense/game/ecodefense.dart';
 import 'package:flame/components.dart';
 import 'package:ecodefense/game/actors/defense/helice_eolica.dart';
 import 'package:ecodefense/game/actors/defense/arvore_protetora.dart';
@@ -8,7 +9,7 @@ import 'package:flame/game.dart';
 import 'package:ecodefense/game/components/health_bar.dart';
 
 /// Classe base abstrata para todos os personagens de defesa
-abstract class DefenseActor extends SpriteComponent with HasGameReference<FlameGame> {
+abstract class DefenseActor extends SpriteComponent with HasGameRef<MyGame> {
   final Vector2 gridPosition;
   final Map<String, dynamic> data;
   final double cellSize;
@@ -43,7 +44,9 @@ abstract class DefenseActor extends SpriteComponent with HasGameReference<FlameG
     attack = attributes['attack'] ?? 5;
     attackSpeed = (attributes['attackSpeed'] ?? 1.0).toDouble();
 
-    _shootTimer = Timer(attackSpeed, repeat: true, onTick: fire);
+    if(attack > 0){
+      _shootTimer = Timer(attackSpeed, repeat: true, onTick: fire);
+    }
   }
 
   @override
@@ -85,7 +88,10 @@ abstract class DefenseActor extends SpriteComponent with HasGameReference<FlameG
     
     add(healthBar);
 
-    _shootTimer.start();
+    if(attack > 0){
+      _shootTimer.start();
+    }
+
   }
 
   // Método abstrato - cada personagem implementa seu próprio carregamento de sprite
@@ -98,7 +104,9 @@ abstract class DefenseActor extends SpriteComponent with HasGameReference<FlameG
   void update(double dt) {
     super.update(dt);
     updateBehavior(dt);
-    _shootTimer.update(dt);
+    if(attack > 0){
+      _shootTimer.update(dt);
+    }
   }
 
   // Callback quando o personagem morre
