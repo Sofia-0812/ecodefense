@@ -4,6 +4,7 @@ import 'package:ecodefense/game/actors/enemy/machado_desmatador.dart';
 import 'package:ecodefense/game/actors/enemy/carro_poluente.dart';
 import 'package:ecodefense/game/actors/defense/defense_actors.dart';
 import 'package:ecodefense/game/ecodefense.dart';
+import 'package:ecodefense/game/components/health_bar.dart';
 
 abstract class EnemyActor extends SpriteComponent with HasGameRef {
 
@@ -61,6 +62,25 @@ abstract class EnemyActor extends SpriteComponent with HasGameRef {
       (gridOffsetTiles.y + gridPosition.y * 3 + 1.5) * (cellSize / 3),
     );
     anchor = Anchor.center;
+    // Adiciona barra de vida centralizada acima da "cabeça" do inimigo.
+    final healthBar = HealthBar(
+      getCurrentHealth: () => health,
+      getMaxHealth: () => maxHealth,
+      barWidth: cellSize * 0.45,
+      barHeight: 7,
+      position: Vector2.zero(),
+    );
+    healthBar.anchor = Anchor.center;
+
+    if (size.x > 0 && size.y > 0) {
+      final double rightOffset = healthBar.size.x * 0.12; // pequeno deslocamento à direita
+      // colado verticalmente, deslocado à direita e sobreposto alguns pixels
+      healthBar.position = Vector2(rightOffset, -size.y / 2 - healthBar.size.y / 2 - -4);
+    } else {
+      healthBar.position = Vector2(healthBar.size.x * 0.12, -cellSize * 0.30 - 4);
+    }
+
+    add(healthBar);
   }
   
   Future<void> loadSprite();
