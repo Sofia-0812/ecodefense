@@ -44,12 +44,23 @@ class Sun extends SpriteComponent with TapCallbacks, HasGameRef {
     
     // Cai até a posição
     if(isFalling){
-      position.y += fallSpeed * dt;
-      
-      if(position.y >= targetY){
-        position.y = targetY;
-        isFalling = false;
+
+      if(position.y < targetY){
+        position.y += fallSpeed * dt;
+        
+        if(position.y >= targetY){
+          position.y = targetY;
+          isFalling = false;
+        }
+      }else{
+        position.y -= fallSpeed * dt;
+
+        if(position.y <= targetY){
+          position.y = targetY;
+          isFalling = false;
+        }
       }
+
     }
   }
   
@@ -113,4 +124,20 @@ class SunManager extends Component with HasGameRef {
     
     gameRef.add(sun);
   }
+
+  void spawnSunAt(Vector2 position, {int? customValue}){
+
+    final y = position.y;
+    final targetY = position.y - 30;
+
+    final sun = Sun(
+      startPosition: Vector2(position.x, y),
+      targetY: targetY,
+      value: customValue ?? sunValue,
+      onCollected: onSunCollected,
+    );
+    
+    gameRef.add(sun);
+  }
+
 }

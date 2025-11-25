@@ -19,6 +19,7 @@ class MyGame extends FlameGame {
   MusicManager musica = MusicManager();
   final ValueNotifier<int?> selectedDefenseNotifier = ValueNotifier<int?>(null);
   late final WaveManager waveManager;
+  late final SunManager sunManager;
 
   final ValueNotifier<int> moneyNotifier = ValueNotifier<int>(1000);
   int availableMoney = 1000; //valor inicial de dinheiro
@@ -72,7 +73,7 @@ class MyGame extends FlameGame {
 
     musica.playMapMusic();
 
-    SunManager sunManager = SunManager(
+    sunManager = SunManager(
       onSunCollected: (value) {
         increaseMoney(value);
       },
