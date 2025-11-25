@@ -178,4 +178,19 @@ class MyGame extends FlameGame {
     availableMoney -= i;
     moneyNotifier.value = availableMoney; 
   }
+
+  // Chamado quando o jogo deve terminar (ex: inimigo chegou ao fim)
+  void onGameOver() {
+    debugPrint('Jogo terminado: inimigo chegou ao fim');
+    // Para a música do mapa
+    musica.stop();
+    // Pausa o loop do Flame
+    pauseEngine();
+    // Tenta mostrar overlay de game over (se existir no app)
+    try {
+      overlays.add('game_over');
+    } catch (_) {
+      // Ignore se o overlay não estiver registrado
+    }
+  }
 }

@@ -19,7 +19,7 @@ abstract class DefenseActor extends SpriteComponent with HasGameReference<FlameG
   late final String spriteFolder;
   
   // Atributos de combate (temos que definir ainda)
-  late final int health;
+  late int health;
   late final int maxHealth;
   late final int attack;
   late final double attackSpeed;
@@ -77,6 +77,15 @@ abstract class DefenseActor extends SpriteComponent with HasGameReference<FlameG
   // Callback quando o personagem morre
   void onDeath() {
     removeFromParent();
+  }
+
+  // Aplica dano à defesa; quando chega a zero, chama onDeath
+  void takeDamage(int damage) {
+    health -= damage;
+    if (health <= 0) {
+      health = 0;
+      onDeath();
+    }
   }
 
   // Método abstrato

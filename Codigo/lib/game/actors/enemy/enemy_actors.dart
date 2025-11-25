@@ -3,6 +3,7 @@ import 'package:ecodefense/game/actors/enemy/chamine_poluente.dart';
 import 'package:ecodefense/game/actors/enemy/machado_desmatador.dart';
 import 'package:ecodefense/game/actors/enemy/carro_poluente.dart';
 import 'package:ecodefense/game/actors/defense/defense_actors.dart';
+import 'package:ecodefense/game/ecodefense.dart';
 
 abstract class EnemyActor extends SpriteComponent with HasGameRef {
 
@@ -125,10 +126,11 @@ abstract class EnemyActor extends SpriteComponent with HasGameRef {
   void attackDefense(){
 
     if(targetDefense != null && targetDefense!.parent != null){
-      //targetDefense!.takeDamage(attack);
-      
-      //Se a defesa morreu, volta a andar
-      if(targetDefense!.health <= 0){
+      // Aplica dano à defesa alvo
+      targetDefense!.takeDamage(attack);
+
+      // Se a defesa morreu (foi removida do parent ou health <= 0), volta a andar
+      if(targetDefense!.parent == null || targetDefense!.health <= 0){
         isMoving = true;
         targetDefense = null;
       }
@@ -157,6 +159,16 @@ abstract class EnemyActor extends SpriteComponent with HasGameRef {
   
   //Lógica de perder o jogo a combinar
   void onReachEnd(){
+    // Notifica o jogo que um inimigo chegou ao fim
+    try{
+      if (gameRef is MyGame) {
+        (gameRef as MyGame).onGameOver();
+      }
+    }catch(e){
+      // se algo falhar, logamos e continuamos
+      print('Erro ao notificar game over: $e');
+    }
+
     removeFromParent();
   }
   
