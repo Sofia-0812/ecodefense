@@ -12,7 +12,7 @@ class OnibusEletrico extends DefenseActor {
   @override
   Future<void> loadSprite() async {
     try {
-      sprite = await Sprite.load('actors/defenses/$spriteFolder/idle.png');
+      sprite = await Sprite.load('actors/defenses/$spriteFolder/idle.PNG');
       debugPrint('Sprite carregado: actors/defenses/$spriteFolder/idle.png');
     } catch (e) {
       debugPrint('Erro ao carregar sprite do Ônibus Elétrico: $e');
