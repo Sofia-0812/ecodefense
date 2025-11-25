@@ -1,8 +1,12 @@
 import 'package:ecodefense/game/actors/defense/defense_actors.dart';
+import 'package:ecodefense/game/actors/projectiles/projectile.dart';
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
 
 class HeliceEolica extends DefenseActor {
+
+  late Sprite projectileSprite;
+
   HeliceEolica({
     required super.data,
     required super.gridPosition,
@@ -12,7 +16,8 @@ class HeliceEolica extends DefenseActor {
   @override
   Future<void> loadSprite() async {
     try {
-      sprite = await Sprite.load('actors/defenses/$spriteFolder/idle.PNG');
+      sprite = await game.loadSprite('actors/defenses/$spriteFolder/idle.png');
+      projectileSprite = await game.loadSprite('actors/projectiles/$spriteFolder/projectile.png');
       debugPrint('Sprite carregado: actors/defenses/$spriteFolder/idle.png');
     } catch (e) {
       debugPrint('Erro ao carregar sprite da Hélice Eólica: $e');
@@ -21,5 +26,19 @@ class HeliceEolica extends DefenseActor {
 
   @override
   void updateBehavior(double dt) {
+  }
+
+  @override
+  void fire() {
+
+    final double spawnX = size.x / 2 + 5;
+
+    // Cria o projétil
+    final projectile = ProjHelice(
+      sprite: projectileSprite,
+      position: position.clone()..add(Vector2(spawnX, 0)), 
+      damage: attack, 
+    );
+    game.add(projectile);
   }
 }

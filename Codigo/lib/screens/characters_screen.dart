@@ -2,6 +2,11 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../progression_graph.dart';
 
 class CharactersScreen extends StatefulWidget {
   const CharactersScreen({Key? key}) : super(key: key);
@@ -16,9 +21,13 @@ class _CharactersScreenState extends State<CharactersScreen> {
   int? _selectedCharacterId;
   bool _isInitialized = false;
 
-  List<Map<String, dynamic>> _levels = [];
+  List<Map<String, dynamic>> _availableLevels = [];
   List<Map<String, dynamic>> _characters = [];
   bool _isLoading = true;
+
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  int _lastLevelReached = 0;
 
   final FlutterTts flutterTts = FlutterTts();
   bool _isSpeaking = false;
@@ -32,19 +41,69 @@ class _CharactersScreenState extends State<CharactersScreen> {
 
   Future<void> _loadData() async {
     try {
+      // Carrega o progresso do usuário
+      await _loadUserProgress();
+
+      // Carrega o JSON
       final String jsonString = await rootBundle.loadString('assets/json/data.json');
       final Map<String, dynamic> jsonData = json.decode(jsonString);
 
+      // Pega o grafo do Provider
+      final graph = context.read<ProgressionGraph>();
+
+      // Calcula os níveis disponíveis baseado no progresso
+      Set<int> availableLevelIds = graph.getUnlockedLevels(_lastLevelReached);
+      
+      // Se nenhum nível foi completado, só o nível 1 está disponível
+      if (_lastLevelReached == 0) {
+        print("nenhum encontrado");
+        availableLevelIds = {1};
+      } 
+
+      // Carrega todos os personagens
+      _characters = List<Map<String, dynamic>>.from(jsonData['characters']);
+
+      // Para cada nível disponível, pega os personagens desbloqueados por ele
+      _availableLevels = [];
+
+      for (var levelId in availableLevelIds.toList()..sort()) {
+        // Busca os personagens desbloqueados diretamente por este nível usando o grafo
+        Set<int> characterIds = graph.getCharactersUnlockedByLevel(levelId);
+
+        _availableLevels.add({
+          'id': levelId,
+          'level': levelId,
+          'characterIds': characterIds.toList(),
+        });
+
+        debugPrint('Nível $levelId - Personagens desbloqueados: $characterIds');
+      }
+
       setState(() {
-        _levels = List<Map<String, dynamic>>.from(jsonData['levels']);
-        _characters = List<Map<String, dynamic>>.from(jsonData['characters']);
         _isLoading = false;
       });
     } catch (e) {
-      debugPrint('Erro ao carregar JSON: $e');
+      debugPrint('Erro ao carregar dados: $e');
       setState(() {
         _isLoading = false;
       });
+    }
+  }
+
+  Future<void> _loadUserProgress() async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      // Usuário não logado, usa SharedPreferences
+      debugPrint('Usuário não logado, usando SharedPreferences');
+      final prefs = await SharedPreferences.getInstance();
+      _lastLevelReached = prefs.getInt('lastLevelReached') ?? 1;
+      debugPrint('Último nível alcançado (SharedPrefs): $_lastLevelReached');
+      return;
+    }
+
+    final doc = await _firestore.collection('users').doc(user.uid).get();
+    if (doc.exists && doc.data()!.containsKey('lastLevelReached')) {
+      _lastLevelReached = doc['lastLevelReached'] as int;
     }
   }
 
@@ -56,7 +115,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
 
     await flutterTts.setLanguage("pt-BR");
     await flutterTts.setPitch(1.0);
-    await flutterTts.setSpeechRate(1.2); // AJUSTAR VELOCIDADE DA FALA
+    await flutterTts.setSpeechRate(1.2); 
 
     await flutterTts.speak(texto);
     setState(() {
@@ -79,16 +138,13 @@ class _CharactersScreenState extends State<CharactersScreen> {
     });
   }
 
-  List<Map<String, dynamic>> get unlockedLevels {
-    return _levels.where((level) => level['isUnlocked'] == true).toList();
-  }
-
   List<Map<String, dynamic>> getCharactersByLevel(int levelId) {
     try {
-      final level = _levels.firstWhere((l) => l['id'] == levelId);
+      final level = _availableLevels.firstWhere((l) => l['id'] == levelId);
       final List<dynamic> characterIds = level['characterIds'];
       return _characters.where((char) => characterIds.contains(char['id'])).toList();
     } catch (e) {
+      debugPrint('Erro ao buscar personagens do nível $levelId: $e');
       return [];
     }
   }
@@ -219,10 +275,10 @@ class _CharactersScreenState extends State<CharactersScreen> {
                 ),
               ),
               Opacity(
-                opacity: _currentPage < unlockedLevels.length - 1 ? 1.0 : 0.0,
+                opacity: _currentPage < _availableLevels.length - 1 ? 1.0 : 0.0,
                 child: GestureDetector(
                   onTap: () {
-                    if (_currentPage < unlockedLevels.length - 1) {
+                    if (_currentPage < _availableLevels.length - 1) {
                       _pageController?.nextPage(
                         duration: const Duration(milliseconds: 300),
                         curve: Curves.easeInOut,
@@ -462,7 +518,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
       );
     }
 
-    if (unlockedLevels.isEmpty) {
+    if (_availableLevels.isEmpty) {
       return const Scaffold(
         backgroundColor: Color.fromARGB(255, 146, 204, 220),
         body: Center(
@@ -477,9 +533,9 @@ class _CharactersScreenState extends State<CharactersScreen> {
     final initialLevelIndex = ModalRoute.of(context)?.settings.arguments as int? ?? 0;
 
     if (!_isInitialized) {
-      _currentPage = initialLevelIndex.clamp(0, unlockedLevels.length - 1);
+      _currentPage = initialLevelIndex.clamp(0, _availableLevels.length - 1);
       _pageController = PageController(initialPage: _currentPage);
-      final initialCharacters = getCharactersByLevel(unlockedLevels[_currentPage]['id']);
+      final initialCharacters = getCharactersByLevel(_availableLevels[_currentPage]['id']);
       if (initialCharacters.isNotEmpty) {
         _selectedCharacterId = initialCharacters.first['id'];
       }
@@ -505,7 +561,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
 
                         setState(() {
                           _currentPage = index;
-                          final newLevelCharacters = getCharactersByLevel(unlockedLevels[index]['id']);
+                          final newLevelCharacters = getCharactersByLevel(_availableLevels[index]['id']);
                           if (newLevelCharacters.isNotEmpty) {
                             _selectedCharacterId = newLevelCharacters.first['id'];
                           } else {
@@ -513,9 +569,9 @@ class _CharactersScreenState extends State<CharactersScreen> {
                           }
                         });
                       },
-                      itemCount: unlockedLevels.length,
+                      itemCount: _availableLevels.length,
                       itemBuilder: (context, index) {
-                        return buildLevelPage(unlockedLevels[index]['id']);
+                        return buildLevelPage(_availableLevels[index]['id']);
                       },
                     ),
                   ),

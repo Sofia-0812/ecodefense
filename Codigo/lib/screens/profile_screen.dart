@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ecodefense/screens/start_screen.dart';
+import 'package:ecodefense/game/components/quiz_metrics.dart';
+import 'package:ecodefense/game/components/quiz_metrics.dart';
 
 class PerfilScreen extends StatefulWidget {
   const PerfilScreen({super.key});
@@ -26,6 +28,12 @@ class _PerfilScreenState extends State<PerfilScreen> {
   String _errorMessage = '';
   User? _currentUser;
 
+  // Métricas do quiz (vindas do Firestore)
+  int _quizAnswered = 0;
+  int _quizCorrect = 0;
+  int _quizIncorrect = 0;
+  bool _showMetrics = false;
+
   @override
   void initState() {
     super.initState();
@@ -44,49 +52,70 @@ class _PerfilScreenState extends State<PerfilScreen> {
     super.dispose();
   }
 
-  Future<void> _loadUserData() async {
-    try {
+Future<void> _loadUserData() async {
+  try {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = '';
+    });
+
+    _currentUser = _auth.currentUser;
+    if (_currentUser == null) {
       setState(() {
-        _isLoading = true;
-        _errorMessage = '';
-      });
-
-      _currentUser = _auth.currentUser;
-      if (_currentUser == null) {
-        setState(() {
-          _errorMessage = 'Usuário não autenticado';
-          _isLoading = false;
-        });
-        return;
-      }
-
-      _emailController.text = _currentUser!.email ?? '';
-
-      final doc = await _firestore
-          .collection('users')
-          .doc(_currentUser!.uid)
-          .get();
-      if (!doc.exists) {
-        setState(() {
-          _errorMessage = 'Dados do usuário não encontrados';
-          _isLoading = false;
-        });
-        return;
-      }
-
-      final data = doc.data()!;
-      _nomeController.text = data['name'] ?? '';
-
-      setState(() {
+        _errorMessage = 'Usuário não autenticado';
         _isLoading = false;
       });
-    } catch (e) {
-      setState(() {
-        _errorMessage = 'Erro ao carregar dados: $e';
-        _isLoading = false;
-      });
+      return;
     }
+
+    _emailController.text = _currentUser!.email ?? '';
+
+    final doc = await _firestore.collection('users').doc(_currentUser!.uid).get();
+
+    if (!doc.exists) {
+      setState(() {
+        _errorMessage = 'Dados do usuário não encontrados';
+        _isLoading = false;
+      });
+      return;
+    }
+
+    final data = doc.data()!;
+    _nomeController.text = data['name'] ?? '';
+
+    // --------- CARREGAR MÉTRICAS DO FIREBASE ----------
+    if (data['quizMetrics'] != null) {
+      final qm = Map<String, dynamic>.from(data['quizMetrics']);
+
+      _quizAnswered  = qm['answered']  ?? 0;
+      _quizCorrect   = qm['correct']   ?? 0;
+      _quizIncorrect = qm['incorrect'] ?? 0;
+
+      QuizMetrics.setFromFirebase(
+        answered: _quizAnswered,
+        correct: _quizCorrect,
+        incorrect: _quizIncorrect,
+      );
+    } else {
+      // fallback local (pouco provável, mas seguro)
+      final local = QuizMetrics.getMetrics();
+
+      _quizAnswered  = local['answered']!;
+      _quizCorrect   = local['correct']!;
+      _quizIncorrect = local['incorrect']!;
+    }
+
+    setState(() {
+      _isLoading = false;
+    });
+
+  } catch (e) {
+    setState(() {
+      _errorMessage = 'Erro ao carregar dados: $e';
+      _isLoading = false;
+    });
   }
+}
 
   Future<void> _onSaveChangesPressed() async {
     if (!_formKey.currentState!.validate()) return;
@@ -102,7 +131,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
     try {
       setState(() => _isLoading = true);
 
-      // Reautenticação se alterar email ou senha
+      // Reautenticação
       if (novoEmail != user.email || novaSenha.isNotEmpty) {
         if (senhaAtual.isEmpty) {
           _showSnackBar(
@@ -133,7 +162,6 @@ class _PerfilScreenState extends State<PerfilScreen> {
       _confirmarSenhaController.clear();
 
       _showSnackBar('Alterações salvas com sucesso!');
-
       await _loadUserData();
     } on FirebaseAuthException catch (e) {
       String msg;
@@ -237,24 +265,6 @@ class _PerfilScreenState extends State<PerfilScreen> {
               width: 2,
             ),
           ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(
-              color: Color.fromARGB(255, 129, 193, 97),
-              width: 2,
-            ),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(
-              color: Color.fromARGB(255, 68, 145, 111),
-              width: 2,
-            ),
-          ),
-          errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: Colors.red, width: 2),
-          ),
         ),
       ),
     );
@@ -266,8 +276,8 @@ class _PerfilScreenState extends State<PerfilScreen> {
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallScreen = screenHeight < 700;
 
-    return Material(
-      color: Colors.black54,
+    return Dialog(
+      backgroundColor: Colors.transparent,
       child: Center(
         child: _isLoading
             ? const CircularProgressIndicator()
@@ -285,16 +295,8 @@ class _PerfilScreenState extends State<PerfilScreen> {
                     color: const Color.fromARGB(255, 68, 145, 111),
                     width: 4,
                   ),
-                  boxShadow: const [
-                    BoxShadow(
-                      offset: Offset(0, 8),
-                      blurRadius: 20,
-                      color: Colors.black38,
-                    ),
-                  ],
                 ),
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
                       padding: EdgeInsets.all(isSmallScreen ? 12 : 16),
@@ -314,13 +316,6 @@ class _PerfilScreenState extends State<PerfilScreen> {
                               fontFamily: 'VT323',
                               fontSize: isSmallScreen ? 24 : 28,
                               color: Colors.white,
-                              shadows: const [
-                                Shadow(
-                                  offset: Offset(0, 2),
-                                  blurRadius: 4,
-                                  color: Colors.black45,
-                                ),
-                              ],
                             ),
                           ),
                           GestureDetector(
@@ -356,8 +351,12 @@ class _PerfilScreenState extends State<PerfilScreen> {
                         child: Form(
                           key: _formKey,
                           child: Column(
-                            mainAxisSize: MainAxisSize.min,
                             children: [
+                              if (_errorMessage.isNotEmpty)
+                                Text(
+                                  _errorMessage,
+                                  style: const TextStyle(color: Colors.red),
+                                ),
                               _buildTextField(
                                 controller: _nomeController,
                                 label: 'Nome Completo',
@@ -368,7 +367,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
                                     return 'Por favor, digite seu nome';
                                   }
                                   if (value.length < 2) {
-                                    return 'Nome deve ter pelo menos 2 caracteres';
+                                    return 'Nome muito curto';
                                   }
                                   return null;
                                 },
@@ -381,12 +380,12 @@ class _PerfilScreenState extends State<PerfilScreen> {
                                 keyboardType: TextInputType.emailAddress,
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
-                                    return 'Por favor, digite seu email';
+                                    return 'Digite seu email';
                                   }
                                   if (!RegExp(
                                     r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
                                   ).hasMatch(value)) {
-                                    return 'Por favor, digite um email válido';
+                                    return 'Email inválido';
                                   }
                                   return null;
                                 },
@@ -394,41 +393,120 @@ class _PerfilScreenState extends State<PerfilScreen> {
                               _buildTextField(
                                 controller: _senhaAtualController,
                                 label: 'Senha Atual',
-                                hint: 'Obrigatória para alterar email/senha',
+                                hint: 'Obrigatória se alterar email/senha',
                                 prefixIcon: Icons.lock_outline,
                                 obscureText: true,
                               ),
                               _buildTextField(
                                 controller: _novaSenhaController,
                                 label: 'Nova Senha (opcional)',
-                                hint: 'Mínimo de 6 caracteres',
                                 prefixIcon: Icons.lock,
                                 obscureText: true,
-                                validator: (value) {
-                                  if (value != null &&
-                                      value.isNotEmpty &&
-                                      value.length < 6) {
-                                    return 'Senha deve ter pelo menos 6 caracteres';
-                                  }
-                                  return null;
-                                },
                               ),
                               _buildTextField(
                                 controller: _confirmarSenhaController,
                                 label: 'Confirmar Nova Senha',
-                                hint: 'Digite sua senha novamente',
                                 prefixIcon: Icons.lock_outline,
                                 obscureText: true,
                                 validator: (value) {
                                   if (_novaSenhaController.text.isNotEmpty &&
                                       value != _novaSenhaController.text) {
-                                    return 'As senhas não coincidem';
+                                    return 'Senhas não coincidem';
                                   }
                                   return null;
                                 },
                               ),
                               SizedBox(height: isSmallScreen ? 16 : 20),
-                              
+                              // Botão de métricas
+                              SizedBox(
+                                width: double.infinity,
+                                child: OutlinedButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      _showMetrics = !_showMetrics;
+                                    });
+                                  },
+                                  style: OutlinedButton.styleFrom(
+                                    side: const BorderSide(
+                                      color: Color.fromARGB(255, 68, 145, 111),
+                                      width: 2,
+                                    ),
+                                    backgroundColor: Colors.white,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    _showMetrics
+                                        ? 'Fechar suas métricas'
+                                        : 'Suas métricas',
+                                    style: TextStyle(
+                                      fontFamily: 'VT323',
+                                      fontSize: isSmallScreen ? 18 : 20,
+                                      color: const Color.fromARGB(
+                                        255,
+                                        68,
+                                        145,
+                                        111,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              if (_showMetrics)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 12),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: _metricCard(
+                                          Icons.help_outline,
+                                          'Perguntas',
+                                          '$_quizAnswered',
+                                          Colors.white,
+                                          const Color.fromARGB(
+                                            255,
+                                            68,
+                                            145,
+                                            111,
+                                          ),
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: _metricCard(
+                                          Icons.check,
+                                          'Acertos',
+                                          '$_quizCorrect',
+                                          Colors.white,
+                                          const Color.fromARGB(
+                                            255,
+                                            129,
+                                            193,
+                                            97,
+                                          ),
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: _metricCard(
+                                          Icons.percent,
+                                          'Acerto %',
+                                          _quizAnswered > 0
+                                              ? '${((_quizCorrect * 100) / _quizAnswered).round()}%'
+                                              : '—',
+                                          Colors.white,
+                                          const Color.fromARGB(
+                                            255,
+                                            68,
+                                            145,
+                                            111,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              SizedBox(height: isSmallScreen ? 16 : 20),
+
                               // Botão Salvar Alterações
                               SizedBox(
                                 width: double.infinity,
@@ -465,9 +543,9 @@ class _PerfilScreenState extends State<PerfilScreen> {
                                   ),
                                 ),
                               ),
-                              
+
                               SizedBox(height: isSmallScreen ? 12 : 16),
-                              
+
                               // Botão Sair
                               SizedBox(
                                 width: double.infinity,
@@ -516,6 +594,51 @@ class _PerfilScreenState extends State<PerfilScreen> {
                   ],
                 ),
               ),
+      ),
+    );
+  }
+
+  Widget _metricCard(
+    IconData icon,
+    String label,
+    String value,
+    Color textColor,
+    Color bgColor,
+  ) {
+    final isSmallScreen = MediaQuery.of(context).size.height < 700;
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          color: bgColor,
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: textColor, size: isSmallScreen ? 18 : 20),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              style: TextStyle(
+                fontFamily: 'VT323',
+                fontSize: isSmallScreen ? 12 : 14,
+                color: textColor,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              value,
+              style: TextStyle(
+                fontFamily: 'VT323',
+                fontSize: isSmallScreen ? 14 : 16,
+                fontWeight: FontWeight.w700,
+                color: textColor,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
