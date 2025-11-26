@@ -5,7 +5,7 @@ import 'package:flame/components.dart';
 class PainelSolar extends DefenseActor {
 
   late final Timer _sunTimer;
-  final double intervalo = 5.0;
+  final double intervalo = 12.0;
 
   PainelSolar({
     required super.data,
