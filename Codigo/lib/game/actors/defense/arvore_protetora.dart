@@ -16,7 +16,7 @@ class ArvoreProtetora extends DefenseActor {
   @override
   Future<void> loadSprite() async {
     try {
-      sprite = await game.loadSprite('actors/defenses/$spriteFolder/idle.png');
+      sprite = await game.loadSprite('actors/defenses/$spriteFolder/idle.PNG');
       projectileSprite = await game.loadSprite('actors/projectiles/$spriteFolder/projectile.png');
       debugPrint('Sprite carregado: actors/defenses/$spriteFolder/idle.png');
     } catch (e) {
