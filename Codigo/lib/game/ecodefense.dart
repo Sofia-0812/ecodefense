@@ -20,7 +20,7 @@ class MyGame extends FlameGame {
   late final WaveManager waveManager;
   late final SunManager sunManager;
 
-  // INICIALIZAÇÃO: O valor aqui é provisório, será sobrescrito no _loadLevelData
+  // O valor aqui é provisório, será sobrescrito no _loadLevelData
   final ValueNotifier<int> moneyNotifier = ValueNotifier<int>(0);
   int availableMoney = 0;
 
@@ -41,7 +41,7 @@ class MyGame extends FlameGame {
 
     musica.init();
 
-    // Carrega as defesas, inimigos E O DINHEIRO INICIAL
+    // Carrega as defesas, inimigos e o dinheiro inicial
     await _loadLevelData();
 
     camera.viewfinder.visibleGameSize = Vector2(1280, 736);
@@ -80,8 +80,6 @@ class MyGame extends FlameGame {
       sunValue: 50,
       minX: 224,
       maxX: 1088,
-      minY: 150,
-      maxY: 600,
     );
     add(sunManager);
 
@@ -157,13 +155,12 @@ class MyGame extends FlameGame {
       );
       final Map<String, dynamic> jsonData = json.decode(jsonString);
 
-      // Pega os dados das fases
+      // Pega os dados das waves das fases 
       final characters = List<Map<String, dynamic>>.from(
         jsonData['characters'],
       );
       levelWavesData = jsonData['levels'];
 
-      // --- NOVA LÓGICA DE DINHEIRO ---
       // Procura na lista de levels o objeto que corresponde ao levelIndex atual
       final currentLevelInfo = levelWavesData.firstWhere(
         (lvl) => lvl['level'] == levelIndex,
@@ -181,8 +178,6 @@ class MyGame extends FlameGame {
           'Fase $levelIndex carregada. Dinheiro inicial: $availableMoney',
         );
       }
-      // -------------------------------
-
       // Busca o nó do nível atual no grafo
       final levelNode = graph.findLevel(levelIndex);
 

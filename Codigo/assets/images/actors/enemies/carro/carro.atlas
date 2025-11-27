@@ -1,0 +1,9 @@
+carro.png
+size:256,64
+repeat:none
+carro
+index:0
+bounds:2,2,87,49
+carro
+index:1
+bounds:92,2,88,49
