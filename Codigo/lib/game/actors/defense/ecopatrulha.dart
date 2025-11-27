@@ -16,7 +16,14 @@ class EcoPatrulha extends DefenseActor {
   @override
   Future<void> loadSprite() async {
     try {
-      sprite = await game.loadSprite('actors/defenses/$spriteFolder/idle.PNG');
+      final sprite = await game.loadSprite('actors/defenses/$spriteFolder/idle.PNG');
+      // Cria uma animação de 1 frame
+      animation = SpriteAnimation.spriteList(
+        [sprite],
+        stepTime: 1,
+        loop: false,
+      );
+      size = sprite.srcSize * 1.08;
       projectileSprite = await game.loadSprite('actors/projectiles/$spriteFolder/projectile.png');
       debugPrint('Sprite carregado: actors/defenses/$spriteFolder/idle.png');
     } catch (e) {
@@ -32,11 +39,17 @@ class EcoPatrulha extends DefenseActor {
   void fire() {
 
     final double spawnX = size.x / 2 + 5;
+    double alturaDoTiro = size.y * 0.68;
+
+    Vector2 spawnPos = Vector2(
+      position.x + spawnX, 
+      position.y - alturaDoTiro 
+    );
 
     // Cria o projétil
     final projectile = ProjEcoPatrulha(
       sprite: projectileSprite,
-      position: position.clone()..add(Vector2(spawnX, 0)), 
+      position: spawnPos, 
       damage: attack, 
     );
     game.add(projectile);

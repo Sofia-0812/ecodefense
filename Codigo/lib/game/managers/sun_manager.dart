@@ -7,35 +7,32 @@ import 'package:flame/game.dart';
 class Sun extends SpriteComponent with TapCallbacks, HasGameReference<FlameGame> {
   final int value;
   final Function(int value) onCollected;
+  
+  // Define a direção. True = Desce, False = Sobe.
+  final bool isFalling; 
 
   bool isCollected = false;
-  
-  // Velocidade de queda
-  double fallSpeed = 30.0; 
+  double speed = 30.0; 
 
   Sun({
     required Vector2 startPosition,
     required this.value,
     required this.onCollected,
+    this.isFalling = true, // Default é cair
   }) : super(
           position: startPosition,
           anchor: Anchor.center,
-          priority: 10, // Z-index alto para ficar à frente
+          priority: 10,
         );
 
   @override
   Future<void> onLoad() async {
     await super.onLoad();
-
     try {
       sprite = await game.loadSprite('actors/projectiles/painelSolar/projectile.png');
-      
-      // ALTERAÇÃO AQUI:
-      // Define o tamanho do componente para ser o tamanho original da imagem * 1.1
       if (sprite != null) {
         size = sprite!.srcSize * 1.8;
       }
-      
     } catch (e) {
       print('Erro ao carregar sprite: ${e}');
     }
@@ -47,12 +44,20 @@ class Sun extends SpriteComponent with TapCallbacks, HasGameReference<FlameGame>
 
     if (isCollected) return;
 
-    // Cai a velocidade constante
-    position.y += fallSpeed * dt;
+    if (isFalling) {
+      position.y += speed * dt;
 
-    // Remove se sair totalmente do ecrã (parte de baixo)
-    if (position.y > game.size.y + (height / 2)) {
-      removeFromParent();
+      // Remove se sair por baixo
+      if (position.y > game.size.y + (height / 2)) {
+        removeFromParent();
+      }
+    } else {
+      position.y -= speed * dt; 
+
+      // Remove se sair por cima (Y negativo)
+      if (position.y < -height) {
+        removeFromParent();
+      }
     }
   }
 
@@ -112,13 +117,13 @@ class SunManager extends Component with HasGameReference<FlameGame> {
     game.add(sun);
   }
 
-  void spawnSunAt(Vector2 position, {int? customValue}) {
-    // Cria o sol na posição exata passada (ex: em cima de uma planta)
-    // Ele vai começar a cair a partir dali imediatamente.
+  void spawnSunAt(Vector2 position, {int? customValue, bool moveDown = true}) {
+    // Cria o sol na posição exata passada 
     final sun = Sun(
       startPosition: position,
       value: customValue ?? sunValue,
       onCollected: onSunCollected,
+      isFalling: moveDown
     );
 
     game.add(sun);
