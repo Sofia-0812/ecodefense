@@ -12,6 +12,10 @@ dependencies:
   scroll_snap_list: ^0.9.1
   flutter_tts: ^3.8.0
 
+  audioplayers: ^6.5.1
+  openai_tts: ^0.0.3
+  flutter_sound: ^9.2.13
+  http: ^1.2.2
   cupertino_icons: ^1.0.8
   flame: ^1.32.0
   flame_tiled: ^3.0.7

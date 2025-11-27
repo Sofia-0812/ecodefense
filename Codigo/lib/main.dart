@@ -1,4 +1,3 @@
-import 'package:ecodefense/game/managers/music_manager.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'routes/routes.dart';
@@ -14,7 +13,6 @@ void main() async {
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight,
   ]);
-  await MusicManager().init();
 
   if (kIsWeb) {
     await Firebase.initializeApp(
