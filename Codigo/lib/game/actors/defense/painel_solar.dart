@@ -19,7 +19,6 @@ class PainelSolar extends DefenseActor {
   Future<void> loadSprite() async {
     try {
       sprite = await game.loadSprite('actors/defenses/$spriteFolder/idle.PNG');
-      debugPrint('Sprite carregado: actors/defenses/$spriteFolder/idle.png');
     } catch (e) {
       debugPrint('Erro ao carregar sprite do Painel Solar: $e');
     }
@@ -38,8 +37,6 @@ class PainelSolar extends DefenseActor {
 
   @override
   void fire(){
-    final game = gameRef;
-
     game.sunManager.spawnSunAt(position);
     debugPrint('Sol spawnado em $position');
   }

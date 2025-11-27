@@ -1,8 +1,8 @@
+import 'package:ecodefense/game/ecodefense.dart';
 import 'package:flame/components.dart';
-import 'package:flame/game.dart';
 import 'package:ecodefense/game/actors/enemy/enemy_actors.dart';
 
-abstract class BaseProjectile extends SpriteComponent with HasGameReference<FlameGame>{
+abstract class BaseProjectile extends SpriteComponent with HasGameReference<MyGame>{
   final double speed;
   final int damage; 
 
@@ -11,8 +11,10 @@ abstract class BaseProjectile extends SpriteComponent with HasGameReference<Flam
     required Vector2 position,
     required this.damage, 
     this.speed = 50,   
-  }) : super(sprite: sprite, position: position, size: sprite.srcSize * 1.3, anchor: Anchor.centerLeft);
-
+  }) : super(sprite: sprite, position: position, size: sprite.srcSize * 1.3, anchor: Anchor.centerLeft, ){
+    priority = 2;
+  }
+   
   @override
   void update(double dt) {
     super.update(dt);
@@ -23,15 +25,14 @@ abstract class BaseProjectile extends SpriteComponent with HasGameReference<Flam
     // Remove se sair da tela 
     if (position.x > game.size.x + width) {
       removeFromParent();
+      return;
     }
+
+    final projectileRect = toRect();
 
     // Checa colisões com inimigos e aplica dano conforme tipo do projétil.
     for (final enemy in game.children.whereType<EnemyActor>()) {
-      // distância simples baseada nas posições/widths
-      final dist = (position - enemy.position).length;
-      final hitThreshold = (width + enemy.width) / 2;
-
-      if (dist <= hitThreshold) {
+      if (projectileRect.overlaps(enemy.toRect())) {
         // Determina o attackerId apropriado para este projétil
         int attackerId;
         if (this is ProjArvore) {
