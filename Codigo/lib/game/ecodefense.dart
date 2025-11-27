@@ -7,6 +7,9 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:ecodefense/game/managers/grid_manager.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ecodefense/game/actors/defense/defense_actors.dart';
 import 'package:ecodefense/progression_graph.dart';
 
@@ -224,5 +227,35 @@ class MyGame extends FlameGame {
     try {
       overlays.add('game_over');
     } catch (_) {}
+  }
+
+  /// Marca o próximo nível como desbloqueado quando o jogador vence este nível.
+  Future<void> onVictory() async {
+    final int nextLevel = levelIndex + 1;
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        final prefs = await SharedPreferences.getInstance();
+        final int current = prefs.getInt('lastLevelReached') ?? 1;
+        if (nextLevel > current) {
+          await prefs.setInt('lastLevelReached', nextLevel);
+          debugPrint('Progresso atualizado no SharedPrefs: $nextLevel');
+        }
+        return;
+      }
+
+      final docRef = FirebaseFirestore.instance.collection('users').doc(user.uid);
+      final doc = await docRef.get();
+      final int current = (doc.exists && doc.data()!.containsKey('lastLevelReached')) ? doc['lastLevelReached'] as int : 1;
+      if (nextLevel > current) {
+        await docRef.set({
+          'lastLevelReached': nextLevel,
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+        debugPrint('Progresso atualizado no Firebase: $nextLevel');
+      }
+    } catch (e) {
+      debugPrint('Erro ao atualizar progresso na vitória: $e');
+    }
   }
 }
