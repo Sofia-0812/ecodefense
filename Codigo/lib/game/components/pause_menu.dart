@@ -7,7 +7,7 @@ import 'package:ecodefense/game/components/quiz_menu.dart' as quiz_menu;
 class PauseMenuOverlay extends StatefulWidget {
   final MyGame game;
 
-  PauseMenuOverlay({super.key, required this.game});
+  const PauseMenuOverlay({super.key, required this.game});
 
   @override
   State<PauseMenuOverlay> createState() => _PauseMenuOverlayState();
