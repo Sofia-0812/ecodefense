@@ -21,17 +21,19 @@ class MyGame extends FlameGame {
   late WaveManager waveManager;
   late SunManager sunManager;
 
-  final ValueNotifier<int> moneyNotifier = ValueNotifier<int>(1000);
-  int availableMoney = 1000; //valor inicial de dinheiro
+  // O valor aqui é provisório, será sobrescrito no _loadLevelData
+  final ValueNotifier<int> moneyNotifier = ValueNotifier<int>(0);
+  int availableMoney = 0;
+
   List<Map<String, dynamic>> availableEnemies = [];
   List<Map<String, dynamic>> currentLevelDefenses = [];
   List<Map<String, dynamic>> availableDefenses = [];
   List<dynamic> levelWavesData = [];
-  int? selectedDefenseIndex; // Índice do personagem selecionado
-  List<DefenseActor> placedDefenses = []; // Personagens já colocados no mapa
+  int? selectedDefenseIndex;
+  List<DefenseActor> placedDefenses = [];
 
-  MyGame({required this.levelIndex, required this.graph}); // Construtor recebe o levelIndex, para saber em que fase está
-  
+  MyGame({required this.levelIndex, required this.graph});
+
   @override
   Future<void> onLoad() async {
     debugPrint('Inicializando jogo!');
@@ -45,16 +47,16 @@ class MyGame extends FlameGame {
     camera.viewfinder.visibleGameSize = Vector2(1280, 736);
     musica.init();
 
-    // Carrega as defesas e os inimigos
+    // Carrega as defesas, inimigos e o dinheiro inicial
     await _loadLevelData();
     
     // Cria o GridManager para detectar cliques no grid
     gridManager = GridManager(
       onGridTap: _onGridCellTapped,
-      gridSize: Vector2(40, 23), 
+      gridSize: Vector2(40, 23),
       tileSize: 32,
-      gridOffsetTiles: Vector2(7, 4), // o canto superior esquerdo do grid (em tiles)
-      cellTileSize: 3, // 3x3 tiles por célula
+      gridOffsetTiles: Vector2(7, 4),
+      cellTileSize: 3,
       cols: 9,
       rows: 5,
     );
@@ -64,7 +66,7 @@ class MyGame extends FlameGame {
       availableEnemies: availableEnemies,
       gridOffsetTiles: Vector2(7, 4),
       level: levelIndex,
-      levelWavesData: levelWavesData
+      levelWavesData: levelWavesData,
     );
     add(waveManager);
 
@@ -83,8 +85,6 @@ class MyGame extends FlameGame {
       sunValue: 50,
       minX: 224,
       maxX: 1088,
-      minY: 150,
-      maxY: 600
     );
     add(sunManager);
 
@@ -96,13 +96,12 @@ class MyGame extends FlameGame {
 
   void _onGridCellTapped(Vector2 gridPosition) {
     debugPrint('Grid clicado: $gridPosition');
-    
+
     if (selectedDefenseIndex != null) {
-      // Verifica se já existe um personagem nessa posição
       final hasDefenseAtPosition = placedDefenses.any(
         (defense) => defense.gridPosition == gridPosition,
       );
-      
+
       if (!hasDefenseAtPosition) {
         _placeDefense(gridPosition);
         deselectDefense();
@@ -114,25 +113,28 @@ class MyGame extends FlameGame {
 
   void _placeDefense(Vector2 gridPosition) {
     if (selectedDefenseIndex == null) return;
-    
+
     final defenseData = availableDefenses[selectedDefenseIndex!];
     final int price = defenseData['attributes']['price'];
-    
+
+    // Verifica se tem dinheiro suficiente antes de tentar colocar
+    if (availableMoney < price) {
+      debugPrint('Dinheiro insuficiente!');
+      return;
+    }
+
     try {
-      // Usa o Factory Pattern para criar o personagem correto
       final defense = DefenseActor.createFromData(
         defenseData,
         gridPosition,
         Vector2(7, 4),
       );
-    
-      // Adiciona ao jogo
+
       add(defense);
       placedDefenses.add(defense);
       decreaseMoney(price);
-    
-      debugPrint('Personagem ${defenseData['name']} colocado em $gridPosition');
 
+      debugPrint('Personagem ${defenseData['name']} colocado em $gridPosition');
     } catch (e) {
       debugPrint('Erro ao criar personagem: $e');
     }
@@ -140,29 +142,50 @@ class MyGame extends FlameGame {
 
   void selectDefense(int index) {
     selectedDefenseIndex = index;
-    selectedDefenseNotifier.value = index; 
+    selectedDefenseNotifier.value = index;
     debugPrint('Personagem selecionado: ${availableDefenses[index]['name']}');
   }
 
   void deselectDefense() {
     selectedDefenseIndex = null;
-    selectedDefenseNotifier.value = null; 
+    selectedDefenseNotifier.value = null;
     debugPrint('Personagem deselecionado');
   }
 
   Future<void> _loadLevelData() async {
-     try {
+    try {
       // Carrega o JSON
-      final String jsonString = await rootBundle.loadString('assets/json/data.json');
+      final String jsonString = await rootBundle.loadString(
+        'assets/json/data.json',
+      );
       final Map<String, dynamic> jsonData = json.decode(jsonString);
-      
-      // Pega os dados das fases
-      final characters = List<Map<String, dynamic>>.from(jsonData['characters']);
+
+      // Pega os dados das waves das fases 
+      final characters = List<Map<String, dynamic>>.from(
+        jsonData['characters'],
+      );
       levelWavesData = jsonData['levels'];
 
+      // Procura na lista de levels o objeto que corresponde ao levelIndex atual
+      final currentLevelInfo = levelWavesData.firstWhere(
+        (lvl) => lvl['level'] == levelIndex,
+        orElse: () => null,
+      );
+
+      if (currentLevelInfo != null) {
+        // Pega o startingMoney (se não existir, usa 250 como fallback de segurança)
+        int startMoney = currentLevelInfo['startingMoney'] ?? 250;
+
+        // Atualiza as variáveis de estado
+        availableMoney = startMoney;
+        moneyNotifier.value = startMoney;
+        debugPrint(
+          'Fase $levelIndex carregada. Dinheiro inicial: $availableMoney',
+        );
+      }
       // Busca o nó do nível atual no grafo
       final levelNode = graph.findLevel(levelIndex);
-      
+
       if (levelNode == null) {
         debugPrint('Fase $levelIndex não encontrada no grafo!');
         return;
@@ -171,7 +194,7 @@ class MyGame extends FlameGame {
       // Pega todos os IDs de personagens disponíveis até este nível usando o grafo
       Set<int> allCharacterIds = graph.getUnlockedCharacters(levelIndex);
 
-      // Filtra apenas as defesas acumuladas até esta fase (para o widget de seleção)
+      // Filtra apenas as defesas acumuladas até esta fase
       availableDefenses = characters.where((char) {
         return char['type'] == 'Defesa' && allCharacterIds.contains(char['id']);
       }).toList();
@@ -179,7 +202,6 @@ class MyGame extends FlameGame {
       availableEnemies = characters.where((char) {
         return char['type'] == 'Inimigo';
       }).toList();
-
     } catch (e) {
       debugPrint('Erro ao carregar dados da fase: $e');
     }
@@ -187,26 +209,20 @@ class MyGame extends FlameGame {
 
   void increaseMoney(int i) {
     availableMoney += i;
-    moneyNotifier.value = availableMoney; 
+    moneyNotifier.value = availableMoney;
   }
 
   void decreaseMoney(int i) {
     availableMoney -= i;
-    moneyNotifier.value = availableMoney; 
+    moneyNotifier.value = availableMoney;
   }
 
-  // Chamado quando o jogo deve terminar (ex: inimigo chegou ao fim)
   void onGameOver() {
     debugPrint('Jogo terminado: inimigo chegou ao fim');
-    // Para a música do mapa
     musica.stop();
-    // Pausa o loop do Flame
     pauseEngine();
-    // Tenta mostrar overlay de game over (se existir no app)
     try {
       overlays.add('game_over');
-    } catch (_) {
-      // Ignore se o overlay não estiver registrado
-    }
+    } catch (_) {}
   }
 }

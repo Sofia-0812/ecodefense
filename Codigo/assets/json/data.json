@@ -1,5 +1,5 @@
 {
-  "characters":[
+  "characters": [
     {
       "id": 1,
       "name": "Chaminé Poluente",
@@ -10,11 +10,11 @@
       "className": "ChaminePoluente",
       "spriteFolder": "chamine",
       "attributes": {
-        "health": 70,
-        "attack": 8,
-        "weakAgainst": [6, 2],
-        "attackSpeed": 1.7,
-        "moveSpeed": 0.1
+        "health": 160,
+        "attack": 20,
+        "weakAgainst": [6,2],
+        "attackSpeed": 2.0,
+        "moveSpeed": 0.09
       }
     },
     {
@@ -27,10 +27,10 @@
       "className": "HeliceEolica",
       "spriteFolder": "heliceEolica",
       "attributes": {
-        "attack": 10,
-        "health": 70,
-        "attackSpeed": 2.0,
-        "price": 100
+        "attack": 15,
+        "health": 100,
+        "attackSpeed": 1.5,
+        "price": 125
       }
     },
     {
@@ -44,9 +44,9 @@
       "spriteFolder": "painelSolar",
       "attributes": {
         "attack": 0,
-        "health": 20,
+        "health": 40,
         "attackSpeed": 0,
-        "price": 50
+        "price": 100
       }
     },
     {
@@ -59,11 +59,11 @@
       "className": "MachadoDesmatador",
       "spriteFolder": "machado",
       "attributes": {
-        "health": 50,
-        "attack": 10,
-        "weakAgainst": [6, 5],
-        "attackSpeed": 1.5,
-        "moveSpeed": 0.1
+        "health": 120,
+        "attack": 60,
+        "weakAgainst": [6,5],
+        "attackSpeed": 0.8,
+        "moveSpeed": 0.16
       }
     },
     {
@@ -76,9 +76,9 @@
       "className": "ArvoreProtetora",
       "spriteFolder": "arvore",
       "attributes": {
-        "attack": 15,
-        "health": 80,
-        "attackSpeed": 3.0,
+        "attack": 50,
+        "health": 180,
+        "attackSpeed": 2.5,
         "price": 200
       }
     },
@@ -92,10 +92,10 @@
       "className": "EcoPatrulha",
       "spriteFolder": "ecopatrulha",
       "attributes": {
-        "attack": 5,
-        "health": 45,
-        "attackSpeed": 1.5,
-        "price": 150
+        "attack": 6,
+        "health": 60,
+        "attackSpeed": 0.8,
+        "price": 100
       }
     },
     {
@@ -108,11 +108,11 @@
       "className": "CarroPoluente",
       "spriteFolder": "carro",
       "attributes": {
-        "health": 65,
-        "attack": 12,
-        "weakAgainst": [6, 8],
-        "attackSpeed": 1.5,
-        "moveSpeed": 0.1
+        "health": 500,
+        "attack": 30,
+        "weakAgainst": [6,8],
+        "attackSpeed": 2.0,
+        "moveSpeed": 0.07
       }
     },
     {
@@ -125,10 +125,10 @@
       "className": "OnibusEletrico",
       "spriteFolder": "onibus",
       "attributes": {
-        "attack": 10,
-        "health": 60,
-        "attackSpeed": 1.5,
-        "price": 100
+        "attack": 35,
+        "health": 200,
+        "attackSpeed": 2.0,
+        "price": 150
       }
     }
   ],
@@ -136,71 +136,191 @@
     {
       "level": 1,
       "image": "assets/images/characters/HeliceEolica.png",
+      "startingMoney": 250,
       "waves": [
         {
           "waveNumber": 1,
           "enemies": [
-            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 0},
-            {"type": "ChaminePoluente", "lane": 4, "spawnTime": 4.0},
-            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 7.0},
-            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 10.0},
-            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 12.0},
-            {"type": "ChaminePoluente", "lane": 3, "spawnTime": 16.0}
+            {
+              "type": "ChaminePoluente",
+              "lane": 0,
+              "spawnTime": 0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 4,
+              "spawnTime": 5.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 2,
+              "spawnTime": 9.0
+            }
           ]
         },
         {
           "waveNumber": 2,
           "enemies": [
-            {"type": "ChaminePoluente", "lane": 3, "spawnTime": 0},
-            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 4.0},
-            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 7.0},
-            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 10.0},
-            {"type": "ChaminePoluente", "lane": 4, "spawnTime": 12.0},
-            {"type": "ChaminePoluente", "lane": 4, "spawnTime": 16.0}
+            {
+              "type": "ChaminePoluente",
+              "lane": 3,
+              "spawnTime": 0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 1,
+              "spawnTime": 4.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 0,
+              "spawnTime": 7.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 2,
+              "spawnTime": 10.0
+            }
           ]
         },
         {
           "waveNumber": 3,
           "enemies": [
-            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 0},
-            {"type": "ChaminePoluente", "lane": 4, "spawnTime": 4.0},
-            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 7.0},
-            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 10.0},
-            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 12.0},
-            {"type": "ChaminePoluente", "lane": 3, "spawnTime": 16.0}
+            {
+              "type": "ChaminePoluente",
+              "lane": 0,
+              "spawnTime": 0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 4,
+              "spawnTime": 3.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 2,
+              "spawnTime": 5.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 0,
+              "spawnTime": 8.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 1,
+              "spawnTime": 11.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 3,
+              "spawnTime": 14.0
+            }
           ]
         },
         {
           "waveNumber": 4,
           "enemies": [
-            {"type": "ChaminePoluente", "lane": 3, "spawnTime": 0},
-            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 4.0},
-            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 7.0},
-            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 10.0},
-            {"type": "ChaminePoluente", "lane": 4, "spawnTime": 12.0},
-            {"type": "ChaminePoluente", "lane": 4, "spawnTime": 16.0}
+            {
+              "type": "ChaminePoluente",
+              "lane": 3,
+              "spawnTime": 0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 1,
+              "spawnTime": 2.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 0,
+              "spawnTime": 5.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 2,
+              "spawnTime": 7.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 4,
+              "spawnTime": 10.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 4,
+              "spawnTime": 12.0
+            }
           ]
         },
         {
           "waveNumber": 5,
           "enemies": [
-            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 0},
-            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 4.0},
-            {"type": "ChaminePoluente", "lane": 4, "spawnTime": 7.0},
-            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 10.0},
-            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 12.0},
-            {"type": "ChaminePoluente", "lane": 3, "spawnTime": 16.0}
+            {
+              "type": "ChaminePoluente",
+              "lane": 2,
+              "spawnTime": 0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 2,
+              "spawnTime": 2.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 4,
+              "spawnTime": 5.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 2,
+              "spawnTime": 8.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 1,
+              "spawnTime": 10.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 3,
+              "spawnTime": 13.0
+            }
           ]
         },
         {
           "waveNumber": 6,
           "enemies": [
-            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 0},
-            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 4.0},
-            {"type": "ChaminePoluente", "lane": 4, "spawnTime": 7.0},
-            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 10.0},
-            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 12.0},
-            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 16.0}
+            {
+              "type": "ChaminePoluente",
+              "lane": 0,
+              "spawnTime": 0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 0,
+              "spawnTime": 2.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 4,
+              "spawnTime": 4.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 2,
+              "spawnTime": 7.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 1,
+              "spawnTime": 9.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 1,
+              "spawnTime": 12.0
+            }
           ]
         }
       ]
@@ -208,71 +328,186 @@
     {
       "level": 2,
       "image": "assets/images/characters/Arvore.png",
+      "startingMoney": 400,
       "waves": [
         {
           "waveNumber": 1,
           "enemies": [
-            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 0},
-            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 4.0},
-            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 7.0},
-            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 10.0},
-            {"type": "MachadoDesmatador", "lane": 1, "spawnTime": 12.0},
-            {"type": "MachadoDesmatador", "lane": 3, "spawnTime": 16.0}
+            {
+              "type": "ChaminePoluente",
+              "lane": 0,
+              "spawnTime": 0
+            },
+            {
+              "type": "MachadoDesmatador",
+              "lane": 4,
+              "spawnTime": 5.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 2,
+              "spawnTime": 9.0
+            }
           ]
         },
         {
           "waveNumber": 2,
           "enemies": [
-            {"type": "MachadoDesmatador", "lane": 3, "spawnTime": 0},
-            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 4.0},
-            {"type": "MachadoDesmatador", "lane": 0, "spawnTime": 7.0},
-            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 10.0},
-            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 12.0},
-            {"type": "ChaminePoluente", "lane": 4, "spawnTime": 16.0}
+            {
+              "type": "MachadoDesmatador",
+              "lane": 3,
+              "spawnTime": 0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 1,
+              "spawnTime": 4.0
+            },
+            {
+              "type": "MachadoDesmatador",
+              "lane": 0,
+              "spawnTime": 8.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 2,
+              "spawnTime": 12.0
+            }
           ]
         },
         {
           "waveNumber": 3,
           "enemies": [
-            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 0},
-            {"type": "ChaminePoluente", "lane": 4, "spawnTime": 4.0},
-            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 7.0},
-            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 10.0},
-            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 12.0},
-            {"type": "ChaminePoluente", "lane": 3, "spawnTime": 16.0}
+            {
+              "type": "ChaminePoluente",
+              "lane": 0,
+              "spawnTime": 0
+            },
+            {
+              "type": "MachadoDesmatador",
+              "lane": 4,
+              "spawnTime": 4.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 2,
+              "spawnTime": 7.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 0,
+              "spawnTime": 10.0
+            },
+            {
+              "type": "MachadoDesmatador",
+              "lane": 1,
+              "spawnTime": 13.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 3,
+              "spawnTime": 16.0
+            }
           ]
         },
         {
           "waveNumber": 4,
           "enemies": [
-            {"type": "MachadoDesmatador", "lane": 3, "spawnTime": 0},
-            {"type": "MachadoDesmatador", "lane": 1, "spawnTime": 4.0},
-            {"type": "MachadoDesmatador", "lane": 0, "spawnTime": 7.0},
-            {"type": "MachadoDesmatador", "lane": 2, "spawnTime": 10.0},
-            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 12.0},
-            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 16.0}
+            {
+              "type": "MachadoDesmatador",
+              "lane": 3,
+              "spawnTime": 0
+            },
+            {
+              "type": "MachadoDesmatador",
+              "lane": 1,
+              "spawnTime": 3.0
+            },
+            {
+              "type": "MachadoDesmatador",
+              "lane": 0,
+              "spawnTime": 7.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 2,
+              "spawnTime": 10.0
+            },
+            {
+              "type": "MachadoDesmatador",
+              "lane": 4,
+              "spawnTime": 13.0
+            }
           ]
         },
         {
           "waveNumber": 5,
           "enemies": [
-            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 0},
-            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 4.0},
-            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 7.0},
-            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 10.0},
-            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 12.0},
-            {"type": "MachadoDesmatador", "lane": 3, "spawnTime": 16.0}
+            {
+              "type": "ChaminePoluente",
+              "lane": 2,
+              "spawnTime": 0
+            },
+            {
+              "type": "MachadoDesmatador",
+              "lane": 2,
+              "spawnTime": 3.0
+            },
+            {
+              "type": "MachadoDesmatador",
+              "lane": 4,
+              "spawnTime": 6.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 2,
+              "spawnTime": 9.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 1,
+              "spawnTime": 12.0
+            },
+            {
+              "type": "MachadoDesmatador",
+              "lane": 3,
+              "spawnTime": 15.0
+            }
           ]
         },
         {
           "waveNumber": 6,
           "enemies": [
-            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 0},
-            {"type": "MachadoDesmatador", "lane": 0, "spawnTime": 4.0},
-            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 7.0},
-            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 10.0},
-            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 12.0},
-            {"type": "MachadoDesmatador", "lane": 1, "spawnTime": 16.0}
+            {
+              "type": "ChaminePoluente",
+              "lane": 0,
+              "spawnTime": 0
+            },
+            {
+              "type": "MachadoDesmatador",
+              "lane": 0,
+              "spawnTime": 2.0
+            },
+            {
+              "type": "MachadoDesmatador",
+              "lane": 4,
+              "spawnTime": 5.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 2,
+              "spawnTime": 8.0
+            },
+            {
+              "type": "MachadoDesmatador",
+              "lane": 1,
+              "spawnTime": 11.0
+            },
+            {
+              "type": "MachadoDesmatador",
+              "lane": 1,
+              "spawnTime": 14.0
+            }
           ]
         }
       ]
@@ -280,71 +515,191 @@
     {
       "level": 3,
       "image": "assets/images/characters/CarroEletrico.png",
+      "startingMoney": 550,
       "waves": [
         {
           "waveNumber": 1,
           "enemies": [
-            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 0},
-            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 4.0},
-            {"type": "CarroPoluente", "lane": 2, "spawnTime": 7.0},
-            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 10.0},
-            {"type": "MachadoDesmatador", "lane": 1, "spawnTime": 12.0},
-            {"type": "MachadoDesmatador", "lane": 3, "spawnTime": 16.0}
+            {
+              "type": "ChaminePoluente",
+              "lane": 0,
+              "spawnTime": 0
+            },
+            {
+              "type": "MachadoDesmatador",
+              "lane": 4,
+              "spawnTime": 4.0
+            },
+            {
+              "type": "CarroPoluente",
+              "lane": 2,
+              "spawnTime": 9.0
+            }
           ]
         },
         {
           "waveNumber": 2,
           "enemies": [
-            {"type": "MachadoDesmatador", "lane": 3, "spawnTime": 0},
-            {"type": "CarroPoluente", "lane": 1, "spawnTime": 4.0},
-            {"type": "MachadoDesmatador", "lane": 0, "spawnTime": 7.0},
-            {"type": "CarroPoluente", "lane": 2, "spawnTime": 10.0},
-            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 12.0},
-            {"type": "CarroPoluente", "lane": 4, "spawnTime": 16.0}
+            {
+              "type": "MachadoDesmatador",
+              "lane": 3,
+              "spawnTime": 0
+            },
+            {
+              "type": "CarroPoluente",
+              "lane": 1,
+              "spawnTime": 5.0
+            },
+            {
+              "type": "MachadoDesmatador",
+              "lane": 0,
+              "spawnTime": 9.0
+            },
+            {
+              "type": "CarroPoluente",
+              "lane": 4,
+              "spawnTime": 14.0
+            }
           ]
         },
         {
           "waveNumber": 3,
           "enemies": [
-            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 0},
-            {"type": "ChaminePoluente", "lane": 4, "spawnTime": 4.0},
-            {"type": "CarroPoluente", "lane": 2, "spawnTime": 7.0},
-            {"type": "CarroPoluente", "lane": 0, "spawnTime": 10.0},
-            {"type": "ChaminePoluente", "lane": 1, "spawnTime": 12.0},
-            {"type": "CarroPoluente", "lane": 3, "spawnTime": 16.0}
+            {
+              "type": "ChaminePoluente",
+              "lane": 0,
+              "spawnTime": 0
+            },
+            {
+              "type": "CarroPoluente",
+              "lane": 4,
+              "spawnTime": 4.0
+            },
+            {
+              "type": "CarroPoluente",
+              "lane": 2,
+              "spawnTime": 9.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 0,
+              "spawnTime": 13.0
+            },
+            {
+              "type": "MachadoDesmatador",
+              "lane": 1,
+              "spawnTime": 15.0
+            },
+            {
+              "type": "CarroPoluente",
+              "lane": 3,
+              "spawnTime": 18.0
+            }
           ]
         },
         {
           "waveNumber": 4,
           "enemies": [
-            {"type": "MachadoDesmatador", "lane": 3, "spawnTime": 0},
-            {"type": "CarroPoluente", "lane": 1, "spawnTime": 4.0},
-            {"type": "CarroPoluente", "lane": 0, "spawnTime": 7.0},
-            {"type": "MachadoDesmatador", "lane": 2, "spawnTime": 10.0},
-            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 12.0},
-            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 16.0}
+            {
+              "type": "MachadoDesmatador",
+              "lane": 3,
+              "spawnTime": 0
+            },
+            {
+              "type": "CarroPoluente",
+              "lane": 1,
+              "spawnTime": 5.0
+            },
+            {
+              "type": "CarroPoluente",
+              "lane": 0,
+              "spawnTime": 9.0
+            },
+            {
+              "type": "MachadoDesmatador",
+              "lane": 2,
+              "spawnTime": 12.0
+            },
+            {
+              "type": "MachadoDesmatador",
+              "lane": 4,
+              "spawnTime": 14.0
+            },
+            {
+              "type": "CarroPoluente",
+              "lane": 4,
+              "spawnTime": 17.0
+            }
           ]
         },
         {
           "waveNumber": 5,
           "enemies": [
-            {"type": "CarroPoluente", "lane": 2, "spawnTime": 0},
-            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 4.0},
-            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 7.0},
-            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 10.0},
-            {"type": "CarroPoluente", "lane": 1, "spawnTime": 12.0},
-            {"type": "MachadoDesmatador", "lane": 3, "spawnTime": 16.0}
+            {
+              "type": "CarroPoluente",
+              "lane": 2,
+              "spawnTime": 0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 2,
+              "spawnTime": 4.0
+            },
+            {
+              "type": "MachadoDesmatador",
+              "lane": 4,
+              "spawnTime": 7.0
+            },
+            {
+              "type": "ChaminePoluente",
+              "lane": 2,
+              "spawnTime": 10.0
+            },
+            {
+              "type": "CarroPoluente",
+              "lane": 1,
+              "spawnTime": 14.0
+            },
+            {
+              "type": "MachadoDesmatador",
+              "lane": 3,
+              "spawnTime": 17.0
+            }
           ]
         },
         {
           "waveNumber": 6,
           "enemies": [
-            {"type": "ChaminePoluente", "lane": 0, "spawnTime": 0},
-            {"type": "MachadoDesmatador", "lane": 0, "spawnTime": 4.0},
-            {"type": "MachadoDesmatador", "lane": 4, "spawnTime": 7.0},
-            {"type": "ChaminePoluente", "lane": 2, "spawnTime": 10.0},
-            {"type": "CarroPoluente", "lane": 1, "spawnTime": 12.0},
-            {"type": "MachadoDesmatador", "lane": 1, "spawnTime": 16.0}
+            {
+              "type": "ChaminePoluente",
+              "lane": 0,
+              "spawnTime": 0
+            },
+            {
+              "type": "CarroPoluente",
+              "lane": 0,
+              "spawnTime": 4.0
+            },
+            {
+              "type": "MachadoDesmatador",
+              "lane": 4,
+              "spawnTime": 8.0
+            },
+            {
+              "type": "CarroPoluente",
+              "lane": 2,
+              "spawnTime": 12.0
+            },
+            {
+              "type": "CarroPoluente",
+              "lane": 1,
+              "spawnTime": 17.0
+            },
+            {
+              "type": "MachadoDesmatador",
+              "lane": 1,
+              "spawnTime": 20.0
+            }
           ]
         }
       ]

@@ -1,0 +1,15 @@
+helice.png
+size:256,128
+repeat:none
+helice
+index:0
+bounds:2,2,33,63
+helice
+index:1
+bounds:37,2,33,63
+helice
+index:2
+bounds:72,2,33,63
+helice
+index:3
+bounds:107,2,33,63
