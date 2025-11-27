@@ -5,11 +5,10 @@ import 'package:ecodefense/game/actors/defense/arvore_protetora.dart';
 import 'package:ecodefense/game/actors/defense/onibus_eletrico.dart';
 import 'package:ecodefense/game/actors/defense/painel_solar.dart';
 import 'package:ecodefense/game/actors/defense/ecopatrulha.dart';
-import 'package:flame/game.dart';
 import 'package:ecodefense/game/components/health_bar.dart';
 
 /// Classe base abstrata para todos os personagens de defesa
-abstract class DefenseActor extends SpriteComponent with HasGameRef<MyGame> {
+abstract class DefenseActor extends SpriteComponent with HasGameReference<MyGame> {
   final Vector2 gridPosition;
   final Map<String, dynamic> data;
   final double cellSize;
@@ -17,10 +16,9 @@ abstract class DefenseActor extends SpriteComponent with HasGameRef<MyGame> {
 
   // Atributos comuns
   late final String name;
-  // late final int cost; tem que adicionar ainda
   late final String spriteFolder;
   
-  // Atributos de combate (temos que definir ainda)
+  // Atributos de combate 
   late int health;
   late final int maxHealth;
   late final int attack;
@@ -55,6 +53,8 @@ abstract class DefenseActor extends SpriteComponent with HasGameRef<MyGame> {
     
     // Carrega o sprite do personagem
     await loadSprite();
+
+    priority = 5;
     
     position = Vector2(
       (gridOffsetTiles.x + gridPosition.x * 3 + 1.5) * (cellSize / 3),

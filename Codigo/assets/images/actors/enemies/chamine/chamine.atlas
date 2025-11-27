@@ -1,0 +1,15 @@
+chamine.png
+size:512,128
+repeat:none
+chamine
+index:0
+bounds:2,2,83,73
+chamine
+index:1
+bounds:87,2,82,73
+chamine
+index:2
+bounds:172,2,83,73
+chamine
+index:3
+bounds:257,2,82,73

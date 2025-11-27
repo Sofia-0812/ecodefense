@@ -6,7 +6,7 @@ import 'package:ecodefense/game/actors/defense/defense_actors.dart';
 import 'package:ecodefense/game/ecodefense.dart';
 import 'package:ecodefense/game/components/health_bar.dart';
 
-abstract class EnemyActor extends SpriteComponent with HasGameRef {
+abstract class EnemyActor extends SpriteAnimationComponent with HasGameReference<MyGame> {
 
   final Vector2 gridPosition;
   final Map data;
@@ -55,32 +55,25 @@ abstract class EnemyActor extends SpriteComponent with HasGameRef {
   Future<void> onLoad() async{
     await super.onLoad();
     await loadSprite();
+    priority = 5;
+
+    anchor = Anchor.bottomCenter;
     
     //Posiciona o inimigo no final da raia
     position = Vector2(
       (gridOffsetTiles.x + gridPosition.x * 3 + 1.5) * (cellSize / 3),
-      (gridOffsetTiles.y + gridPosition.y * 3 + 1.5) * (cellSize / 3),
+      (gridOffsetTiles.y + (gridPosition.y + 1) * 3) * (cellSize / 3) - 2,
     );
-    anchor = Anchor.center;
     // Adiciona barra de vida centralizada acima da "cabeça" do inimigo.
     final healthBar = HealthBar(
       getCurrentHealth: () => health,
       getMaxHealth: () => maxHealth,
       barWidth: cellSize * 0.45,
       barHeight: 7,
-      position: Vector2.zero(),
+      position: Vector2(0, -12),
     );
-    healthBar.anchor = Anchor.center;
-
-    if (size.x > 0 && size.y > 0) {
-      final double rightOffset = healthBar.size.x * 0.12; // pequeno deslocamento à direita
-      // colado verticalmente, deslocado à direita e sobreposto alguns pixels
-      healthBar.position = Vector2(rightOffset, -size.y / 2 - healthBar.size.y / 2 - -4);
-    } else {
-      healthBar.position = Vector2(healthBar.size.x * 0.12, -cellSize * 0.30 - 4);
-    }
-
     add(healthBar);
+
   }
   
   Future<void> loadSprite();
@@ -181,9 +174,7 @@ abstract class EnemyActor extends SpriteComponent with HasGameRef {
   void onReachEnd(){
     // Notifica o jogo que um inimigo chegou ao fim
     try{
-      if (gameRef is MyGame) {
-        (gameRef as MyGame).onGameOver();
-      }
+      game.onGameOver();
     }catch(e){
       // se algo falhar, logamos e continuamos
       print('Erro ao notificar game over: $e');
