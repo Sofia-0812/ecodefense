@@ -130,12 +130,12 @@ class _CharactersScreenState extends State<CharactersScreen> {
   }
 
 Future<void> falarTexto(String texto, int characterId) async {
-  print("🟦 [falarTexto] Personagem: $characterId");
-  print("🟦 [falarTexto] Texto: $texto");
+  print("[falarTexto] Personagem: $characterId");
+  print("[falarTexto] Texto: $texto");
 
   await pararFala();
 
-  print("🟦 [falarTexto] Solicitando TTS... Plataforma = ${kIsWeb ? "WEB" : "MOBILE"}");
+  print("[falarTexto] Solicitando TTS... Plataforma = ${kIsWeb ? "WEB" : "MOBILE"}");
 
   Uint8List? audioBytes;
 
@@ -146,12 +146,12 @@ Future<void> falarTexto(String texto, int characterId) async {
   }
 
   if (audioBytes == null) {
-    print("🔴 [falarTexto] Falha ao gerar áudio — audioBytes == null");
+    print("[falarTexto] Falha ao gerar áudio — audioBytes == null");
     return;
   }
 
-  print("🟢 [falarTexto] Bytes recebidos: ${audioBytes.length}");
-  print("🟢 [falarTexto] Enviando para AudioPlayer...");
+  print("[falarTexto] Bytes recebidos: ${audioBytes.length}");
+  print("[falarTexto] Enviando para AudioPlayer...");
 
   setState(() {
     _isSpeaking = true;
@@ -160,13 +160,13 @@ Future<void> falarTexto(String texto, int characterId) async {
 
   try {
     await _audioPlayer.play(BytesSource(audioBytes));
-    print("🟢 [falarTexto] Reprodução iniciada");
+    print("[falarTexto] Reprodução iniciada");
   } catch (e) {
-    print("🔴 [falarTexto] Erro ao tocar áudio: $e");
+    print("[falarTexto] Erro ao tocar áudio: $e");
   }
 
   _audioPlayer.onPlayerComplete.listen((_) {
-    print("🟡 [falarTexto] Reprodução finalizada");
+    print("[falarTexto] Reprodução finalizada");
     setState(() {
       _isSpeaking = false;
       _currentSpeakingCharacterId = null;

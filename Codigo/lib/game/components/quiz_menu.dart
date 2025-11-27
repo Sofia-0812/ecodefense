@@ -2,12 +2,19 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:ecodefense/game/managers/music_manager.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_tts/flutter_tts.dart';
+//import 'package:flutter_tts/flutter_tts.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:ecodefense/game/ecodefense.dart';
 import 'package:ecodefense/game/components/quiz_metrics.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'dart:convert';
+import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+import 'package:openai_tts/openai_tts.dart';
+import 'package:audioplayers/audioplayers.dart';
+import '../../tts_service.dart';
 
 // --- Prefetch manager (kept in this file so quiz logic stays in quiz layer) ---
 Future<Map<String, dynamic>>? _prefetchFuture;
@@ -106,13 +113,17 @@ class _QuizMenuOverlayState extends State<QuizMenuOverlay> {
   late Future<Questao> _questaoFuture;
   String? _feedback; // 'Correto!' ou 'Errou!'
   String? _alternativaSelecionada;
-  // TTS
-  final FlutterTts _flutterTts = FlutterTts();
+
+  late TtsService _tts;
+  final AudioPlayer _audioPlayer = AudioPlayer();
   String? _speakingId;
 
   @override
   void initState() {
     super.initState();
+
+    _tts = TtsService(""); // a chave fica só no backend
+
     // Pausa o jogo quando o overlay de quiz é aberto
     try {
       widget.game.pauseEngine();
@@ -122,15 +133,10 @@ class _QuizMenuOverlayState extends State<QuizMenuOverlay> {
     }
 
     _questaoFuture = _fetchQuestao();
-    // Configurações do TTS
-    _flutterTts.setLanguage('pt-BR');
-    _flutterTts.setPitch(1.0);
-    _flutterTts.setSpeechRate(0.9);
-    try {
-      _flutterTts.setCompletionHandler(() {
-        if (mounted) setState(() => _speakingId = null);
-      });
-    } catch (_) {}
+
+    _audioPlayer.onPlayerComplete.listen((_) {
+      if (mounted) setState(() => _speakingId = null);
+    });
   }
 
   // --- CLASSE E CONFIGURAÇÃO DA API (modelo semelhante ao `main.dart`) ---
@@ -227,29 +233,40 @@ class _QuizMenuOverlayState extends State<QuizMenuOverlay> {
   @override
   void dispose() {
     try {
-      _flutterTts.stop();
+      // para qualquer áudio gerado pelo backend/openai
+      _audioPlayer.stop();
     } catch (_) {}
+
+    _speakingId = null;
+
     super.dispose();
   }
 
   Future<void> _speak(String id, String text) async {
-    try {
-      if (_speakingId == id) {
-        await _flutterTts.stop();
-        setState(() => _speakingId = null);
-        return;
-      }
-      await _flutterTts.stop();
-      setState(() => _speakingId = id);
-      await _flutterTts.setLanguage('pt-BR');
-      await _flutterTts.setPitch(1.0);
-      await _flutterTts.setSpeechRate(0.9);
-      await _flutterTts.speak(text);
-    } catch (e) {
-      debugPrint('Erro TTS: $e');
+  try {
+    await _audioPlayer.stop();
+    setState(() => _speakingId = id);
+
+    print("[QUIZ] PEDINDO TTS PARA: $text");
+
+    final bytes = await _tts.synthesizeWeb(text);
+
+    if (bytes == null) {
+      print("[QUIZ] ERRO: áudio nulo");
       setState(() => _speakingId = null);
+      return;
     }
+
+    await _audioPlayer.play(BytesSource(bytes));
+
+    _audioPlayer.onPlayerComplete.listen((_) {
+      if (mounted) setState(() => _speakingId = null);
+    });
+  } catch (e) {
+    print("[QUIZ] ERRO AO FALAR: $e");
+    setState(() => _speakingId = null);
   }
+}
 
   @override
   Widget build(BuildContext context) {

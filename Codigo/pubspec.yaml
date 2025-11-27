@@ -41,7 +41,6 @@ flutter:
   uses-material-design: true
 
   assets:
-   - assets/credentials/google_credentials.json
    - assets/images/basic_tileset_and_assets_standard/
    - assets/audio/music/
    # - assets/audio/sfx/
