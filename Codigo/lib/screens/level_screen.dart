@@ -371,7 +371,10 @@ class _LevelScreenState extends State<LevelScreen> {
                   top: 8,
                   left: 8,
                   child: GestureDetector(
-                    onTap: () => Navigator.pop(context),
+                    onTap: () => Navigator.popUntil(
+                      context,
+                      (route) => route.isFirst,
+                    ),
                     child: Container(
                       decoration: BoxDecoration(
                         color: const Color.fromARGB(255, 184, 129, 88),

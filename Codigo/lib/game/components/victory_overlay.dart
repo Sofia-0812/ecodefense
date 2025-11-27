@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flame/game.dart';
 import 'package:ecodefense/routes/routes.dart';
 import 'package:ecodefense/game/ecodefense.dart';
+import 'package:ecodefense/game/managers/music_manager.dart';
 
 class VictoryOverlay extends StatefulWidget {
   final FlameGame game;
@@ -15,6 +16,9 @@ class _VictoryOverlayState extends State<VictoryOverlay> {
   @override
   void initState() {
     super.initState();
+    // Para a música do jogo quando a vitória aparecer
+    MusicManager().stop();
+    
     // Atualiza o progresso do jogador (desbloqueia próxima fase) e
     // depois volta para a tela de fases.
     try {
