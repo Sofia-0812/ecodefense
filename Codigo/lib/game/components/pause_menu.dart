@@ -105,7 +105,7 @@ class _PauseMenuOverlayState extends State<PauseMenuOverlay> {
                     quiz_menu.restartQuiz();
                     quiz_menu.startPrefetchForLevel(widget.game);
                     Navigator.of(context).pop();
-                    Navigator.of(context).pushNamed(Routes.jogo); // Gam
+                    Navigator.of(context).pushNamed(Routes.jogo, arguments: widget.game.levelIndex); // Gam
                     musica.stop();
                     musica.playMapMusic();
                     print('Reiniciar jogo');
