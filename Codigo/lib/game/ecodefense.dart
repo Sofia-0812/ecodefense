@@ -12,14 +12,14 @@ import 'package:ecodefense/progression_graph.dart';
 
 class MyGame extends FlameGame {
   
-  late final TiledComponent mapa;
-  late final GridManager gridManager;
+  late TiledComponent mapa;
+  late GridManager gridManager;
   final int levelIndex;
   final ProgressionGraph graph;
-  MusicManager musica = MusicManager();
+  late MusicManager musica = MusicManager();
   final ValueNotifier<int?> selectedDefenseNotifier = ValueNotifier<int?>(null);
-  late final WaveManager waveManager;
-  late final SunManager sunManager;
+  late WaveManager waveManager;
+  late SunManager sunManager;
 
   final ValueNotifier<int> moneyNotifier = ValueNotifier<int>(1000);
   int availableMoney = 1000; //valor inicial de dinheiro
@@ -34,17 +34,19 @@ class MyGame extends FlameGame {
   
   @override
   Future<void> onLoad() async {
-
+    debugPrint('Inicializando jogo!');
     await super.onLoad();
+    _initializeGame();
+  }
+
+  Future<void> _initializeGame() async {
     mapa = await TiledComponent.load('mapaEcodefense.tmx', Vector2.all(32));
     add(mapa);
-
+    camera.viewfinder.visibleGameSize = Vector2(1280, 736);
     musica.init();
 
     // Carrega as defesas e os inimigos
     await _loadLevelData();
-
-    camera.viewfinder.visibleGameSize = Vector2(1280, 736);
     
     // Cria o GridManager para detectar cliques no grid
     gridManager = GridManager(
@@ -90,7 +92,6 @@ class MyGame extends FlameGame {
       print("#####################Chamando Wave!#####################");
       waveManager.startNextWave();
     });
-
   }
 
   void _onGridCellTapped(Vector2 gridPosition) {
