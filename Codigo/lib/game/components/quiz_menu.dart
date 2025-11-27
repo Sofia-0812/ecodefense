@@ -243,30 +243,49 @@ class _QuizMenuOverlayState extends State<QuizMenuOverlay> {
   }
 
   Future<void> _speak(String id, String text) async {
-  try {
-    await _audioPlayer.stop();
-    setState(() => _speakingId = id);
+    try {
+      // Se já está falando esse mesmo ID, então para
+      if (_speakingId == id) {
+        await _stopSpeak();
+        return;
+      }
 
-    print("[QUIZ] PEDINDO TTS PARA: $text");
+      // Se está falando outra coisa, pare antes
+      await _audioPlayer.stop();
+      setState(() => _speakingId = id);
 
-    final bytes = await _tts.synthesizeWeb(text);
+      print("[QUIZ] PEDINDO TTS PARA: $text");
 
-    if (bytes == null) {
-      print("[QUIZ] ERRO: áudio nulo");
+      final bytes = await _tts.synthesizeWeb(text);
+
+      if (bytes == null) {
+        print("[QUIZ] ERRO: áudio nulo");
+        setState(() => _speakingId = null);
+        return;
+      }
+
+      await _audioPlayer.play(BytesSource(bytes));
+
+      _audioPlayer.onPlayerComplete.listen((_) {
+        if (mounted) setState(() => _speakingId = null);
+      });
+    } catch (e) {
+      print("[QUIZ] ERRO AO FALAR: $e");
       setState(() => _speakingId = null);
-      return;
     }
-
-    await _audioPlayer.play(BytesSource(bytes));
-
-    _audioPlayer.onPlayerComplete.listen((_) {
-      if (mounted) setState(() => _speakingId = null);
-    });
-  } catch (e) {
-    print("[QUIZ] ERRO AO FALAR: $e");
-    setState(() => _speakingId = null);
   }
-}
+
+  Future<void> _stopSpeak() async {
+    try {
+      await _audioPlayer.stop();
+    } catch (_) {}
+
+    if (mounted) {
+      setState(() {
+        _speakingId = null;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -351,7 +370,14 @@ class _QuizMenuOverlayState extends State<QuizMenuOverlay> {
                                       : Icons.volume_up,
                                   color: const Color.fromARGB(255, 70, 42, 21),
                                 ),
-                                onPressed: () => _speak('q', questao.pergunta),
+                                onPressed: () {
+                                  if (_speakingId == 'q') {
+                                    _stopSpeak();
+                                  } else {
+                                    _speak('q', questao.pergunta);
+                                  }
+                                },
+
                                 tooltip: 'Ouvir pergunta',
                               ),
                             ],
