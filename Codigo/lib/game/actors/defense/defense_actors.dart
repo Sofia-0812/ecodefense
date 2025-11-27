@@ -8,7 +8,7 @@ import 'package:ecodefense/game/actors/defense/ecopatrulha.dart';
 import 'package:ecodefense/game/components/health_bar.dart';
 
 /// Classe base abstrata para todos os personagens de defesa
-abstract class DefenseActor extends SpriteComponent with HasGameReference<MyGame> {
+abstract class DefenseActor extends SpriteAnimationComponent with HasGameReference<MyGame> {
   final Vector2 gridPosition;
   final Map<String, dynamic> data;
   final double cellSize;
@@ -56,36 +56,22 @@ abstract class DefenseActor extends SpriteComponent with HasGameReference<MyGame
 
     priority = 5;
     
+   anchor = Anchor.bottomCenter;
+    
+    //Posiciona o inimigo no final da raia
     position = Vector2(
       (gridOffsetTiles.x + gridPosition.x * 3 + 1.5) * (cellSize / 3),
-      (gridOffsetTiles.y + gridPosition.y * 3 + 1.5) * (cellSize / 3),
+      (gridOffsetTiles.y + (gridPosition.y + 1) * 3) * (cellSize / 3) - 4,
     );
-    anchor = Anchor.center;
 
-    // Adiciona health bar centralizada acima da "cabeça" do sprite
+    // Adiciona barra de vida
     final healthBar = HealthBar(
       getCurrentHealth: () => health,
       getMaxHealth: () => maxHealth,
-      // largura da barra (texto é reservado internamente)
       barWidth: cellSize * 0.45,
       barHeight: 7,
-        position: Vector2.zero(),
+      position: Vector2(0, -12),
     );
-    // colocar o centro da barra no ponto escolhido para ficar sobre a cabeça
-    healthBar.anchor = Anchor.center;
-    
-      // Se o sprite já tiver tamanho, calcule o offset para colar a barra na cabeça.
-      if (size.x > 0 && size.y > 0) {
-        // top of sprite is at -size.y/2 when anchor = center; colocamos a barra
-        // exatamente colada (sem gap). Também deslocamos um pouco para a direita.
-        final double rightOffset = healthBar.size.x * 0.12; // pequeno deslocamento à direita
-        // sobrepor alguns pixels para colar ainda mais na cabeça (-4 pixels)
-        healthBar.position = Vector2(rightOffset, -size.y / 2 - healthBar.size.y / 2 - -8);
-      } else {
-        // fallback para grid-based offset (colado e sobreposto)
-        healthBar.position = Vector2(healthBar.size.x * 0.12, -cellSize * 0.32 - 4);
-      }
-    
     add(healthBar);
 
     if(attack > 0){

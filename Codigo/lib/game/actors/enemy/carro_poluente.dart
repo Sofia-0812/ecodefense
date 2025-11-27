@@ -27,7 +27,7 @@ class CarroPoluente extends EnemyActor {
         loop: true,
       );
       if (animation != null && animation!.frames.isNotEmpty) {
-        size = sprites.first.srcSize * 1.05;
+        size = sprites.first.srcSize * 1.08;
       }
     }catch(e){
       debugPrint('Erro ao carregar sprite do Carro: $e');

@@ -1,0 +1,15 @@
+arvore.png
+size:256,128
+repeat:none
+arvore
+index:0
+bounds:2,2,47,65
+arvore
+index:1
+bounds:51,2,47,65
+arvore
+index:2
+bounds:100,2,47,65
+arvore
+index:3
+bounds:149,2,47,65

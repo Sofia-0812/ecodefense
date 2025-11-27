@@ -1,0 +1,15 @@
+painel.png
+size:256,64
+repeat:none
+painel
+index:0
+bounds:2,2,46,56
+painel
+index:1
+bounds:50,2,46,56
+painel
+index:2
+bounds:98,2,46,56
+painel
+index:3
+bounds:146,2,46,56
