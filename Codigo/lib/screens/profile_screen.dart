@@ -14,7 +14,7 @@ class PerfilScreen extends StatefulWidget {
 class _PerfilScreenState extends State<PerfilScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  double _communityAverage = 0.5; // Começa em 50% por padrão
+  double _communityAverage = 0.5; 
   bool _loadingAverage = true;
 
   late final TextEditingController _nomeController;
@@ -55,7 +55,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
     super.dispose();
   }
 
-Future<void> _loadUserData() async {
+  Future<void> _loadUserData() async {
   try {
     setState(() {
       _isLoading = true;
@@ -292,7 +292,7 @@ Future<void> _loadUserData() async {
 
       if (totalAnswered > 0) {
         setState(() {
-          _communityAverage = totalCorrect / totalAnswered; // Ex: 0.65 (65%)
+          _communityAverage = totalCorrect / totalAnswered; 
           _loadingAverage = false;
         });
       }
@@ -339,7 +339,7 @@ Future<void> _loadUserData() async {
               ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 20),
         LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
@@ -396,26 +396,24 @@ Future<void> _loadUserData() async {
                           ),
                         ),
                       ),
-
-                      
                       Positioned(
                         left: myPos - 10,
-                        top: 18,
+                        top: -6,
                         child: const Icon(
-                          Icons.arrow_drop_up,
+                          Icons.arrow_drop_down,
                           color: Colors.white,
                           size: 30,
                         ),
                       ),
                       Positioned(
                         left: myPos - 10,
-                        top: 40,
+                        top: -15,
                         child: const Text(
                           'VOCÊ',
                           style: TextStyle(
                             fontFamily: 'VT323',
-                            color: Colors.white,
                             fontSize: 15,
+                            color: Colors.white,
                           ),
                         ),
                       ),
