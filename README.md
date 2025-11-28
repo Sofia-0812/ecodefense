@@ -124,7 +124,7 @@ Deseja se desafiar e aprender ao mesmo tempo? Jogue EcoDefense!
   - ```bash
     cd seu_diretorio/plmg-cc-ti4-2025-2-g05-ecodefense/Codigo
     ```
-1. **Rodar o projeto**:
+2. **Rodar o projeto**:
   - No navegador(Web):
     ```bash
     flutter run -d chrome
@@ -133,3 +133,13 @@ Deseja se desafiar e aprender ao mesmo tempo? Jogue EcoDefense!
      ```bash
     flutter run
      ```
+
+**Rodando o projeto flutter e o backend ao mesmo tempo**
+1. **Abra o terminal e entre na pasta**:
+  - ```bash
+    cd seu_diretorio/plmg-cc-ti4-2025-2-g05-ecodefense/Codigo
+    ```
+2. **Rodar o projeto pelo makefile**:
+  - ```bash
+    make run
+    ```
