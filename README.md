@@ -134,7 +134,7 @@ Deseja se desafiar e aprender ao mesmo tempo? Jogue EcoDefense!
     flutter run
      ```
 
-**Rodando o projeto flutter e o backend ao mesmo tempo**
+**Rodando o projeto flutter e o backend ao mesmo tempo (É necessário ter Bash e Make instalados)**
 1. **Abra o terminal e entre na pasta**:
   - ```bash
     cd seu_diretorio/plmg-cc-ti4-2025-2-g05-ecodefense/Codigo

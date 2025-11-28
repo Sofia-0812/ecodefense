@@ -18,12 +18,11 @@ void main() async {
     await Firebase.initializeApp(
       options: const FirebaseOptions(
         apiKey: "***REMOVED***",
-        authDomain: "ecodefense-ti4.firebaseapp.com",
-        projectId: "ecodefense-ti4",
-        storageBucket: "ecodefense-ti4.appspot.com",
-        messagingSenderId: "149908907660",
-        appId: "1:149908907660:web:605e8d569055875f0f7da9",
-        measurementId: "G-S75GNZ18SE",
+        authDomain: "my-project-ti4.firebaseapp.com",
+        projectId: "my-project-ti4",
+        storageBucket: "my-project-ti4.firebasestorage.app",
+        messagingSenderId: "941902318060",
+        appId: "1:941902318060:web:aab41e31fc316a9a0198c9"
       ),
     );
   } else {
