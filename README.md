@@ -84,21 +84,21 @@ Deseja se desafiar e aprender ao mesmo tempo? Jogue EcoDefense!
 
 5. **Node.js:**
    - **Instalação no Windows**
-    - [Download do Git](https://nodejs.org/)
-    - Baixe a versão recomendada (LTS) e execute o instalador `.msi`.
-    - Verifique a instalação com:
-      ```bash
-      node -v
-      npm -v
-      ```
-   - **Instalação no Linux**
-    - Para distribuições baseadas em Debian/Ubuntu:
+     - [Download do Git](https://nodejs.org/)
+     - Baixe a versão recomendada (LTS) e execute o instalador `.msi`.
+     - Verifique a instalação com:
        ```bash
-       sudo apt update
-       sudo apt install nodejs npm
        node -v
        npm -v
        ```
+   - **Instalação no Linux**
+     - Para distribuições baseadas em Debian/Ubuntu:
+        ```bash
+        sudo apt update
+        sudo apt install nodejs npm
+        node -v
+        npm -v
+        ```
 
 ### Execução:
 **Rodando o backend p/ consumir a API da OpenAI**
