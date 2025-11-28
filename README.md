@@ -82,19 +82,33 @@ Deseja se desafiar e aprender ao mesmo tempo? Jogue EcoDefense!
        git --version
        ```
 ### Execução:
+**Rodando o backend p/ consumir a API da OpenAI**
 1. **Clone o repositório**:
    ```bash
    git clone https://github.com/ICEI-PUC-Minas-CC-TI/plmg-cc-ti4-2025-2-g05-ecodefense.git
    ```
 2. **Entre no diretório do projeto na pasta Codigo**:
    ```bash
-   cd seu_diretorio/plmg-cc-ti4-2025-2-g05-ecodefense/Codigo
+   cd seu_diretorio/plmg-cc-ti4-2025-2-g05-ecodefense/Codigo/lib/tts-backend
    ```
-3. **Compile e execute o projeto**:
+3. **Instale as dependências**
+   ```bash
+   npm install
+   ```
+4. **Inicie o servidor**
+   ```bash
+   npm install
+   ```
+
+**Rodando o projeto flutter**
+1. **Abra outro terminal e entre na pasta**:
+  - ```bash
+    cd seu_diretorio/plmg-cc-ti4-2025-2-g05-ecodefense/Codigo
+    ```
   - No navegador(Web):
-     ```bash
+    ```bash
     flutter run -d chrome
-     ```
+    ```
   - No Android(Conecte um dispositivo físico ou inicie um emulador):
      ```bash
     flutter run
