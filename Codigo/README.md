@@ -4,6 +4,7 @@
 
 ### Estrutura do Código
 
+```
 lib/
  ├─ main.dart
  ├─ game/
