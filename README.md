@@ -82,8 +82,8 @@ Deseja se desafiar e aprender ao mesmo tempo? Jogue EcoDefense!
        git --version
        ```
 
-5. **Node.js**
-  - **Instalação no Windows**
+5. **Node.js:**
+   - **Instalação no Windows**
     - [Download do Git](https://nodejs.org/)
     - Baixe a versão recomendada (LTS) e execute o instalador `.msi`.
     - Verifique a instalação com:
@@ -91,7 +91,7 @@ Deseja se desafiar e aprender ao mesmo tempo? Jogue EcoDefense!
       node -v
       npm -v
       ```
-  - **Instalação no Linux**
+   - **Instalação no Linux**
     - Para distribuições baseadas em Debian/Ubuntu:
        ```bash
        sudo apt update
