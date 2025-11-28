@@ -1,8 +1,6 @@
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
 
-/// HealthBar draws a health bar with a numeric / percentage label to the right.
-/// It reads current/max health through callbacks so it always shows up-to-date values.
 class HealthBar extends PositionComponent {
   final int Function() getCurrentHealth;
   final int Function() getMaxHealth;
@@ -26,8 +24,8 @@ class HealthBar extends PositionComponent {
     ..color = const Color(0xFF462A17)
     ..strokeWidth = 1.5;
 
-  // vibrant green to stand out on green maps
-  static const Color _vividGreen = Color(0xFF39D353);
+
+  static const Color _vividGreen = Color.fromARGB(255, 88, 255, 116);
   static const Color _dangerRed = Color(0xFFD32F2F);
 
   @override
