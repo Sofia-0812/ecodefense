@@ -168,6 +168,13 @@ abstract class EnemyActor extends SpriteAnimationComponent with HasGameReference
   
   void onDeath(){
     removeFromParent();
+    // Após remoção, avisa o WaveManager para checar vitória imediatamente.
+    try {
+      game.waveManager.tryTriggerVictoryNow();
+    } catch (e) {
+      // se não for possível, apenas logamos
+      print('Aviso: não foi possível checar vitória no WaveManager: $e');
+    }
   }
   
   //Lógica de perder o jogo a combinar

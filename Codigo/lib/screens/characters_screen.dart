@@ -1,17 +1,12 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
-//import 'package:flutter_tts/flutter_tts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../progression_graph.dart';
-import 'dart:convert';
-import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
-import 'package:openai_tts/openai_tts.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../tts_service.dart';
 
@@ -41,6 +36,8 @@ class _CharactersScreenState extends State<CharactersScreen> {
 
   bool _isSpeaking = false;
   int? _currentSpeakingCharacterId;
+
+  String? _speakingType;
 
   @override
   void initState() {
@@ -129,8 +126,8 @@ class _CharactersScreenState extends State<CharactersScreen> {
     }
   }
 
-Future<void> falarTexto(String texto, int characterId) async {
-  print("[falarTexto] Personagem: $characterId");
+Future<void> falarTexto(String texto, int characterId, String type) async {
+  print("[falarTexto] Personagem: $characterId | Tipo: $type");
   print("[falarTexto] Texto: $texto");
 
   await pararFala();
@@ -156,6 +153,7 @@ Future<void> falarTexto(String texto, int characterId) async {
   setState(() {
     _isSpeaking = true;
     _currentSpeakingCharacterId = characterId;
+    _speakingType = type;
   });
 
   try {
@@ -170,6 +168,7 @@ Future<void> falarTexto(String texto, int characterId) async {
     setState(() {
       _isSpeaking = false;
       _currentSpeakingCharacterId = null;
+      _speakingType = null;
     });
   });
 }
@@ -180,6 +179,7 @@ Future<void> pararFala() async {
   setState(() {
     _isSpeaking = false;
     _currentSpeakingCharacterId = null;
+    _speakingType = null;
   });
 }
 
@@ -482,8 +482,8 @@ Future<void> pararFala() async {
                             IconButton(
                               icon: Icon(
                                 (_isSpeaking &&
-                                        _currentSpeakingCharacterId ==
-                                            character['id'])
+                                  _currentSpeakingCharacterId ==  character['id'] && 
+                                   _speakingType == 'name')
                                     ? Icons.volume_off
                                     : Icons.volume_up,
                                 color: const Color.fromARGB(255, 70, 42, 21),
@@ -491,13 +491,11 @@ Future<void> pararFala() async {
                               onPressed: () {
                                 if (_isSpeaking &&
                                     _currentSpeakingCharacterId ==
-                                        character['id']) {
+                                        character['id'] && 
+                                  _speakingType == 'name') {
                                   pararFala();
                                 } else {
-                                  falarTexto(
-                                    character['name'],
-                                    character['id'],
-                                  );
+                                  falarTexto(character['name'], character['id'], 'name');
                                 }
                               },
                               tooltip: 'Ouvir nome',
@@ -551,17 +549,21 @@ Future<void> pararFala() async {
                         ),
                         IconButton(
                           icon: Icon(
-                            _isSpeaking ? Icons.volume_off : Icons.volume_up,
+                            (_isSpeaking && 
+                            _currentSpeakingCharacterId == character['id'] && 
+                            _speakingType == 'description') 
+                              ? Icons.volume_off 
+                              : Icons.volume_up,
                             color: const Color.fromARGB(255, 70, 42, 21),
                           ),
                           onPressed: () {
-                            if (_isSpeaking) {
+                            if (_isSpeaking && 
+                                _currentSpeakingCharacterId == character['id'] &&
+                                _speakingType == 'description') {
                               pararFala();
                             } else {
-                              falarTexto(
-                                character['description'],
-                                character['id'],
-                              );
+                              // Passa 'description' como tipo
+                              falarTexto(character['description'], character['id'], 'description');
                             }
                           },
                         ),

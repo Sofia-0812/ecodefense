@@ -3,7 +3,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ecodefense/screens/start_screen.dart';
 import 'package:ecodefense/game/components/quiz_metrics.dart';
-import 'package:ecodefense/game/components/quiz_metrics.dart';
 
 class PerfilScreen extends StatefulWidget {
   const PerfilScreen({super.key});

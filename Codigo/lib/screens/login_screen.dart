@@ -239,31 +239,33 @@ class _LoginScreenState extends State<LoginScreen>
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 146, 204, 220),
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-            child: FadeTransition(
-              opacity: _formOpacity,
-              child: Container(
-                width: size.width * 0.9,
-                constraints: const BoxConstraints(maxWidth: 400),
-                padding: EdgeInsets.all(formPadding),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.95),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: const Color.fromARGB(255, 68, 145, 111),
-                    width: 3,
-                  ),
-                  boxShadow: const [
-                    BoxShadow(
-                      offset: Offset(0, 8),
-                      blurRadius: 20,
-                      color: Colors.black26,
+        child: Stack(
+          children: [
+            Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                child: FadeTransition(
+                  opacity: _formOpacity,
+                  child: Container(
+                    width: size.width * 0.9,
+                    constraints: const BoxConstraints(maxWidth: 400),
+                    padding: EdgeInsets.all(formPadding),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.95),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: const Color.fromARGB(255, 68, 145, 111),
+                        width: 3,
+                      ),
+                      boxShadow: const [
+                        BoxShadow(
+                          offset: Offset(0, 8),
+                          blurRadius: 20,
+                          color: Colors.black26,
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                child: Form(
+                    child: Form(
                   key: _formKey,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -400,9 +402,48 @@ class _LoginScreenState extends State<LoginScreen>
                     ],
                   ),
                 ),
+                  ),
+                ),
               ),
             ),
-          ),
+            // Botão voltar
+            Positioned(
+              top: 8,
+              left: 8,
+              child: GestureDetector(
+                onTap: () {
+                  // Se for um dialog, apenas fecha sem reinicializar a StartScreen
+                  // Se for uma rota completa, volta até a primeira rota (StartScreen)
+                  Navigator.of(context).popUntil(
+                    (route) => route.isFirst,
+                  );
+                },
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: const Color.fromARGB(255, 184, 129, 88),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: const Color.fromARGB(255, 137, 83, 41),
+                      width: 2,
+                    ),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Colors.black26,
+                        blurRadius: 6,
+                        offset: Offset(2, 2),
+                      ),
+                    ],
+                  ),
+                  padding: const EdgeInsets.all(8),
+                  child: const Icon(
+                    Icons.arrow_back,
+                    color: Colors.white,
+                    size: 28,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -7,7 +7,7 @@ import 'package:ecodefense/game/components/quiz_menu.dart' as quiz_menu;
 class PauseMenuOverlay extends StatefulWidget {
   final MyGame game;
 
-  PauseMenuOverlay({super.key, required this.game});
+  const PauseMenuOverlay({super.key, required this.game});
 
   @override
   State<PauseMenuOverlay> createState() => _PauseMenuOverlayState();
@@ -105,7 +105,7 @@ class _PauseMenuOverlayState extends State<PauseMenuOverlay> {
                     quiz_menu.restartQuiz();
                     quiz_menu.startPrefetchForLevel(widget.game);
                     Navigator.of(context).pop();
-                    Navigator.of(context).pushNamed(Routes.jogo); // Gam
+                    Navigator.of(context).pushNamed(Routes.jogo, arguments: widget.game.levelIndex); // Gam
                     musica.stop();
                     musica.playMapMusic();
                     print('Reiniciar jogo');
