@@ -8,6 +8,8 @@ import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:ecodefense/game/ecodefense.dart';
 import 'package:ecodefense/progression_graph.dart';
+import 'package:ecodefense/game/components/game_over_overlay.dart';
+import 'package:ecodefense/game/components/victory_overlay.dart';
 import 'package:provider/provider.dart';
 
 class GameScreen extends StatelessWidget{
@@ -40,6 +42,8 @@ class GameScreen extends StatelessWidget{
                 'pause_menu': (context, game) => PauseMenuOverlay(game: game),
                 'quiz_button': (context, game) => QuizButtonOverlay(game: game),
                 'quiz_menu': (context, game) => QuizMenuOverlay(game: game, levelIndex: levelIndex),
+                'game_over': (context, game) => GameOverOverlay(game: game),
+                'victory': (context, game) => VictoryOverlay(game: game),
               },
             ),
           ),

@@ -1,4 +1,5 @@
 import 'package:ecodefense/game/managers/music_manager.dart';
+import 'package:ecodefense/routes/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:ecodefense/game/ecodefense.dart';
 import 'package:ecodefense/game/components/quiz_menu.dart' as quiz_menu;
@@ -6,7 +7,7 @@ import 'package:ecodefense/game/components/quiz_menu.dart' as quiz_menu;
 class PauseMenuOverlay extends StatefulWidget {
   final MyGame game;
 
-  PauseMenuOverlay({super.key, required this.game});
+  const PauseMenuOverlay({super.key, required this.game});
 
   @override
   State<PauseMenuOverlay> createState() => _PauseMenuOverlayState();
@@ -99,12 +100,14 @@ class _PauseMenuOverlayState extends State<PauseMenuOverlay> {
                   bgColor: const Color.fromARGB(255, 75, 113, 57),
                   borderColor: const Color.fromARGB(255, 46, 70, 35),
                   onTap: () {
-                    widget.game.resumeEngine();
                     widget.game.overlays.remove('pause_menu');
                     widget.game.overlays.add('pause_button');
-                    musica.stop();
                     quiz_menu.restartQuiz();
                     quiz_menu.startPrefetchForLevel(widget.game);
+                    Navigator.of(context).pop();
+                    Navigator.of(context).pushNamed(Routes.jogo, arguments: widget.game.levelIndex); // Gam
+                    musica.stop();
+                    musica.playMapMusic();
                     print('Reiniciar jogo');
                   },
                 ),

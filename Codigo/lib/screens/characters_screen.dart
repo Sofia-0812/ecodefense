@@ -1,12 +1,14 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:flutter_tts/flutter_tts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../progression_graph.dart';
+import 'package:flutter/foundation.dart';
+import 'package:audioplayers/audioplayers.dart';
+import '../tts_service.dart';
 
 class CharactersScreen extends StatefulWidget {
   const CharactersScreen({Key? key}) : super(key: key);
@@ -29,13 +31,28 @@ class _CharactersScreenState extends State<CharactersScreen> {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   int _lastLevelReached = 0;
 
-  final FlutterTts flutterTts = FlutterTts();
+  late TtsService _tts;
+  final AudioPlayer _audioPlayer = AudioPlayer();
+
   bool _isSpeaking = false;
   int? _currentSpeakingCharacterId;
+
+  String? _speakingType;
 
   @override
   void initState() {
     super.initState();
+
+    _tts = TtsService("sk");
+
+    // Detectar quando o áudio termina
+    _audioPlayer.onPlayerComplete.listen((event) {
+      setState(() {
+        _isSpeaking = false;
+        _currentSpeakingCharacterId = null;
+      });
+    });
+
     _loadData();
   }
 
@@ -45,7 +62,9 @@ class _CharactersScreenState extends State<CharactersScreen> {
       await _loadUserProgress();
 
       // Carrega o JSON
-      final String jsonString = await rootBundle.loadString('assets/json/data.json');
+      final String jsonString = await rootBundle.loadString(
+        'assets/json/data.json',
+      );
       final Map<String, dynamic> jsonData = json.decode(jsonString);
 
       // Pega o grafo do Provider
@@ -53,12 +72,12 @@ class _CharactersScreenState extends State<CharactersScreen> {
 
       // Calcula os níveis disponíveis baseado no progresso
       Set<int> availableLevelIds = graph.getUnlockedLevels(_lastLevelReached);
-      
+
       // Se nenhum nível foi completado, só o nível 1 está disponível
       if (_lastLevelReached == 0) {
         print("nenhum encontrado");
         availableLevelIds = {1};
-      } 
+      }
 
       // Carrega todos os personagens
       _characters = List<Map<String, dynamic>>.from(jsonData['characters']);
@@ -107,42 +126,71 @@ class _CharactersScreenState extends State<CharactersScreen> {
     }
   }
 
-  Future<void> falarTexto(String texto, int characterId) async {
-    if (_currentSpeakingCharacterId != characterId) {
-      await flutterTts.stop();
-      _currentSpeakingCharacterId = characterId;
-    }
+Future<void> falarTexto(String texto, int characterId, String type) async {
+  print("[falarTexto] Personagem: $characterId | Tipo: $type");
+  print("[falarTexto] Texto: $texto");
 
-    await flutterTts.setLanguage("pt-BR");
-    await flutterTts.setPitch(1.0);
-    await flutterTts.setSpeechRate(1.2); 
+  await pararFala();
 
-    await flutterTts.speak(texto);
-    setState(() {
-      _isSpeaking = true;
-    });
+  print("[falarTexto] Solicitando TTS... Plataforma = ${kIsWeb ? "WEB" : "MOBILE"}");
 
-    flutterTts.setCompletionHandler(() {
-      setState(() {
-        _isSpeaking = false;
-        _currentSpeakingCharacterId = null;
-      });
-    });
+  Uint8List? audioBytes;
+
+  if (kIsWeb) {
+    audioBytes = await _tts.synthesizeWeb(texto);
+  } else {
+    audioBytes = await _tts.synthesizeMobile(texto);
   }
 
-  Future<void> pararFala() async {
-    await flutterTts.stop();
+  if (audioBytes == null) {
+    print("[falarTexto] Falha ao gerar áudio — audioBytes == null");
+    return;
+  }
+
+  print("[falarTexto] Bytes recebidos: ${audioBytes.length}");
+  print("[falarTexto] Enviando para AudioPlayer...");
+
+  setState(() {
+    _isSpeaking = true;
+    _currentSpeakingCharacterId = characterId;
+    _speakingType = type;
+  });
+
+  try {
+    await _audioPlayer.play(BytesSource(audioBytes));
+    print("[falarTexto] Reprodução iniciada");
+  } catch (e) {
+    print("[falarTexto] Erro ao tocar áudio: $e");
+  }
+
+  _audioPlayer.onPlayerComplete.listen((_) {
+    print("[falarTexto] Reprodução finalizada");
     setState(() {
       _isSpeaking = false;
       _currentSpeakingCharacterId = null;
+      _speakingType = null;
     });
-  }
+  });
+}
+
+
+Future<void> pararFala() async {
+  await _audioPlayer.stop();
+  setState(() {
+    _isSpeaking = false;
+    _currentSpeakingCharacterId = null;
+    _speakingType = null;
+  });
+}
+
 
   List<Map<String, dynamic>> getCharactersByLevel(int levelId) {
     try {
       final level = _availableLevels.firstWhere((l) => l['id'] == levelId);
       final List<dynamic> characterIds = level['characterIds'];
-      return _characters.where((char) => characterIds.contains(char['id'])).toList();
+      return _characters
+          .where((char) => characterIds.contains(char['id']))
+          .toList();
     } catch (e) {
       debugPrint('Erro ao buscar personagens do nível $levelId: $e');
       return [];
@@ -159,8 +207,7 @@ class _CharactersScreenState extends State<CharactersScreen> {
 
   @override
   void dispose() {
-    _pageController?.dispose();
-    flutterTts.stop();
+    _audioPlayer.dispose(); // Libera o player
     super.dispose();
   }
 
@@ -186,7 +233,9 @@ class _CharactersScreenState extends State<CharactersScreen> {
           color: const Color.fromARGB(255, 190, 135, 93),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? Colors.yellow : const Color.fromARGB(255, 137, 83, 41),
+            color: isSelected
+                ? Colors.yellow
+                : const Color.fromARGB(255, 137, 83, 41),
             width: isSelected ? 3 : 2,
           ),
         ),
@@ -206,7 +255,9 @@ class _CharactersScreenState extends State<CharactersScreen> {
                   width: 50,
                   height: 50,
                   errorBuilder: (context, error, stackTrace) {
-                    debugPrint('Erro ao carregar imagem do personagem na lista: $imagePath');
+                    debugPrint(
+                      'Erro ao carregar imagem do personagem na lista: $imagePath',
+                    );
                     return const Icon(
                       Icons.warning_amber,
                       color: Colors.white,
@@ -241,7 +292,12 @@ class _CharactersScreenState extends State<CharactersScreen> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 16.0, left: 16.0, right: 16.0, bottom: 8.0),
+          padding: const EdgeInsets.only(
+            top: 16.0,
+            left: 16.0,
+            right: 16.0,
+            bottom: 8.0,
+          ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -256,7 +312,11 @@ class _CharactersScreenState extends State<CharactersScreen> {
                       );
                     }
                   },
-                  child: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 25),
+                  child: const Icon(
+                    Icons.arrow_back_ios_new,
+                    color: Colors.white,
+                    size: 25,
+                  ),
                 ),
               ),
               Text(
@@ -285,7 +345,11 @@ class _CharactersScreenState extends State<CharactersScreen> {
                       );
                     }
                   },
-                  child: const Icon(Icons.arrow_forward_ios, color: Colors.white, size: 25),
+                  child: const Icon(
+                    Icons.arrow_forward_ios,
+                    color: Colors.white,
+                    size: 25,
+                  ),
                 ),
               ),
             ],
@@ -321,12 +385,20 @@ class _CharactersScreenState extends State<CharactersScreen> {
     const Color descriptionTextColor = Color.fromARGB(255, 50, 30, 15);
 
     if (_selectedCharacterId == null) {
-      return _buildEmptyCard(cardBgColor, cardBorderColor, 'Selecione um personagem');
+      return _buildEmptyCard(
+        cardBgColor,
+        cardBorderColor,
+        'Selecione um personagem',
+      );
     }
 
     final character = getCharacterById(_selectedCharacterId!);
     if (character == null) {
-      return _buildEmptyCard(cardBgColor, cardBorderColor, 'Personagem não encontrado');
+      return _buildEmptyCard(
+        cardBgColor,
+        cardBorderColor,
+        'Personagem não encontrado',
+      );
     }
 
     final String imagePath = character['image'] as String;
@@ -336,7 +408,13 @@ class _CharactersScreenState extends State<CharactersScreen> {
         color: cardBgColor,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: cardBorderColor, width: 7),
-        boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 10, offset: Offset(5, 5))],
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black45,
+            blurRadius: 10,
+            offset: Offset(5, 5),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -355,7 +433,11 @@ class _CharactersScreenState extends State<CharactersScreen> {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: cardBorderColor, width: 3),
                     boxShadow: const [
-                      BoxShadow(color: Colors.black45, blurRadius: 4, offset: Offset(2, 2))
+                      BoxShadow(
+                        color: Colors.black45,
+                        blurRadius: 4,
+                        offset: Offset(2, 2),
+                      ),
                     ],
                   ),
                   child: ClipRRect(
@@ -365,8 +447,14 @@ class _CharactersScreenState extends State<CharactersScreen> {
                       width: 80,
                       height: 80,
                       errorBuilder: (context, error, stackTrace) {
-                        debugPrint('Erro ao carregar imagem do personagem no detalhe: $imagePath');
-                        return const Icon(Icons.warning_amber, color: Colors.black, size: 35);
+                        debugPrint(
+                          'Erro ao carregar imagem do personagem no detalhe: $imagePath',
+                        );
+                        return const Icon(
+                          Icons.warning_amber,
+                          color: Colors.black,
+                          size: 35,
+                        );
                       },
                     ),
                   ),
@@ -393,14 +481,21 @@ class _CharactersScreenState extends State<CharactersScreen> {
                             const SizedBox(width: 8),
                             IconButton(
                               icon: Icon(
-                                (_isSpeaking && _currentSpeakingCharacterId == character['id']) ? Icons.volume_off : Icons.volume_up,
+                                (_isSpeaking &&
+                                  _currentSpeakingCharacterId ==  character['id'] && 
+                                   _speakingType == 'name')
+                                    ? Icons.volume_off
+                                    : Icons.volume_up,
                                 color: const Color.fromARGB(255, 70, 42, 21),
                               ),
                               onPressed: () {
-                                if (_isSpeaking && _currentSpeakingCharacterId == character['id']) {
+                                if (_isSpeaking &&
+                                    _currentSpeakingCharacterId ==
+                                        character['id'] && 
+                                  _speakingType == 'name') {
                                   pararFala();
                                 } else {
-                                  falarTexto(character['name'], character['id']);
+                                  falarTexto(character['name'], character['id'], 'name');
                                 }
                               },
                               tooltip: 'Ouvir nome',
@@ -454,14 +549,21 @@ class _CharactersScreenState extends State<CharactersScreen> {
                         ),
                         IconButton(
                           icon: Icon(
-                            _isSpeaking ? Icons.volume_off : Icons.volume_up,
+                            (_isSpeaking && 
+                            _currentSpeakingCharacterId == character['id'] && 
+                            _speakingType == 'description') 
+                              ? Icons.volume_off 
+                              : Icons.volume_up,
                             color: const Color.fromARGB(255, 70, 42, 21),
                           ),
                           onPressed: () {
-                            if (_isSpeaking) {
+                            if (_isSpeaking && 
+                                _currentSpeakingCharacterId == character['id'] &&
+                                _speakingType == 'description') {
                               pararFala();
                             } else {
-                              falarTexto(character['description'], character['id']);
+                              // Passa 'description' como tipo
+                              falarTexto(character['description'], character['id'], 'description');
                             }
                           },
                         ),
@@ -494,7 +596,13 @@ class _CharactersScreenState extends State<CharactersScreen> {
         color: bg,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: border, width: 7),
-        boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 10, offset: Offset(5, 5))],
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black45,
+            blurRadius: 10,
+            offset: Offset(5, 5),
+          ),
+        ],
       ),
       child: Center(
         child: Text(
@@ -524,18 +632,25 @@ class _CharactersScreenState extends State<CharactersScreen> {
         body: Center(
           child: Text(
             'Nenhum level desbloqueado',
-            style: TextStyle(fontFamily: 'VT323', fontSize: 24, color: Colors.white),
+            style: TextStyle(
+              fontFamily: 'VT323',
+              fontSize: 24,
+              color: Colors.white,
+            ),
           ),
         ),
       );
     }
 
-    final initialLevelIndex = ModalRoute.of(context)?.settings.arguments as int? ?? 0;
+    final initialLevelIndex =
+        ModalRoute.of(context)?.settings.arguments as int? ?? 0;
 
     if (!_isInitialized) {
       _currentPage = initialLevelIndex.clamp(0, _availableLevels.length - 1);
       _pageController = PageController(initialPage: _currentPage);
-      final initialCharacters = getCharactersByLevel(_availableLevels[_currentPage]['id']);
+      final initialCharacters = getCharactersByLevel(
+        _availableLevels[_currentPage]['id'],
+      );
       if (initialCharacters.isNotEmpty) {
         _selectedCharacterId = initialCharacters.first['id'];
       }
@@ -561,9 +676,12 @@ class _CharactersScreenState extends State<CharactersScreen> {
 
                         setState(() {
                           _currentPage = index;
-                          final newLevelCharacters = getCharactersByLevel(_availableLevels[index]['id']);
+                          final newLevelCharacters = getCharactersByLevel(
+                            _availableLevels[index]['id'],
+                          );
                           if (newLevelCharacters.isNotEmpty) {
-                            _selectedCharacterId = newLevelCharacters.first['id'];
+                            _selectedCharacterId =
+                                newLevelCharacters.first['id'];
                           } else {
                             _selectedCharacterId = null;
                           }
@@ -595,13 +713,24 @@ class _CharactersScreenState extends State<CharactersScreen> {
                 decoration: BoxDecoration(
                   color: const Color.fromARGB(255, 184, 129, 88),
                   shape: BoxShape.circle,
-                  border: Border.all(color: const Color.fromARGB(255, 137, 83, 41), width: 2),
+                  border: Border.all(
+                    color: const Color.fromARGB(255, 137, 83, 41),
+                    width: 2,
+                  ),
                   boxShadow: const [
-                    BoxShadow(color: Colors.black26, blurRadius: 6, offset: Offset(2, 2))
+                    BoxShadow(
+                      color: Colors.black26,
+                      blurRadius: 6,
+                      offset: Offset(2, 2),
+                    ),
                   ],
                 ),
                 padding: const EdgeInsets.all(8),
-                child: const Icon(Icons.arrow_back, color: Colors.white, size: 28),
+                child: const Icon(
+                  Icons.arrow_back,
+                  color: Colors.white,
+                  size: 28,
+                ),
               ),
             ),
           ),

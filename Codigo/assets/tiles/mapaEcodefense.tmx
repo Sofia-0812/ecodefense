@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="40" height="23" tilewidth="32" tileheight="32" infinite="0" nextlayerid="3" nextobjectid="1">
  <tileset firstgid="1" name="terrain_tiles_v2" tilewidth="32" tileheight="32" tilecount="160" columns="10">
-  <image source="basic_tileset_and_assets_standard/terrain_tiles_v2.png" width="320" height="512"/>
+  <image source="../images/basic_tileset_and_assets_standard/terrain_tiles_v2.png" width="320" height="512"/>
  </tileset>
  <tileset firstgid="161" name="assets_spritesheet_v2_free" tilewidth="32" tileheight="32" tilecount="144" columns="12">
-  <image source="basic_tileset_and_assets_standard/assets_spritesheet_v2_free.png" width="384" height="384"/>
+  <image source="../images/basic_tileset_and_assets_standard/assets_spritesheet_v2_free.png" width="384" height="384"/>
  </tileset>
- <tileset firstgid="305" name="fence_tiles" tilewidth="32" tileheight="32" tilecount="16" columns="4">
-  <image source="basic_tileset_and_assets_standard/fence_tiles.png" width="128" height="128"/>
+ <tileset firstgid="305" name="fence_tiles" tilewidth="32" tileheight="32" tilecount="160" columns="4">
+  <image source="../images/basic_tileset_and_assets_standard/fence_tiles.png" width="128" height="128"/>
  </tileset>
  <layer id="1" name="Camada de Blocos 1" width="40" height="23">
   <data encoding="csv">
@@ -40,7 +40,7 @@
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,163,164,
 165,166,167,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,176,
-177,178,179,0,0,0,317,318,318,318,318,318,318,318,318,318,318,318,318,318,318,318,318,318,318,318,318,318,318,318,318,318,318,318,319,0,0,0,187,188,
+177,178,179,0,0,0,313,314,314,314,314,314,314,314,314,314,314,314,314,314,314,314,314,314,314,314,314,314,314,314,314,314,314,314,315,0,0,0,187,188,
 189,190,191,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 201,202,203,0,0,172,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,180,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -58,7 +58,7 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,163,164,
 163,164,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,176,
-175,176,0,0,0,0,317,318,163,164,318,318,318,318,163,164,318,318,318,318,318,318,318,318,163,164,318,318,318,318,318,163,164,318,319,0,0,0,187,188,
+175,176,0,0,0,0,317,314,163,164,314,314,314,314,163,164,314,314,314,314,314,314,314,314,163,164,314,314,314,314,314,163,164,314,315,0,0,0,187,188,
 187,188,0,0,163,164,0,0,175,176,0,0,0,0,175,176,0,0,0,0,0,0,0,0,175,176,0,0,163,164,0,175,176,0,0,0,0,163,164,0,
 0,0,0,0,175,176,0,0,187,188,0,0,0,0,187,188,0,0,0,0,0,0,0,0,187,188,0,0,175,176,0,187,188,0,0,0,0,175,176,0
 </data>

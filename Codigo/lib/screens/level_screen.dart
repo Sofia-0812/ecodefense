@@ -24,6 +24,8 @@ class _LevelScreenState extends State<LevelScreen> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
+  int? _initialLevelId; // recebido via argumentos de rota
+
   int _lastLevelReached = 0;
   Set<int> _availableLevelIds = {};
   bool _isUsingSharedPrefs = false;
@@ -32,6 +34,16 @@ class _LevelScreenState extends State<LevelScreen> {
   void initState() {
     super.initState();
     _loadData();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Tenta ler o argumento passado pela rota (nível jogado recentemente)
+    final args = ModalRoute.of(context)?.settings.arguments;
+    if (args is int) {
+      _initialLevelId = args;
+    }
   }
 
   Future<void> _loadData() async {
@@ -74,6 +86,15 @@ class _LevelScreenState extends State<LevelScreen> {
           };
         }).toList();
 
+        // Se recebemos um nível inicial, foca nele (se existir)
+        if (_initialLevelId != null) {
+          final idx = _levelsData.indexWhere((l) => l['id'] == _initialLevelId);
+          if (idx != -1) {
+            // atualiza o focused index para destacar o cartão correspondente
+            _focusedIndex.value = idx;
+          }
+        }
+
         _isLoading = false;
       });
     } catch (e) {
@@ -100,40 +121,6 @@ class _LevelScreenState extends State<LevelScreen> {
     final doc = await _firestore.collection('users').doc(user.uid).get();
     if (doc.exists && doc.data()!.containsKey('lastLevelReached')) {
       _lastLevelReached = doc['lastLevelReached'] as int;
-    }
-  }
-
-  Future<void> _updateUserProgress(int levelId) async {
-    if (levelId > _lastLevelReached && levelId <=3) {
-      _lastLevelReached = levelId;
-
-      if (_isUsingSharedPrefs) {
-        // Atualiza no SharedPreferences
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setInt('lastLevelReached', _lastLevelReached);
-        debugPrint('Progresso atualizado no SharedPrefs: $_lastLevelReached');
-      } else {
-        // Atualiza no Firebase
-        final user = _auth.currentUser;
-        if (user != null) {
-          try {
-            await _firestore.collection('users').doc(user.uid).set({
-              'lastLevelReached': _lastLevelReached,
-              'updatedAt': FieldValue.serverTimestamp(),
-            }, SetOptions(merge: true));
-            debugPrint('Progresso atualizado no Firebase: $_lastLevelReached');
-          } catch (e) {
-            debugPrint('Erro ao atualizar Firebase: $e');
-          }
-        }
-      }
-
-      // Atualiza a UI
-      setState(() {
-        for (var level in _levelsData) {
-          level['isUnlocked'] = level['id'] <= _lastLevelReached;
-        }
-      });
     }
   }
 
@@ -259,10 +246,7 @@ class _LevelScreenState extends State<LevelScreen> {
                       child: isUnlocked
                           ? ElevatedButton(
                               onPressed: isFocused
-                                  ? () async {
-                                      await _updateUserProgress(
-                                        levelData['id'] + 1,
-                                      );
+                                  ? () {
                                       Navigator.pushNamed(
                                         context,
                                         Routes.jogo,
@@ -353,7 +337,10 @@ class _LevelScreenState extends State<LevelScreen> {
                   top: 8,
                   left: 8,
                   child: GestureDetector(
-                    onTap: () => Navigator.pop(context),
+                    onTap: () => Navigator.popUntil(
+                      context,
+                      (route) => route.isFirst,
+                    ),
                     child: Container(
                       decoration: BoxDecoration(
                         color: const Color.fromARGB(255, 184, 129, 88),

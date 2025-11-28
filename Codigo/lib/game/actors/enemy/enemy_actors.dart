@@ -3,8 +3,10 @@ import 'package:ecodefense/game/actors/enemy/chamine_poluente.dart';
 import 'package:ecodefense/game/actors/enemy/machado_desmatador.dart';
 import 'package:ecodefense/game/actors/enemy/carro_poluente.dart';
 import 'package:ecodefense/game/actors/defense/defense_actors.dart';
+import 'package:ecodefense/game/ecodefense.dart';
+import 'package:ecodefense/game/components/health_bar.dart';
 
-abstract class EnemyActor extends SpriteComponent with HasGameRef {
+abstract class EnemyActor extends SpriteAnimationComponent with HasGameReference<MyGame> {
 
   final Vector2 gridPosition;
   final Map data;
@@ -53,13 +55,25 @@ abstract class EnemyActor extends SpriteComponent with HasGameRef {
   Future<void> onLoad() async{
     await super.onLoad();
     await loadSprite();
+    priority = 5;
+
+    anchor = Anchor.bottomCenter;
     
     //Posiciona o inimigo no final da raia
     position = Vector2(
       (gridOffsetTiles.x + gridPosition.x * 3 + 1.5) * (cellSize / 3),
-      (gridOffsetTiles.y + gridPosition.y * 3 + 1.5) * (cellSize / 3),
+      (gridOffsetTiles.y + (gridPosition.y + 1) * 3) * (cellSize / 3) - 2,
     );
-    anchor = Anchor.center;
+    // Adiciona barra de vida centralizada acima da "cabeça" do inimigo.
+    final healthBar = HealthBar(
+      getCurrentHealth: () => health,
+      getMaxHealth: () => maxHealth,
+      barWidth: cellSize * 0.45,
+      barHeight: 7,
+      position: Vector2(0, -12),
+    );
+    add(healthBar);
+
   }
   
   Future<void> loadSprite();
@@ -125,10 +139,11 @@ abstract class EnemyActor extends SpriteComponent with HasGameRef {
   void attackDefense(){
 
     if(targetDefense != null && targetDefense!.parent != null){
-      //targetDefense!.takeDamage(attack);
-      
-      //Se a defesa morreu, volta a andar
-      if(targetDefense!.health <= 0){
+      // Aplica dano à defesa alvo
+      targetDefense!.takeDamage(attack);
+
+      // Se a defesa morreu (foi removida do parent ou health <= 0), volta a andar
+      if(targetDefense!.parent == null || targetDefense!.health <= 0){
         isMoving = true;
         targetDefense = null;
       }
@@ -153,10 +168,25 @@ abstract class EnemyActor extends SpriteComponent with HasGameRef {
   
   void onDeath(){
     removeFromParent();
+    // Após remoção, avisa o WaveManager para checar vitória imediatamente.
+    try {
+      game.waveManager.tryTriggerVictoryNow();
+    } catch (e) {
+      // se não for possível, apenas logamos
+      print('Aviso: não foi possível checar vitória no WaveManager: $e');
+    }
   }
   
   //Lógica de perder o jogo a combinar
   void onReachEnd(){
+    // Notifica o jogo que um inimigo chegou ao fim
+    try{
+      game.onGameOver();
+    }catch(e){
+      // se algo falhar, logamos e continuamos
+      print('Erro ao notificar game over: $e');
+    }
+
     removeFromParent();
   }
   

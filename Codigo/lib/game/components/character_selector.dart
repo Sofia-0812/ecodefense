@@ -61,24 +61,35 @@ class _CharacterSelectorOverlayState extends State<CharacterSelectorOverlay> {
         ),
         child: Padding(
           padding: const EdgeInsets.all(10),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: List.generate(
-              availableDefenses.length,
-              (index) => _buildCharacterSlot(index, availableDefenses[index]),
-            ),
+          child: ValueListenableBuilder<int>(
+            valueListenable: widget.game.moneyNotifier,
+            builder: (context, currentMoney, child) {
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: List.generate(
+                  availableDefenses.length,
+                  (index) => _buildCharacterSlot(
+                    index, 
+                    availableDefenses[index], 
+                    currentMoney // Passamos o dinheiro atualizado para a função
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ),
     );
   }
 
-  Widget _buildCharacterSlot(int index, Map<String, dynamic> defense) {
+  Widget _buildCharacterSlot(int index, Map<String, dynamic> defense, int currentMoney) {
     final isSelected = selectedSlot == index;
+    final int price = defense['attributes']['price'];
+    final bool canAfford = currentMoney >= price;
 
     return GestureDetector(
       onTap: () {
-        if (widget.game.availableMoney >= defense['attributes']['price']) {
+        if (canAfford) {
           setState(() {
             if (selectedSlot == index) {
               selectedSlot = null;
@@ -91,7 +102,7 @@ class _CharacterSelectorOverlayState extends State<CharacterSelectorOverlay> {
         }
       },
       child: Opacity(
-        opacity: widget.game.availableMoney >= defense['attributes']['price'] ? 1.0 : 0.4,
+        opacity: canAfford ? 1.0 : 0.4,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeInOut,

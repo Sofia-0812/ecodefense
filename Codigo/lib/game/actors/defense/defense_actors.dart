@@ -1,12 +1,14 @@
+import 'package:ecodefense/game/ecodefense.dart';
 import 'package:flame/components.dart';
 import 'package:ecodefense/game/actors/defense/helice_eolica.dart';
 import 'package:ecodefense/game/actors/defense/arvore_protetora.dart';
 import 'package:ecodefense/game/actors/defense/onibus_eletrico.dart';
 import 'package:ecodefense/game/actors/defense/painel_solar.dart';
 import 'package:ecodefense/game/actors/defense/ecopatrulha.dart';
+import 'package:ecodefense/game/components/health_bar.dart';
 
 /// Classe base abstrata para todos os personagens de defesa
-abstract class DefenseActor extends SpriteComponent {
+abstract class DefenseActor extends SpriteAnimationComponent with HasGameReference<MyGame> {
   final Vector2 gridPosition;
   final Map<String, dynamic> data;
   final double cellSize;
@@ -14,15 +16,15 @@ abstract class DefenseActor extends SpriteComponent {
 
   // Atributos comuns
   late final String name;
-  // late final int cost; tem que adicionar ainda
   late final String spriteFolder;
   
-  // Atributos de combate (temos que definir ainda)
-  late final int health;
+  // Atributos de combate 
+  late int health;
   late final int maxHealth;
   late final int attack;
   late final double attackSpeed;
-  late final double range;
+
+  late Timer _shootTimer; // Temporizador para atirar
 
   DefenseActor({
     required this.gridPosition,
@@ -39,6 +41,10 @@ abstract class DefenseActor extends SpriteComponent {
     maxHealth = health;
     attack = attributes['attack'] ?? 5;
     attackSpeed = (attributes['attackSpeed'] ?? 1.0).toDouble();
+
+    if(attack > 0){
+      _shootTimer = Timer(attackSpeed, repeat: true, onTick: fire);
+    }
   }
 
   @override
@@ -47,12 +53,31 @@ abstract class DefenseActor extends SpriteComponent {
     
     // Carrega o sprite do personagem
     await loadSprite();
+
+    priority = 5;
     
+   anchor = Anchor.bottomCenter;
+    
+    //Posiciona o inimigo no final da raia
     position = Vector2(
       (gridOffsetTiles.x + gridPosition.x * 3 + 1.5) * (cellSize / 3),
-      (gridOffsetTiles.y + gridPosition.y * 3 + 1.5) * (cellSize / 3),
+      (gridOffsetTiles.y + (gridPosition.y + 1) * 3) * (cellSize / 3) - 4,
     );
-    anchor = Anchor.center;
+
+    // Adiciona barra de vida
+    final healthBar = HealthBar(
+      getCurrentHealth: () => health,
+      getMaxHealth: () => maxHealth,
+      barWidth: cellSize * 0.45,
+      barHeight: 7,
+      position: Vector2(0, -12),
+    );
+    add(healthBar);
+
+    if(attack > 0){
+      _shootTimer.start();
+    }
+
   }
 
   // Método abstrato - cada personagem implementa seu próprio carregamento de sprite
@@ -65,12 +90,27 @@ abstract class DefenseActor extends SpriteComponent {
   void update(double dt) {
     super.update(dt);
     updateBehavior(dt);
+    if(attack > 0){
+      _shootTimer.update(dt);
+    }
   }
 
   // Callback quando o personagem morre
   void onDeath() {
     removeFromParent();
   }
+
+  // Aplica dano à defesa; quando chega a zero, chama onDeath
+  void takeDamage(int damage) {
+    health -= damage;
+    if (health <= 0) {
+      health = 0;
+      onDeath();
+    }
+  }
+
+  // Método abstrato
+  void fire();
 
   // Factory Method - Cria o personagem correto baseado no className
   static DefenseActor createFromData(
