@@ -43,8 +43,7 @@ class OnibusEletrico extends DefenseActor {
           sprites[1],
           sprites[2], 
           sprites[3], 
-          sprites[4],
-          sprites[5]
+          sprites[3],
         ],
         stepTime: 0.25, 
         loop: false, 
@@ -69,7 +68,7 @@ class OnibusEletrico extends DefenseActor {
     if (animation == _fireAnimation) {
       
       if (animationTicker != null && 
-          animationTicker!.currentIndex == 2 && 
+          animationTicker!.currentIndex == 3 && 
           !_disparou) {
         
         _spawnProjectile();
@@ -95,7 +94,7 @@ class OnibusEletrico extends DefenseActor {
     // position.x: É o centro horizontal (por ser BottomCenter)
     // position.y: É o pé da árvore
     
-    double alturaDoTiro = size.y * 0.85; 
+    double alturaDoTiro = size.y * 0.8; 
     double offsetX = 5; // Um pouco pra direita
 
     Vector2 spawnPos = Vector2(
