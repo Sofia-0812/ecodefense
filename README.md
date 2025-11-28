@@ -81,6 +81,25 @@ Deseja se desafiar e aprender ao mesmo tempo? Jogue EcoDefense!
        sudo apt install git
        git --version
        ```
+
+5. **Node.js**
+  - **Instalação no Windows**
+    - [Download do Git](https://nodejs.org/)
+    - Baixe a versão recomendada (LTS) e execute o instalador `.msi`.
+    - Verifique a instalação com:
+      ```bash
+      node -v
+      npm -v
+      ```
+  - **Instalação no Linux**
+    - Para distribuições baseadas em Debian/Ubuntu:
+       ```bash
+       sudo apt update
+       sudo apt install nodejs npm
+       node -v
+       npm -v
+       ```
+
 ### Execução:
 **Rodando o backend p/ consumir a API da OpenAI**
 1. **Clone o repositório**:
@@ -105,6 +124,7 @@ Deseja se desafiar e aprender ao mesmo tempo? Jogue EcoDefense!
   - ```bash
     cd seu_diretorio/plmg-cc-ti4-2025-2-g05-ecodefense/Codigo
     ```
+1. **Rodar o projeto**:
   - No navegador(Web):
     ```bash
     flutter run -d chrome
