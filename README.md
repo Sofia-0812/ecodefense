@@ -97,7 +97,7 @@ Deseja se desafiar e aprender ao mesmo tempo? Jogue EcoDefense!
    ```
 4. **Inicie o servidor**
    ```bash
-   npm install
+   npm start
    ```
 
 **Rodando o projeto flutter**
