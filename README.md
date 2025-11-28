@@ -84,7 +84,7 @@ Deseja se desafiar e aprender ao mesmo tempo? Jogue EcoDefense!
 
 5. **Node.js:**
    - **Instalação no Windows**
-     - [Download do Git](https://nodejs.org/)
+     - [Download do Node](https://nodejs.org/)
      - Baixe a versão recomendada (LTS) e execute o instalador `.msi`.
      - Verifique a instalação com:
        ```bash
