@@ -1,10 +1,13 @@
 import 'package:ecodefense/game/ecodefense.dart';
 import 'package:flame/components.dart';
 import 'package:ecodefense/game/actors/enemy/enemy_actors.dart';
+import 'package:ecodefense/game/managers/grid_manager.dart';
 
 abstract class BaseProjectile extends SpriteComponent with HasGameReference<MyGame>{
   final double speed;
   final int damage; 
+
+  double? _gridEndX;
 
   BaseProjectile({
     required Sprite sprite,
@@ -14,6 +17,18 @@ abstract class BaseProjectile extends SpriteComponent with HasGameReference<MyGa
   }) : super(sprite: sprite, position: position, size: sprite.srcSize * 1.3, anchor: Anchor.centerLeft, ){
     priority = 2;
   }
+
+  @override
+  Future<void> onLoad() async {
+    await super.onLoad();
+    final gridManager = game.children.whereType<GridManager>().firstOrNull;
+
+    if (gridManager != null) {
+      _gridEndX = gridManager.offsetPxX + (gridManager.cols * gridManager.cellSizePx);
+    } else {
+      _gridEndX = game.size.x;
+    }
+  }
    
   @override
   void update(double dt) {
@@ -22,8 +37,8 @@ abstract class BaseProjectile extends SpriteComponent with HasGameReference<MyGa
     // Movimento simples: Apenas soma no X (para direita)
     position.x += speed * dt;
 
-    // Remove se sair da tela 
-    if (position.x > game.size.x + width) {
+    // Remove se sair do Grid
+    if (position.x > (_gridEndX ?? game.size.x) + width) {
       removeFromParent();
       return;
     }
