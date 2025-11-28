@@ -2,17 +2,11 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:ecodefense/game/managers/music_manager.dart';
 import 'package:flutter/material.dart';
-//import 'package:flutter_tts/flutter_tts.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:ecodefense/game/ecodefense.dart';
 import 'package:ecodefense/game/components/quiz_metrics.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'dart:convert';
-import 'dart:typed_data';
-import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
-import 'package:openai_tts/openai_tts.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../../tts_service.dart';
 
@@ -47,25 +41,32 @@ Future<Map<String, dynamic>> _generateQuestionJson(MyGame game) async {
     model: 'gemini-2.5-flash',
     apiKey: _apiKey,
   );
-
+  final current = game.availableDefenses;
+  Map<String, dynamic> pick;
+  Random rnd;
   try {
     // choose a theme based on defenses available in the current level
     String info_personagens = 'sustentabilidade';
     try {
-      final current = game.currentLevelDefenses;
-      final rnd = Random();
-      final pick = current[rnd.nextInt(current.length)];
+      rnd = Random();
+      pick = current[rnd.nextInt(current.length)];
       info_personagens =
           ('Nome: ${pick['name']}, descricao: ${pick['description'] ?? 'sustentabilidade'}')
               .toString();
+      debugPrint('Info personagem: $info_personagens');
     } catch (_) {}
 
     final String promptTexto =
         '''
 Crie uma pergunta de múltipla escolha sobre "Sustentabilidade Ambiental" com 4 alternativas, onde apenas uma é a correta.
-A pergunta deve ser clara e objetiva, adequada para um público de 6 a 10 anos.
-A pergunta deve ser respondida com as informacoes fornecidas a partir do personagem: "$info_personagens".
+A pergunta é um quiz para um jogo que pretende ensinar crianças sobre a importância de cuidar do meio ambiente a partir dos seus personagens.
+Existem defesas, que representam as soluções para algumas causas ambientais, que são os inimigos. 
+A pergunta deve ser possível de ser respondida apenas com as informacoes fornecidas a partir dos personagens: "$info_personagens".
+Se o personagem for sobre o painel solar, não pergunte sobre solzinhos, ou algo relacionado a jogabilidade do jogo.
+A pergunta deve ser clara e objetiva, adequada para um público de 6 a 9 anos.
 A resposta deve ser formatada estritamente como um objeto JSON.
+As alternativas devem possuir no máximo 75 caracteres cada.
+A pergunta deve ter no máximo 100 caracteres.
 O JSON deve ter a seguinte estrutura:
 {
   "pergunta": "...",

@@ -29,7 +29,6 @@ class MyGame extends FlameGame {
   int availableMoney = 0;
 
   List<Map<String, dynamic>> availableEnemies = [];
-  List<Map<String, dynamic>> currentLevelDefenses = [];
   List<Map<String, dynamic>> availableDefenses = [];
   List<dynamic> levelWavesData = [];
   int? selectedDefenseIndex;

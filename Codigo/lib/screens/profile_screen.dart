@@ -14,6 +14,9 @@ class PerfilScreen extends StatefulWidget {
 class _PerfilScreenState extends State<PerfilScreen> {
   final _formKey = GlobalKey<FormState>();
 
+  double _communityAverage = 0.5; 
+  bool _loadingAverage = true;
+
   late final TextEditingController _nomeController;
   late final TextEditingController _emailController;
   final _senhaAtualController = TextEditingController();
@@ -39,6 +42,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
     _nomeController = TextEditingController();
     _emailController = TextEditingController();
     _loadUserData();
+    _calculateCommunityAverage();
   }
 
   @override
@@ -51,7 +55,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
     super.dispose();
   }
 
-Future<void> _loadUserData() async {
+  Future<void> _loadUserData() async {
   try {
     setState(() {
       _isLoading = true;
@@ -82,7 +86,6 @@ Future<void> _loadUserData() async {
     final data = doc.data()!;
     _nomeController.text = data['name'] ?? '';
 
-    // --------- CARREGAR MÉTRICAS DO FIREBASE ----------
     if (data['quizMetrics'] != null) {
       final qm = Map<String, dynamic>.from(data['quizMetrics']);
 
@@ -266,6 +269,162 @@ Future<void> _loadUserData() async {
           ),
         ),
       ),
+    );
+  }
+
+  Future<void> _calculateCommunityAverage() async {
+    try {
+      // Pega todos os usuários
+      final snapshot = await _firestore.collection('users').get();
+      
+      double totalCorrect = 0;
+      double totalAnswered = 0;
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        // Só conta se o usuário tiver jogado
+        if (data['quizMetrics'] != null) {
+          final qm = data['quizMetrics'];
+          totalAnswered += (qm['answered'] ?? 0);
+          totalCorrect += (qm['correct'] ?? 0);
+        }
+      }
+
+      if (totalAnswered > 0) {
+        setState(() {
+          _communityAverage = totalCorrect / totalAnswered; 
+          _loadingAverage = false;
+        });
+      }
+    } catch (e) {
+      print("Erro ao calcular média: $e");
+      setState(() => _loadingAverage = false);
+    }
+  }
+
+  Widget _buildPerformanceBar() {
+    // Sua porcentagem
+    double myPercentage = 0.0;
+    if (_quizAnswered > 0) {
+      myPercentage = _quizCorrect / _quizAnswered;
+    }
+
+    // Cores
+    final colorLow = Colors.redAccent;
+    final colorMed = const Color.fromARGB(255, 200, 180, 50);
+    final colorHigh = const Color.fromARGB(255, 129, 193, 97);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Center(
+                child: Text(
+                  "Seu Desempenho vs. Comunidade",
+                  style: TextStyle(
+                    fontFamily: 'VT323',
+                    fontSize: 18,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+            if (_loadingAverage)
+              const SizedBox(
+                height: 18,
+                width: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            
+            final myPos = (width * myPercentage).clamp(0.0, width - 16);
+            
+            final avgPos = (width * _communityAverage).clamp(0.0, width - 2);
+
+            return Column(
+              children: [
+                SizedBox(
+                  height: 45, 
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned(
+                        top: 15,
+                        left: 0,
+                        right: 0,
+                        child: Container(
+                          height: 12,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(6),
+                            gradient: LinearGradient(
+                              colors: [colorLow, colorMed, colorHigh],
+                              stops: const [0.2, 0.5, 0.9],
+                            ),
+                            border: Border.all(
+                              color: const Color.fromARGB(255, 68, 145, 111),
+                              width: 1.5,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      Positioned(
+                        left: avgPos - 10,
+                        top: 18,
+                        child: const Icon(
+                          Icons.arrow_drop_up,
+                          color: Colors.white,
+                          size: 30,
+                        ),
+                      ),
+                      Positioned(
+                        left: avgPos - 10,
+                        top: 40,
+                        child: Text(
+                          'MÉDIA(${(_communityAverage * 100).round()}%)',
+                          style: TextStyle(
+                            fontFamily: 'VT323',
+                            fontSize: 15,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: myPos - 10,
+                        top: -6,
+                        child: const Icon(
+                          Icons.arrow_drop_down,
+                          color: Colors.white,
+                          size: 30,
+                        ),
+                      ),
+                      Positioned(
+                        left: myPos - 10,
+                        top: -15,
+                        child: const Text(
+                          'VOCÊ',
+                          style: TextStyle(
+                            fontFamily: 'VT323',
+                            fontSize: 15,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 
@@ -453,57 +612,50 @@ Future<void> _loadUserData() async {
                                 ),
                               ),
                               if (_showMetrics)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 12),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: _metricCard(
-                                          Icons.help_outline,
-                                          'Perguntas',
-                                          '$_quizAnswered',
-                                          Colors.white,
-                                          const Color.fromARGB(
-                                            255,
-                                            68,
-                                            145,
-                                            111,
+                              Column( 
+                                children: [
+                                
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 12),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: _metricCard(
+                                            Icons.help_outline,
+                                            'Perguntas',
+                                            '$_quizAnswered',
+                                            Colors.white,
+                                            const Color.fromARGB(255, 68, 145, 111),
                                           ),
                                         ),
-                                      ),
-                                      Expanded(
-                                        child: _metricCard(
-                                          Icons.check,
-                                          'Acertos',
-                                          '$_quizCorrect',
-                                          Colors.white,
-                                          const Color.fromARGB(
-                                            255,
-                                            129,
-                                            193,
-                                            97,
+                                        Expanded(
+                                          child: _metricCard(
+                                            Icons.check,
+                                            'Acertos',
+                                            '$_quizCorrect',
+                                            Colors.white,
+                                            const Color.fromARGB(255, 129, 193, 97),
                                           ),
                                         ),
-                                      ),
-                                      Expanded(
-                                        child: _metricCard(
-                                          Icons.percent,
-                                          'Acerto %',
-                                          _quizAnswered > 0
-                                              ? '${((_quizCorrect * 100) / _quizAnswered).round()}%'
-                                              : '—',
-                                          Colors.white,
-                                          const Color.fromARGB(
-                                            255,
-                                            68,
-                                            145,
-                                            111,
+                                        Expanded(
+                                          child: _metricCard(
+                                            Icons.percent,
+                                            'Acerto %',
+                                            _quizAnswered > 0
+                                                ? '${((_quizCorrect * 100) / _quizAnswered).round()}%'
+                                                : '—',
+                                            Colors.white,
+                                            const Color.fromARGB(255, 68, 145, 111),
                                           ),
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
-                                ),
+                                  const SizedBox(height: 20),
+                                  _buildPerformanceBar(),
+                                  const SizedBox(height: 20),
+                                ],
+                              ),
                               SizedBox(height: isSmallScreen ? 16 : 20),
 
                               // Botão Salvar Alterações

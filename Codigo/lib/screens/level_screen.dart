@@ -124,40 +124,6 @@ class _LevelScreenState extends State<LevelScreen> {
     }
   }
 
-  Future<void> _updateUserProgress(int levelId) async {
-    if (levelId > _lastLevelReached && levelId <=3) {
-      _lastLevelReached = levelId;
-
-      if (_isUsingSharedPrefs) {
-        // Atualiza no SharedPreferences
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setInt('lastLevelReached', _lastLevelReached);
-        debugPrint('Progresso atualizado no SharedPrefs: $_lastLevelReached');
-      } else {
-        // Atualiza no Firebase
-        final user = _auth.currentUser;
-        if (user != null) {
-          try {
-            await _firestore.collection('users').doc(user.uid).set({
-              'lastLevelReached': _lastLevelReached,
-              'updatedAt': FieldValue.serverTimestamp(),
-            }, SetOptions(merge: true));
-            debugPrint('Progresso atualizado no Firebase: $_lastLevelReached');
-          } catch (e) {
-            debugPrint('Erro ao atualizar Firebase: $e');
-          }
-        }
-      }
-
-      // Atualiza a UI
-      setState(() {
-        for (var level in _levelsData) {
-          level['isUnlocked'] = level['id'] <= _lastLevelReached;
-        }
-      });
-    }
-  }
-
   @override
   void dispose() {
     _focusedIndex.dispose();
