@@ -37,50 +37,67 @@ Para garantir robustez e flexibilidade, o projeto utiliza uma arquitetura de arm
 
 ## Funcionalidades Principais
 
-- Mecânica de Tower Defense Estratégica: Jogabilidade em faixas independentes (lanes) onde o jogador deve associar corretamente as defesas (soluções) aos inimigos (problemas climáticos).
+- **Mecânica de Tower Defense Estratégica:** Jogabilidade em faixas independentes (lanes) onde o jogador deve associar corretamente as defesas (soluções) aos inimigos (problemas climáticos).
 
-- Quizzes Gerados por IA (Gemini): Sistema de perguntas e respostas contextualizadas, geradas via processamento de linguagem natural, que testam o aprendizado e oferecem recompensas in-game.
+- **Quizzes Gerados por IA (Gemini):** Sistema de perguntas e respostas contextualizadas, geradas via processamento de linguagem natural, que testam o aprendizado e oferecem recompensas in-game.
 
-- Acessibilidade via Text-to-Speech: Integração com a API da OpenAI para narração de textos e cards dos personagens, garantindo inclusão para crianças que ainda não sabem ler.
+- **Acessibilidade via Text-to-Speech:** Integração com a API da OpenAI para narração de textos e cards dos personagens, garantindo inclusão para crianças que ainda não sabem ler.
 
-- Sistema de Progressão via Grafos: Utilização de um grafo direcionado acíclico para lógica de desbloqueio de fases e personagens.
+- **Sistema de Progressão via Grafos:** Utilização de um grafo direcionado acíclico para lógica de desbloqueio de fases e personagens.
 
-- Cards Informativos Educacionais: Personagens personificados com fichas técnicas que explicam as causas e soluções reais do aquecimento global.
+- **Cards Informativos Educacionais:** Personagens personificados com fichas técnicas que explicam as causas e soluções reais do aquecimento global.
 
-- Sincronização em Nuvem e Métricas: Autenticação e banco de dados via Firebase para salvar o progresso entre dispositivos e gerar métricas de desempenho e aprendizado do usuário.
+- **Sincronização em Nuvem e Métricas:** Autenticação e banco de dados via Firebase para salvar o progresso entre dispositivos e gerar métricas de desempenho e aprendizado do usuário.
 
-- Modo Visitante (Offline): Suporte para jogar sem login utilizando armazenamento local, permitindo acesso rápido ao conteúdo.
+- **Modo Visitante (Offline):** Suporte para jogar sem login utilizando armazenamento local, permitindo acesso rápido ao conteúdo.
 
 ## Estrutura do Repositório
 
+## Estrutura de Diretórios
+
+```text
+.
+├── Artefatos/                  # Mockups, screenshots e design visual
+├── Divulgacao/                 # Vídeos e materiais de apresentação
+├── Documentacao/               # Cronograma e documentação do projeto
+└── Codigo/                     # Código fonte do projeto Flutter
+    ├── assets/                 # Recursos (Mídia e Configuração)
+    │   ├── audio/              # Músicas de fundo
+    │   ├── fonts/              # Fontes personalizadas (VT323)
+    │   ├── images/
+    │   │   ├── actors/         # Sprites de Inimigos, Defesas e Projéteis
+    │   │   ├── characters/     # Imagens dos personagens
+    │   │   └── basic_tileset/  # Assets visuais dos mapas
+    │   ├── json/               # Dados internos do jogo
+    │   └── tiles/              # Arquivos de mapa exportados do Tiled
+    │
+    └── lib/                    # Código Fonte Principal (Dart)
+        ├── game/               # Núcleo da Engine Flame
+        │   ├── actors/         # Lógica das entidades (Inimigos, Defesas)
+        │   ├── components/     # Componentes visuais e lógicos reutilizáveis
+        │   └── managers/       # Gerenciadores de Estado, Áudio e Spawns
+        │
+        ├── screens/            # Telas da UI Flutter 
+        ├── routes/             # Configuração de rotas e navegação
+        │
+        └── tts-backend/        # Microserviço Node.js para Text-to-Speech
+```
+
 ## Tecnologias utilizadas
 
-- **Flutter** (SDK `^3.8.1`)
-  - Framework principal para o desenvolvimento multiplataforma.
-- **Dart**
-  - Linguagem de programação utilizada.
-- **Flame** (`^1.32.0`)
-  - Engine de jogos completa utilizada para o loop do jogo, física e componentes.
-- **Flame Tiled** (`^3.0.7`)
-  - Integração para renderizar mapas criados no editor Tiled.
-- **Flame Audio** (`^2.11.10`)
-  - Gerenciamento de música e efeitos sonoros.
-- **Flame TexturePacker** (`^5.0.0`)
-  - Otimização e carregamento de spritesheets e texturas.
-- **Provider** (`^6.1.5+1`)
-  - Gerenciamento de estado da aplicação.
-- **Google Generative AI** (`^0.4.7`)
-  - SDK para integração com a **API Gemini** (geração de conteúdo dinâmico).
-- **OpenAI TTS** (`^0.0.3`) 
-  - Integração com APIs de Text-to-Speech.
-- **Firebase** (Core `^4.1.1`, Auth `^6.1.0`, Firestore `^6.0.2`)
-  - Autenticação, banco de dados em nuvem e persistência de dados.
-- **Shared Preferences** (`^2.5.3`)
-  - Persistência de dados locais.
-- **Tiled** (Software)
-  - Design e criação do mapa.
-- **Figma** (Software)
-  - Prototipagem e Mockups da interface.
+- **Flutter** (SDK `^3.8.1`): Framework principal para o desenvolvimento multiplataforma.
+- **Dart**: Linguagem de programação utilizada.
+- **Flame** (`^1.32.0`): Engine de jogos completa utilizada para o loop do jogo, física e componentes.
+- **Flame Tiled** (`^3.0.7`): Integração para renderizar mapas criados no editor Tiled.
+- **Flame Audio** (`^2.11.10`): Gerenciamento de música e efeitos sonoros.
+- **Flame TexturePacker** (`^5.0.0`): Otimização e carregamento de spritesheets e texturas.
+- **Provider** (`^6.1.5+1`): Gerenciamento de estado da aplicação.
+- **Google Generative AI** (`^0.4.7`): SDK para integração com a **API Gemini** (geração de conteúdo dinâmico).
+- **OpenAI TTS** (`^0.0.3`): Integração com APIs de Text-to-Speech.
+- **Firebase** (Core `^4.1.1`, Auth `^6.1.0`, Firestore `^6.0.2`): Autenticação, banco de dados em nuvem e persistência de dados.
+- **Shared Preferences** (`^2.5.3`): Persistência de dados locais.
+- **Tiled** (Software): Design e criação do mapa.
+- **Figma** (Software): Prototipagem e Mockups da interface.
 
 ## Capturas de Tela
 
@@ -88,6 +105,7 @@ Para garantir robustez e flexibilidade, o projeto utiliza uma arquitetura de arm
 ![Tela de Fases](Artefatos/screenshots/fases.png)
 ![Tela de Personagens](Artefatos/screenshots/personagens.png)
 ![Tela de Jogo](Artefatos/screenshots/jogo.png)
+![Tela de Jogo2](Artefatos/screenshots/jogo2.png)
 ![Tela de Pause](Artefatos/screenshots/pause.png)
 ![Tela de Quiz](Artefatos/screenshots/quiz.png)
 ![Tela de Perfil (Métricas)](Artefatos/screenshots/perfil.png)
@@ -214,4 +232,8 @@ Como um projeto em contínua evolução, o **EcoDefense** possui atualmente algu
 
 - **Expansão de Conteúdo:** O jogo conta atualmente com **3 fases jogáveis**. Futuramente, pretendemos adicionar mais fases para aumentar a duração do jogo, além de introduzir novos inimigos e defesas para diversificar as estratégias e cobrir mais temas relacionados ao aquecimento global.
 - **IA Adaptativa e Personalizada:** Hoje, a IA gera quizzes baseados nos personagens da fase atual. Para o futuro, planejamos implementar um algoritmo de Aprendizado Adaptativo: o sistema analisará o histórico de erros do jogador e instruirá a IA a gerar perguntas focadas especificamente nos tópicos onde a criança apresenta maior dificuldade, personalizando a curva de aprendizado.
+
+## Referência
+
+A estrutura e a mecânica simplificada de Tower Defense do **EcoDefense** foram inspiradas no clássico **Plants vs. Zombies (2009)**, desenvolvido pela **PopCap Games**. A organização do mapa em faixas independentes (*lanes*) e a estratégia de gerenciamento de recursos serviram como base fundamental para criar uma experiência de jogo intuitiva, acessível e adequada para o público infantil.
 
