@@ -2,13 +2,9 @@
 
 As mudanças climáticas representam uma das maiores ameaças do século XXI, e geram diversos impactos negativos no planeta Terra. Dados da OMM, mostram que a probabilidade de ultrapassarmos um aquecimento de 1,5°C nos próximos cinco anos já é de 70%, o que desencadeará impactos muito mais graves do que os que já vemos hoje. Logo, para a futura geração, isso significa herdar um planeta com recursos escassos e sistemas naturais desestabilizados, exigindo que ela enfrente crises climáticas mais frequentes e árduas. Essa realidade destaca a situação de vulnerabilidade em que a próxima geração se encontra e a urgência de prepará-la para ter que enfrentar esse futuro marcado pela crise climática.
 
-Para que nossa aplicação pudesse proporcionar essa preparação, idealizamos o EcoDefense, um jogo de Tower Defense, voltado para crianças a partir dos 6 anos, em que o objetivo é defender o planeta Terra de inimigos que personificam as causas do aquecimento global, escolhendo adequadamente as defesas que simbolizam as soluções para estes problemas.  
-
-Assim, transformamos o aprendizado sobre as mudanças climáticas em uma experiência divertida e acessível para crianças, contribuindo diretamente com duas metas de dois Objetivos de Desenvolvimento Sustentável da ONU:
+Para que nossa aplicação pudesse proporcionar essa preparação, idealizamos o EcoDefense, um jogo de Tower Defense, voltado para crianças a partir dos 6 anos, em que o objetivo é defender o planeta Terra de inimigos que personificam as causas do aquecimento global, escolhendo adequadamente as defesas que simbolizam as soluções para estes problemas. Assim, transformamos o aprendizado sobre as mudanças climáticas em uma experiência divertida e acessível para crianças, contribuindo diretamente com duas metas de dois Objetivos de Desenvolvimento Sustentável da ONU:
 * A meta 13.3 do ODS 13, de Ação Contra a Mudança Global do Clima, que busca melhorar a educação e a conscientização sobre mitigação e redução dos impactos das mudanças do clima. 
 * A meta 4.7 do ODS 4, de Educação de Qualidade, que busca garantir que os alunos adquiram conhecimentos e habilidades necessárias para promover o desenvolvimento sustentável por meio da educação. 
-
-Deseja se desafiar e aprender ao mesmo tempo? Jogue EcoDefense!
 
 ## Alunos integrantes da equipe
 
@@ -37,7 +33,7 @@ Para garantir robustez e flexibilidade, o projeto utiliza uma arquitetura de arm
 
 ## Funcionalidades Principais
 
-- **Mecânica de Tower Defense Estratégica:** Jogabilidade em faixas independentes (lanes) onde o jogador deve associar corretamente as defesas (soluções) aos inimigos (problemas climáticos).
+- **Mecânica de Tower Defense Simplificada:** Jogabilidade em faixas independentes (lanes) onde o jogador deve associar corretamente as defesas (soluções) aos inimigos (problemas climáticos).
 
 - **Quizzes Gerados por IA (Gemini):** Sistema de perguntas e respostas contextualizadas, geradas via processamento de linguagem natural, que testam o aprendizado e oferecem recompensas in-game.
 
@@ -53,11 +49,9 @@ Para garantir robustez e flexibilidade, o projeto utiliza uma arquitetura de arm
 
 ## Estrutura do Repositório
 
-## Estrutura de Diretórios
-
 ```text
 .
-├── Artefatos/                  # Mockups, screenshots e design visual
+├── Artefatos/                  # Mockups e design visual
 ├── Divulgacao/                 # Vídeos e materiais de apresentação
 ├── Documentacao/               # Cronograma e documentação do projeto
 └── Codigo/                     # Código fonte do projeto Flutter
@@ -101,14 +95,20 @@ Para garantir robustez e flexibilidade, o projeto utiliza uma arquitetura de arm
 
 ## Capturas de Tela
 
-![Tela Inicial](Artefatos/screenshots/inicial.png)
-![Tela de Fases](Artefatos/screenshots/fases.png)
-![Tela de Personagens](Artefatos/screenshots/personagens.png)
-![Tela de Jogo](Artefatos/screenshots/jogo.png)
-![Tela de Jogo2](Artefatos/screenshots/jogo2.png)
-![Tela de Pause](Artefatos/screenshots/pause.png)
-![Tela de Quiz](Artefatos/screenshots/quiz.png)
-![Tela de Perfil (Métricas)](Artefatos/screenshots/perfil.png)
+### Tela Inicial
+<img width="100%" alt="inicial" src="https://github.com/user-attachments/assets/7924afd2-aded-48bd-a265-10c9dc9d46d7" />
+### Tela de Fases
+<img width="100%" alt="fases" src="https://github.com/user-attachments/assets/8254962f-b39c-49b2-850b-0f3c285a9153" />
+### Tela de Personagens
+<img width="100%" alt="personagens" src="https://github.com/user-attachments/assets/939af992-7068-4adf-baf5-7039cab8ac77" />
+### Jogo
+<img width="100%" alt="jogo" src="https://github.com/user-attachments/assets/bf8185bc-0651-4ab2-85de-b80c6c635744" />
+<img width="100%" alt="jogo2" src="https://github.com/user-attachments/assets/551fe159-07af-43c6-a470-72548b7bfcb9" />
+<img width="100%" alt="pause" src="https://github.com/user-attachments/assets/bcd2a02a-7d87-422f-ac1b-6b1653e050be" />
+### Quiz
+<img width="100%" alt="quiz" src="https://github.com/user-attachments/assets/1fd0d927-1540-4229-afe9-c404ecfb9aa6" />
+### Métricas no Perfil
+<img width="100%" alt="perfil" src="https://github.com/user-attachments/assets/1f0fc869-029a-4d52-8dda-83bf3f21786b" />
 
 ## Instruções de utilização
 
