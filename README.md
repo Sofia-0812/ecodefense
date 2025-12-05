@@ -3,8 +3,8 @@
 As mudanças climáticas representam uma das maiores ameaças do século XXI, e geram diversos impactos negativos no planeta Terra. Dados da OMM, mostram que a probabilidade de ultrapassarmos um aquecimento de 1,5°C nos próximos cinco anos já é de 70%, o que desencadeará impactos muito mais graves do que os que já vemos hoje. Logo, para a futura geração, isso significa herdar um planeta com recursos escassos e sistemas naturais desestabilizados, exigindo que ela enfrente crises climáticas mais frequentes e árduas. Essa realidade destaca a situação de vulnerabilidade em que a próxima geração se encontra e a urgência de prepará-la para ter que enfrentar esse futuro marcado pela crise climática.
 
 Para que nossa aplicação pudesse proporcionar essa preparação, idealizamos o EcoDefense, um jogo de Tower Defense, voltado para crianças a partir dos 6 anos, em que o objetivo é defender o planeta Terra de inimigos que personificam as causas do aquecimento global, escolhendo adequadamente as defesas que simbolizam as soluções para estes problemas. Assim, transformamos o aprendizado sobre as mudanças climáticas em uma experiência divertida e acessível para crianças, contribuindo diretamente com duas metas de dois Objetivos de Desenvolvimento Sustentável da ONU:
-* A meta 13.3 do ODS 13, de Ação Contra a Mudança Global do Clima, que busca melhorar a educação e a conscientização sobre mitigação e redução dos impactos das mudanças do clima. 
-* A meta 4.7 do ODS 4, de Educação de Qualidade, que busca garantir que os alunos adquiram conhecimentos e habilidades necessárias para promover o desenvolvimento sustentável por meio da educação. 
+* A **meta 13.3 do ODS 13**, de Ação Contra a Mudança Global do Clima, que busca melhorar a educação e a conscientização sobre mitigação e redução dos impactos das mudanças do clima. 
+* A **meta 4.7 do ODS 4**, de Educação de Qualidade, que busca garantir que os alunos adquiram conhecimentos e habilidades necessárias para promover o desenvolvimento sustentável por meio da educação. 
 
 ## Alunos integrantes da equipe
 
