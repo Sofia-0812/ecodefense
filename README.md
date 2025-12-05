@@ -97,16 +97,21 @@ Para garantir robustez e flexibilidade, o projeto utiliza uma arquitetura de arm
 
 ### Tela Inicial
 <img width="100%" alt="inicial" src="https://github.com/user-attachments/assets/7924afd2-aded-48bd-a265-10c9dc9d46d7" />
+
 ### Tela de Fases
 <img width="100%" alt="fases" src="https://github.com/user-attachments/assets/8254962f-b39c-49b2-850b-0f3c285a9153" />
+
 ### Tela de Personagens
 <img width="100%" alt="personagens" src="https://github.com/user-attachments/assets/939af992-7068-4adf-baf5-7039cab8ac77" />
+
 ### Jogo
 <img width="100%" alt="jogo" src="https://github.com/user-attachments/assets/bf8185bc-0651-4ab2-85de-b80c6c635744" />
 <img width="100%" alt="jogo2" src="https://github.com/user-attachments/assets/551fe159-07af-43c6-a470-72548b7bfcb9" />
 <img width="100%" alt="pause" src="https://github.com/user-attachments/assets/bcd2a02a-7d87-422f-ac1b-6b1653e050be" />
+
 ### Quiz
 <img width="100%" alt="quiz" src="https://github.com/user-attachments/assets/1fd0d927-1540-4229-afe9-c404ecfb9aa6" />
+
 ### Métricas no Perfil
 <img width="100%" alt="perfil" src="https://github.com/user-attachments/assets/1f0fc869-029a-4d52-8dda-83bf3f21786b" />
 
