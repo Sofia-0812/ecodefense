@@ -242,3 +242,6 @@ Como um projeto em contínua evolução, o **EcoDefense** possui atualmente algu
 
 A estrutura e a mecânica simplificada de Tower Defense do **EcoDefense** foram inspiradas no clássico **Plants vs. Zombies (2009)**, desenvolvido pela **PopCap Games**. A organização do mapa em faixas independentes (*lanes*) e a estratégia de gerenciamento de recursos serviram como base fundamental para criar uma experiência de jogo intuitiva, acessível e adequada para o público infantil.
 
+## Agradecimentos
+Agradecemos à Cecília Torres (Instagram: @ceciliatorres.m) que fez as artes dos personagens do jogo. 
+
